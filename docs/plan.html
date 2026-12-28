@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storymaker: план студии</title>
+<meta name="claude:search" content="План студии Storymaker: пользователь командует, ИИ-агент делает новеллы, скролл-истории и мини-игры. Снимки экранов на компьютере и телефоне, ссылка на прототип, список функций с фильтром, устройство движка, архитектура, этапы, бюджет и риски. Спокойное нейтральное оформление с красным акцентом.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#17181a,#eeeeef);--soft:light-dark(#f3f3f1,#1b1c1f);--mut:light-dark(#5f6167,#a2a4ab);--red:light-dark(#17181b,#222428);--acc:light-dark(#b52c1e,#ff8a76);--line:light-dark(#dededb,#33353a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Golos Text",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:600}h2{font-size:clamp(25px,3.1vw,36px);font-weight:600;max-width:22em}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:68ch}a{color:var(--acc)}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:26px}
+.red{background:var(--red);color:#fff}.blush{background:var(--soft)}
+.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+nav{background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px);z-index:5}
+nav div{display:flex;gap:22px;max-width:1240px;margin:auto}nav a{padding:13px 0;color:var(--ink);text-decoration:none;font-weight:500}nav a:hover{color:var(--acc)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.two{display:grid;gap:24px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.small{font-size:14px;color:var(--mut)}.red .small{color:#b9bbc1}
+ul{margin:0;padding-left:1.1em}li{margin:5px 0}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600;padding:8px 18px 8px 0;border-bottom:2px solid var(--ink)}td{padding:13px 18px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button,select,input{font:inherit}
+
+.drive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.drive div{background:#fff2;border-radius:10px 10px 0 0;padding:16px;display:grid;gap:4px;align-content:start}.track{background:#fff;color:#17181a;border-radius:0 0 10px 10px;padding:18px;display:grid;gap:7px}
+.track div{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:10px}.track i{height:20px;position:relative;background:#ececea;border-radius:4px}.track i b{position:absolute;top:0;bottom:0;border-radius:4px;background:#d63a2a}.track i b+b{background:#5a5d65}
+@media(max-width:700px){.drive{grid-template-columns:1fr 1fr;gap:6px}.drive div{border-radius:10px}.track{border-radius:10px}}
+.arch{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:0 34px;align-items:stretch}
+.arch>div{border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start;position:relative;background:var(--bg)}
+.arch>.core{background:var(--red);color:#fff}.arch>div+div::before{content:"⇄";position:absolute;left:-28px;top:44%;font-size:22px;color:var(--ink)}
+.arch p{font-size:15px}
+@media(max-width:820px){.arch{grid-template-columns:1fr;gap:36px}.arch>div+div::before{left:48%;top:-34px;transform:rotate(90deg)}}
+pre{overflow-x:auto;margin:0;background:#17181b;color:#ececee;border-radius:12px;padding:18px;font:14px/1.6 ui-monospace,Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{background:var(--soft);border-radius:7px;padding:5px 11px;font-size:15px}.blush .chips span{background:var(--bg)}
+.filt{display:flex;flex-wrap:wrap;gap:8px}.filt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.filt input{flex:1 1 200px;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 14px}
+.feats{columns:3 330px;column-gap:40px}.feats section{break-inside:avoid;margin-bottom:28px}.feats h3{margin-bottom:6px}.feats p{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.feats em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}.feats .k em{color:var(--acc);font-weight:600}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:34px 44px}.cases article{display:grid;gap:8px;align-content:start}
+
+.lay{display:grid;gap:8px}.lay>div{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px 24px;background:var(--soft);border-radius:12px;padding:16px 18px;align-items:center}.lay>.core{background:var(--red);color:#fff}.lay ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.lay li{margin:0;background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:15px}.lay li b{display:block}@media(max-width:700px){.lay>div{grid-template-columns:1fr}}.shot{position:relative;padding:0 9% 0 0}.shot img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px #fff2}.shot img+img{position:absolute;right:0;bottom:-3%;width:20%;border-radius:clamp(10px,2vw,24px);box-shadow:0 0 0 1px #fff4,0 18px 50px #000a}.cta{display:inline-block;background:#d63a2a;color:#fff;text-decoration:none;border-radius:10px;padding:12px 20px;font-weight:600;margin:4px 12px 4px 0}figure{margin:0;display:grid;gap:10px}figure img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 0 0 1px var(--line)}figcaption{font-weight:600}.steps{display:grid;gap:0}.steps>div{display:grid;grid-template-columns:minmax(150px,.7fr) 1.5fr 1.2fr;gap:8px 32px;padding:18px 0;border-top:1px solid #fff5}.steps b{font-family:sans-serif;font-size:19px;line-height:1.2}
+@media(max-width:760px){.steps>div{grid-template-columns:1fr}}
+.bars{display:grid;gap:11px}.bars div{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.2em;gap:14px;align-items:center}.bars i{height:26px}.bars i b{display:block;height:100%;background:#d63a2a;border-radius:4px}.bars strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:15px}.bars div{grid-template-columns:1fr 4.2em}.bars i{grid-row:2;grid-column:1/3;height:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:600}}
+@media(min-width:760px){.pair{grid-template-columns:1fr 1fr!important}}.spec{display:grid;gap:8px}.spec details{background:var(--bg,#fff);border-radius:12px;padding:0 18px}.spec summary{font-size:19px;font-weight:600;padding:16px 0;cursor:pointer}.spec details>div{display:grid;gap:12px;padding:4px 0 22px;min-width:0}.spec h3{margin-top:12px}.spec pre{overflow:auto;max-width:100%}.spec ul,.spec ol{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:52em}
+</style></head><body>
+
+<header class="band red" style="padding-top:clamp(28px,3.4vw,48px)"><div class="in">
+<div class="two" style="align-items:end"><h1>Storymaker: вы командуете, агент делает</h1>
+<p>Вы описываете историю и говорите, что изменить. Агент пишет сюжет, код, рисует, озвучивает и сам проверяет. На экране чат, живая сцена и кнопка «Играть». Новеллы, скролл-истории и мини-игры собирает один движок.</p></div>
+<div class="shot"><img src="img/desktop.png" alt="Студия на компьютере: слева чат с агентом, справа сцена и кнопка «Играть»" width="1440" height="900"><img src="img/phone.png" alt="Та же студия на телефоне" width="390" height="844"></div>
+<p><a class="cta" href="https://claude.ai/artifact/86wXfSKPdWsjMztoBbFqaz">Открыть прототип</a> <span class="small">Работает и на телефоне: можно командовать агенту и пройти историю целиком.</span></p>
+</div></header>
+
+<nav class="scroll" aria-label="Разделы"><div><a href="#screens">Экраны</a><a href="#idea">Идея</a><a href="#control">Управление</a><a href="#game">Игра</a><a href="#test">Проверка</a><a href="#features">Функции</a><a href="#engine">Движок</a><a href="#arch">Архитектура</a><a href="#format">Формат</a><a href="#queue">Очередь</a><a href="#research">Ресёрч</a><a href="#agent">Агент</a><a href="#cases">Сценарии</a><a href="#plan">Этапы</a><a href="#cost">Бюджет</a><a href="#decide">Решения</a><a href="#spec">Подробно</a></div></nav>
+
+<main>
+<section class="band" id="screens"><div class="in"><h2>Нажали на сцену, и она пошла</h2><p>Сцена в студии всегда живая: кнопки, выборы и мини-игры в ней работают. Клик по сцене в ленте, на карте или в чате запускает её на том же месте. Кроме сцены есть ещё два раздела, «История» и «Материалы». Остальное агент делает по команде.</p><div class="cases pair">
+<figure><img src="img/aim.png" alt="Кадр замер, проводник обведён, в поле команды подставлено «Проводник, сцена „В вагоне“»" width="1440" height="900" loading="lazy"><figcaption>«Указать»: касаетесь предмета и говорите, что изменить</figcaption></figure>
+<figure><img src="img/map.png" alt="Карта истории: шесть сцен и две концовки" width="1440" height="900" loading="lazy"><figcaption>«История»: клик по сцене открывает и запускает её</figcaption></figure>
+<figure><img src="img/title.png" alt="Титульный экран игры с кнопками «Начать», «Концовки», «Настройки»" width="1440" height="900" loading="lazy"><figcaption>«Играть»: игра на всю страницу, начиная с титула</figcaption></figure>
+<figure><img src="img/check.png" alt="Окно состояния: вопрос агента, задачи в работе и результат проверки" width="1440" height="900" loading="lazy"><figcaption>Строка состояния: что ждёт вас, что в работе, что проверено</figcaption></figure></div>
+<div class="two"><div style="display:grid;gap:8px;align-content:start"><h3>Голос</h3><p>Пока поле пустое, в нём стоит микрофон. Коснулись, сказали, коснулись ещё раз: текст появился в поле, его можно поправить и отправить. Имена героев и названия сцен студия подсказывает распознаванию. Запись не пропадёт, если связь оборвётся.</p></div><div style="display:grid;gap:8px;align-content:start"><h3>Первый запуск</h3><p>Нужно подключить только одного агента. Дальше поле «О чём история?», до пяти вопросов с ответом «Реши сам» и первая играбельная сцена на заглушках. Ключи для картинок и голоса студия попросит при первой пробе.</p></div></div>
+<h3 style="font-size:26px">Телефон — такая же студия, а не урезанная</h3><p>Команда агенту всегда под большим пальцем, разговор выезжает поверх сцены. У каждой сцены две раскладки, широкая и высокая, поэтому телефон не нужно поворачивать.</p>
+<div class="scroll" tabindex="0"><img src="img/phones.png" alt="Телефон: просмотр, чат, тест, мини-игра, скролл-история" width="2200" height="940" style="min-width:900px;width:100%;height:auto;display:block;border-radius:12px" loading="lazy"></div></div></section>
+<section class="band" id="idea"><div class="in"><h2>Сначала разговор, потом история</h2><p>Скажите одну фразу, и агент предложит разные пути: о чём это, кто герой, чем закончится, какой рисунок. Договорённости сразу ложатся на страницу «План». Она остаётся основой: агент читает её перед каждой командой.</p><div class="cases pair"><figure><img src="img/idea.png" alt="Слева разговор об идее с тремя вариантами рисунка, справа заполняется план" width="1440" height="900" loading="lazy"><figcaption>Новая идея: вы выбираете, план заполняется</figcaption></figure><figure><img src="img/plan.png" alt="План готовой истории: доли готовности, следующий шаг, дела и замысел" width="1440" height="900" loading="lazy"><figcaption>«История → План»: что готово, что дальше и список дел</figcaption></figure></div>
+<div class="cases"><article><h3>Обсуждать безопасно</h3><p>На «а может, Вера старая?» агент отвечает и спорит, но историю не трогает. Работа начинается, когда вы скажете «сделай».</p></article><article><h3>Рисунок выбирают глазами</h3><p>Один кадр вашей истории в трёх стилях, около $0,10. Выбранный становится образцом для остальных. Свои фото и рисунки можно приложить.</p></article><article><h3>Прогресс считается сам</h3><p>Студия по файлам видит, где нет рисунка, звука, перевода или голоса. Вручную ведётся только короткий список дел с галочками.</p></article></div></div></section>
+<section class="band blush" id="control"><div class="in"><h2>Агент знает, куда вы смотрите</h2><p>С каждой командой он получает открытую сцену, выделенное место, момент, включённые эффекты и звуки. Поэтому хватает слов «тут пусто» или «сделай темнее». Мелочи проще подвинуть самому: ползунки меняют сцену сразу и бесплатно, а агент запоминает ваши значения.</p><div class="cases pair"><figure><img src="img/area.png" alt="Обведённая область в кадре, в поле команды подписано, где она" width="1440" height="900" loading="lazy"><figcaption>Обвели место и сказали, что не так</figcaption></figure><figure><img src="img/tune.png" alt="Ползунки «Дождь», «Туман», «Свет» под сценой" width="1440" height="900" loading="lazy"><figcaption>Дождь, туман и свет подвинули сами</figcaption></figure><figure><img src="img/trans.png" alt="Переход чернилами, остановленный на половине" width="1440" height="900" loading="lazy"><figcaption>Переход: вид, длительность и любой момент</figcaption></figure><figure><img src="img/picture.png" alt="Картинка героини с обведённым местом" width="1440" height="900" loading="lazy"><figcaption>Правка одного места на картинке</figcaption></figure></div></div></section>
+<section class="band" id="game"><div class="in"><h2>Игра сразу с меню, звуком и сохранениями</h2><p>Титул, пауза и настройки входят в движок и попадают в готовую игру. Агент меняет только их вид и тексты.</p>
+<table class="stack"><thead><tr><th>Что</th><th>Как работает</th></tr></thead><tbody>
+<tr><td><b>Титул</b></td><td>«Продолжить», «Начать», «Концовки», «Настройки». У скролл-истории вместо титула обложка: «Со звуком» или «Без звука».</td></tr>
+<tr><td><b>Пауза</b></td><td>«Продолжить», «Сохранения», «Журнал», «Настройки», «На титул».</td></tr>
+<tr><td><b>Сохранения</b></td><td>Три ручных места и автосохранение. Хранятся решения игрока, поэтому сохранение переживает правки истории.</td></tr>
+<tr><td><b>Полный экран</b></td><td>Кнопка есть там, где браузер это умеет. На iPhone игра занимает всю страницу, а с домашнего экрана идёт без панелей браузера.</td></tr>
+<tr><td><b>Звук</b></td><td>Сцена объявляет, что должно звучать, поэтому с любого места звук правильный. Музыка тише под голос. Три громкости и подписи к звукам.</td></tr>
+<tr><td><b>Мини-игры</b></td><td>Общая пауза, громкость, сохранения и язык. Пропустить можно любую: пропуск ведёт туда же, куда победа.</td></tr>
+<tr><td><b>Скролл</b></td><td>Внутри главы листается в обе стороны. Перед выбором или игрой страница останавливается и ждёт ответа. Потом можно «Выбрать иначе».</td></tr></tbody></table>
+<div class="cases"><figure><img src="img/pause.png" alt="Меню паузы: «Продолжить», «Сохранения», «Журнал», «Настройки», «На титул»" width="1440" height="900" loading="lazy"><figcaption>Пауза</figcaption></figure><figure><img src="img/gset.png" alt="Настройки игры: громкость, подписи, размер текста, язык, полный экран" width="1440" height="900" loading="lazy"><figcaption>Настройки игры</figcaption></figure></div></div></section>
+<section class="band blush" id="test"><div class="in"><h2>Агент сам проходит игру до того, как напишет «Готово»</h2>
+<div class="cases"><article><h3>После каждой правки</h3><p>Затронутые сцены открываются в настоящем браузере, на телефоне и компьютере. Бот играет в изменённую мини-игру касаниями, а не служебной командой. Цель: до 30 секунд.</p></article>
+<article><h3>По команде и перед выпуском</h3><p>Каждая сцена, выбор, исход игры и концовка хотя бы раз, на всех языках, плюс тысячи случайных прохождений. Любой сбой повторяется по записи. Цель: до 5 минут на главу.</p></article>
+<article><h3>Мнение агента</h3><p>Он смотрит кадры и говорит о темпе, читаемости и постановке. Это совет, выпуск он не останавливает.</p></article></div>
+<p>Вы видите одну строку: «Можно играть» или «Ждёт вас: 1». Поломка открывается одним нажатием в том же месте, на том же языке и с тем же прошлым. Неисправная правка в общую версию не попадает. Трогает ли история и приятна ли игра под пальцем, агент знать не может: это решаете вы.</p></div></section>
+<section class="band" id="features"><div class="in"><h2>Все функции</h2><p>«Ядро» нужно, чтобы сделать первую историю целиком. «Версия 1» делает работу удобной. «Позже» добавляем, если захочется.</p><div class="filt" id="filt"><input id="q" type="search" placeholder="Найти функцию" aria-label="Найти функцию"></div><div class="feats" id="feats"></div><p id="none" hidden>Ничего не нашлось. Попробуйте другое слово.</p></div></section>
+<section class="band blush" id="engine"><div class="in">
+<h2>Новелла и скролл-история отличаются только тем, кто двигает время</h2>
+<p>История — это лента реплик. Палец, клик или прокрутка только двигают по ней положение. Поэтому любой переход, эффект или звук пишется один раз и работает везде, а внутри скролл-истории можно открыть диалог или мини-игру.</p>
+<div style="background:var(--red);color:#fff;border-radius:14px;padding:16px" ><div class="drive"><div><h3>Палец</h3>Лента: медленно ведёшь — едет картинка, смахнул — следующая реплика</div><div><h3>Клик</h3>Новелла: следующая реплика, дальше движется сама</div><div><h3>Скролл</h3>Настоящая прокрутка страницы, реплика занимает нужную высоту</div><div><h3>Стоп</h3>Выбор или мини-игра: дальше ленты нет, пока не ответишь</div></div>
+<div class="track"><div>Камера<i><b style="left:0;width:62%"></b></i></div><div>Герои<i><b style="left:6%;width:40%"></b><b style="left:52%;width:44%"></b></i></div><div>Переход<i><b style="left:42%;width:16%"></b></i></div><div>Текст<i><b style="left:10%;width:26%"></b><b style="left:60%;width:30%"></b></i></div><div>Звук<i><b style="left:0;width:96%"></b></i></div></div></div>
+<h3 style="font-size:26px">Из чего состоит движок</h3>
+<div class="lay" id="lay"></div>
+<div class="two"><div style="display:grid;gap:10px;align-content:start"><h3>Что происходит в каждом кадре</h3><ol style="margin:0;padding-left:1.3em"><li>Палец, клик или прокрутка сообщают место в ленте.</li><li>Из места и переменных сюжета считаются камера, свет, эффекты и громкость.</li><li>Две соседние сцены рисуются целиком: фон, погода, герои.</li><li>Переход смешивает их.</li><li>Поверх ложатся текст и кнопки, их читает диктор.</li></ol><p>Назад всё идёт так же верно, как вперёд. На этом держатся листание в обе стороны, запуск с любой сцены и снимок кадра для агента.</p><p>Куда идти дальше, сцена не знает: порядок и развилки хранит только сюжет. Поэтому карта всегда совпадает с игрой.</p><p><b>Сцена слушает сюжет.</b> Растёт страх — сам усиливается дождь и темнеет свет. Достаточно назвать переменную и два значения.</p></div>
+<pre tabindex="0">{
+  "format": 1,
+  "id": "tram",
+  "driver": "click",
+  "enter": { "id": "gate", "tint": "#2a1d12", "sec": 1.5 },
+  "bg": "bg/tram", "x": 0.5, "z": 1,
+  "cast": { "conductor": { "x": 0.76, "height": 0.9 } },
+  "fx": [{ "id": "rain", "power": { "var": "dread", "from": [0, 4], "to": [0.1, 0.8] } }],
+  "touch": "ripple",
+  "sound": { "tram": 0.4, "music": ["rain", 0.3], "hit": ["punch", 0.7] },
+  "tall": { "x": 0.3, "cast": { "conductor": { "x": 0.5, "height": 0.6 } } },
+  "variants": { "frost": { "fx": ["snow"] } },
+  "beats": {
+    "r9d4": {
+      "z": 1.15,
+      "act": { "id": "hold", "p": [0.76, 0.4], "sec": 2, "hint": "hint.hold" },
+      "keys": [[0, { "z": 1 }], [1, { "z": 1.15 }]],
+      "cues": [[0.6, "thud", 0.8]]
+    }
+  }
+}</pre></div>
+<div style="display:grid;gap:10px"><h3>Что агент может добавить без правки ядра</h3><table class="stack"><thead><tr><th>Расширение</th><th>Что пишет агент</th><th>Что получаете вы</th></tr></thead><tbody id="ext"></tbody></table></div>
+<h3 style="font-size:26px">Возможности</h3>
+<div class="two">
+<div><h3>Переходы</h3><p>38 готовых, все с живых сайтов: чернила, разрыв, ворота, рябь, смаз камеры, совпадение форм. Агент берёт готовый, перекрашивает или пишет свой.</p></div>
+<div><h3>Погода и свет</h3><p>Дождь, снег, туман, мерцание. Под пальцем — рябь на воде, фонарь в темноте, блик. До трёх эффектов на сцене, чтобы планшет не тормозил.</p></div>
+<div><h3>Камера и герои</h3><p>Наезд, наклон, тряска, объём по карте глубины. До трёх героев в кадре, эмоция меняется плавно на каждой реплике, туман и переходы действуют и на них.</p></div>
+<div><h3>Подача текста</h3><p>Карточка, комикс, заметка, крупное слово, маршрут, карта с метками. Кадр в окне: овал, арка, круг, полоса, рваный край.</p></div>
+<div><h3>Касания и мини-игры</h3><p>9 касаний: найти, удержать, протащить, стучать, протереть, провести путь, выбрать, открыть замок, прочесть шифр. 6 игр: карета, дуэль на слух, дорога в темноте, порванное письмо, затаить дыхание, связать улики.</p></div>
+<div><h3>Звук</h3><p>Музыка, шум места, пульс, звуки по сторонам, голос. Верен из любого места истории. Под голос музыка тише, при желании звук следует за переменной сюжета.</p></div>
+</div></div></section>
+
+<section class="band" id="arch"><div class="in">
+<h2>Сервер на Rust, движок на TypeScript</h2>
+<p>Беру Rust, а не Go: у ACP есть Rust-библиотека на официальном сайте, а все Go-варианты там от сообщества. Есть и порт ink для проверки сюжета на сервере. Сам движок обязан жить в браузере, поэтому он на TypeScript: на нём агент быстро пишет сцены и мини-игры, а готовая история работает по обычной ссылке. С нуля движок не пишем: основа уже работает в проекте stories.</p>
+<div class="arch blush" style="padding:16px;border-radius:14px">
+<div><h3>Клиенты</h3><p><b>Студия.</b> Браузер на компьютере: чат, сцена, игра.</p><p><b>Телефон.</b> Та же студия целиком, через защищённую личную сеть Tailscale. Подключение по QR-коду, работает и не из дома.</p><p><b>Плеер.</b> Движок без студии, он же уходит в экспорт.</p></div>
+<div class="core"><h3>Сервер, один исполняемый файл</h3><p><b>Маршрутизатор моделей.</b> Роль → поставщик → запасной вариант, с лимитом денег.</p><p><b>Инструменты студии по MCP.</b> Один набор для любого агента: сцены, сюжет, ассеты, звук, снимок кадра, прогон игры.</p><p><b>Очередь.</b> Все долгие задачи: видео, картинки, музыка, голос, проверки, экспорт. Переживает перезапуск.</p><p><b>Проект.</b> Файлы в git, SQLite для истории и очереди, каждая команда в своей черновой копии, одна запись на команду.</p><p><b>Сборка.</b> Проверка, сжатие, экспорт.</p></div>
+<div><h3>Агенты и модели</h3><p><b>ACP</b> через Rust-библиотеку: любой агент из реестра.</p><p><b>Codex</b> через <code>codex app-server</code>.</p><p><b>Claude Agent SDK</b> через небольшой процесс на Node: для Rust SDK нет.</p><p><b>Свой цикл агента</b> для OpenRouter и API, совместимых с OpenAI и Anthropic.</p><p><b>Медиа:</b> картинки, музыка, звуки, голос — всё через API.</p></div></div>
+</div></section>
+<section class="band" id="format" style="padding-top:0"><div class="in"><h2>Проект — папка, которая не устареет</h2>
+<div class="two"><div style="display:grid;gap:12px;align-content:start"><p>Сюжет и текст лежат в формате ink, постановка в JSON, мини-игры в TypeScript. Агенту удобно править такие файлы, а вы видите готовую сцену и карту.</p>
+<p><b>Своя версия движка.</b> Законченная история играет на той версии, на которой сделана. Обновление идёт на копии, с проверкой и сравнением кадров.</p>
+<p><b>Номера у реплик.</b> Перевод, озвучка и сохранения держатся за номер, а не за текст. Поправили реплику — перевод помечен устаревшим, но не потерян.</p>
+<p><b>Откат вместе с картинками.</b> Для каждого файла в git хранится отпечаток, а сам файл лежит рядом. «Сохранить копию» собирает всё в один архив вместе с чатом.</p>
+<p><b>Без секретов.</b> Ключи, месячный лимит и подключения живут в студии, в проект и в готовую игру они не попадают.</p>
+<h3>Код агента изолирован</h3><p>История целиком работает в закрытом окне без доступа к студии, сети и ключам. Сломанную мини-игру можно перезапустить или пропустить.</p></div>
+<pre tabindex="0">last-tram/
+  project.json      формат, движок, языки
+  project.md        план: идея, сюжет, стиль
+  facts.md          источники, если история о реальном
+  provenance.jsonl  модель, промпт, цена
+  story/main.ink    сюжет и текст
+  story/strings.json
+  locales/en.json   переводы
+  scenes/           постановка сцен
+  parts/play/radio/ своя мини-игра
+  parts/fx/  theme/ свои эффекты, вид истории
+  assets/           карточки материалов
+  refs/  skills/    эталоны и приёмы
+  tests/            сценарии проверок
+  media/            файлы          не в git
+  engine/0.4.2/     сборка движка  не в git
+  .studio/          чат, отчёты    не в git</pre></div>
+</div></section>
+<section class="band blush" id="queue"><div class="in"><h2>Долгие задачи идут в очередь, а вы продолжаете работать</h2>
+<div class="two" style="align-items:center"><div style="display:grid;gap:14px"><p>Видео может рендериться минутами, картинки и музыка тоже не мгновенны, модель может думать долго. Поэтому агент ставит задачу, сразу отвечает и берёт следующую команду. Когда результат готов, сервер будит агента, тот проверяет его и пишет вам.</p><p>Пока рендер идёт, в сцене стоит черновик, и в игру можно играть. Студию можно закрыть: задачи живут на сервере.</p></div><figure><img src="img/queue.png" alt="Задачи в работе с ценой, полосой готовности и кнопкой «Отменить»" width="1440" height="900" loading="lazy"><figcaption>Задачи видны в строке состояния</figcaption></figure></div>
+<div class="lay"><div class="core"><h3>Путь задачи</h3><ul><li><b>Ждёт</b>деньги зарезервированы в лимите</li><li><b>Отправлена</b>номер задачи у поставщика записан</li><li><b>Рендерится</b>видно, сколько прошло</li><li><b>Проверяется</b>файл скачан, агент смотрит</li><li><b>Готово</b>черновик заменён</li></ul></div></div>
+<div class="cases" id="qr"></div></div></section>
+<section class="band" id="research"><div class="in">
+<h2>Что ресёрч изменил в плане</h2>
+<table class="stack"><thead><tr><th>Что выяснилось</th><th>Решение</th></tr></thead><tbody id="find"></tbody></table>
+<p class="small">Проверено 28 декабря 2026 года. Цены и условия меняются, перед покупкой тарифов сверьте страницы поставщиков.</p>
+</div></section>
+
+
+
+<section class="band blush" id="agent"><div class="in">
+<h2>Ассистент ведёт работу в трёх ролях и сам смотрит результат</h2>
+<div class="cases" style="gap:26px 44px">
+<article><h3>Сценарист</h3><p>Задаёт вопросы об идее, собирает логлайн, героев и мир, пишет сцены и развилки. Следит, чтобы у каждого героя был свой голос, а выбор игрока имел последствия.</p></article>
+<article><h3>Режиссёр</h3><p>Делит историю на сцены, задаёт ритм, решает, где тишина, где выбор и где игра. Раздаёт задачи моделям и собирает вам варианты на утверждение.</p></article>
+<article><h3>Оператор</h3><p>Ставит кадр: план, движение камеры, свет, переход, шейдер, момент звука. Снимает кадры из превью и поправляет то, что не читается.</p></article></div>
+<p><b>Рабочий круг:</b> план → черновик на простых заглушках → снимки и прогон → правка → ваше решение. Дорогая генерация начинается, только когда черновик вам понравился.</p>
+<div class="two"><div style="display:grid;gap:10px;align-content:start"><h3>Скиллы в комплекте</h3><div class="chips"><span>Интервью об идее</span><span>Структура ветвлений</span><span>Голос персонажа</span><span>Раскадровка</span><span>Библия стиля</span><span>Лист персонажа</span><span>Постановка кадра</span><span>Скролл-ритм</span><span>Музыкальная карта</span><span>Дизайн мини-игры</span><span>Написание шейдера</span><span>Проверка фактов</span><span>Тест всех веток</span><span>Подготовка к релизу</span></div></div>
+<div style="display:grid;gap:10px;align-content:start"><h3>Сюжетные паттерны</h3><div class="chips"><span>Ветка и слияние</span><span>Хаб с локациями</span><span>Временная петля</span><span>Ненадёжный рассказчик</span><span>Отложенное последствие</span><span>Шкалы отношений</span><span>Скрытая концовка</span><span>Погружение вглубь</span><span>День из жизни</span><span>Расследование</span><span>Сравнение масштабов</span></div></div></div>
+<p>Скилл — это папка с инструкцией и примерами. Удачный приём из своей истории можно сохранить как новый скилл и применить в следующей.</p>
+</div></section>
+
+<section class="band" id="cases"><div class="in"><h2>Как вы вдвоём будете этим пользоваться</h2><div class="cases" id="uc"></div></div></section>
+
+
+
+
+
+<section class="band red" id="plan"><div class="in"><h2>Этапы: каждый заканчивается тем, что можно потрогать</h2><div class="steps" id="steps"></div></div></section>
+
+<section class="band" id="cost"><div class="in"><h2>Медиа для одной главы новеллы: около $9,32</h2><p>Пример: 6 фонов, 3 героя по 6 эмоций, 4 музыкальные темы, 20 звуков и 30 тысяч знаков озвучки, с запасом на неудачные попытки. Больше половины съедает голос, поэтому черновики озвучиваем дешёвой моделью или не озвучиваем вовсе.</p><div class="bars" id="bars"></div><h3>Как работают лимиты</h3><div class="two"><p><b>До запуска</b> задача получает оценку и лимит. На старте предлагаю $1 на задачу, $10 на историю и $50 в месяц, всё меняется в настройках.</p><p><b>Картинки, музыка и голос</b> имеют известную цену, поэтому сервер заранее вычитает партию из лимита и не отправляет ту, что не помещается.</p><p><b>Текст по ключу</b> оплачивается по токенам. Свой цикл агента резервирует худший случай перед каждым шагом. Claude Code принимает лимит в долларах при запуске без диалога, Codex сообщает расход токенов по ходу. По ACP агент может сообщать расход, но не обязан: тогда ограничиваем шаги и время. Последний шаг может немного выйти за лимит.</p><p><b>Подписки</b> денег за вызов не списывают. Для них показываем токены и ограничиваем задачу по токенам, шагам и времени.</p></div>
+<p class="small">Картинки: 3 попытки на каждую, Nano Banana 3, фоны 2K по $0,0504, спрайты 1K по $0,0336 (Google помечает эти цены как оценочные). Музыка: 3 попытки, Lyria 4, $0,10 за песню. Звуки: 3 попытки по 5 секунд, ElevenLabs, $0,12 за минуту. Голос: 2 дубля, ElevenLabs v4, $0,08 за тысячу знаков. Текстовые модели не посчитаны: расход зависит от подписки и модели. Цены: <a href="https://ai.google.dev/gemini-api/docs/pricing">Google</a>, <a href="https://elevenlabs.io/pricing/api">ElevenLabs</a>.</p></div></section>
+
+<section class="band blush"><div class="in"><h2>Что может пойти не так</h2><div class="cases" id="risks"></div></div></section>
+
+<section class="band" id="decide"><div class="in"><h2>Всё решено, можно начинать</h2><ul style="font-size:18px;max-width:46em"><li>Студия только для вас двоих, подписки или ключи на выбор.</li><li>Начинаем сразу с новеллы, скролл-истории и мини-игры.</li><li>Вы командуете, агент делает всё остальное.</li><li>Вся генерация идёт через API.</li><li>Стиль каждой истории записан в её описании, промпты по нему пишет агент.</li><li>Истории многоязычные. Первыми ставлю русский и английский, остальные добавляются командой.</li><li>У каждой задачи есть лимит в деньгах. Просите сами — в пределах лимита агент не переспрашивает.</li><li>Считаю, что телефоны у вас и iPhone, и Android, а подключаются они через Tailscale. Если не так, скажите: поменяется только подключение.</li></ul></div></section>
+<section class="band blush" id="spec"><div class="in"><h2>Подробное устройство</h2><p>Решения после разбора всех деталей: поведение, форматы файлов, команды, проверка и критерии приёмки.</p><div class="spec"><h3>Студия</h3><details><summary>1. Правила продукта</summary><div><ol><li>Вы командуете, агент делает. Кнопка есть только у частого действия, словами доступно любое.</li><li>Сцена всегда живая. Клик по сцене где угодно запускает её на месте.</li><li>Долгая работа не блокирует чат и игру. Пока рендера нет, в сцене стоит черновик.</li><li>Общая версия истории всегда играется. Исключение — «Задумка», у которой ещё нет сцен. Недоделанное в неё не попадает.</li><li>Агент не говорит «Готово», пока не прошла быстрая проверка.</li><li>Сцена не меняется под руками у того, кто играет.</li><li>Любую принятую команду можно отменить. Чат и потраченные деньги не откатываются.</li><li>Агент не может поднять себе лимит, увидеть ключи или выйти за папку команды.</li><li>Игра не требует ловкости или слуха. Пропуск и поломка мини-игры ведут туда же, куда победа.</li><li>Папка проекта самодостаточна. Законченная история играет на своей версии движка, пока вы сами не решите обновить.</li></ol></div></details><details><summary>2. Экраны и поведение</summary><div><h3>Состав</h3>
+<p>Разделов три: «Сцена», «История», «Материалы». «Играть» — единственная яркая кнопка, у задумки на её месте «Собрать черновик».</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Место</th><th>Компьютер</th><th>Телефон</th></tr></thead><tbody><tr><td>Шапка</td><td>Название истории, разделы, строка состояния, «Играть»</td><td>Название, строка состояния, «Играть»</td></tr><tr><td>Чат</td><td>Колонка слева</td><td>Панель снизу: последний ответ, половина экрана, весь экран</td></tr><tr><td>Разделы</td><td>В шапке</td><td>Три вкладки внизу</td></tr><tr><td>Поле команды</td><td>Внизу чата</td><td>Всегда над вкладками</td></tr></tbody></table></div>
+<ul><li><b>Меню названия:</b> список историй, новая история, настройки, «Сохранить копию», «Выпустить».</li><li><b>«Сцена»:</b> живой кадр, под ним лента текущего прохождения по порядку. Другие ветки есть только на карте. Рядом переключатель «телефон / компьютер» и кнопка звука.</li><li><b>«История»:</b> «Карта», вычисленная из ink; «Текст» — весь сценарий по сценам, где любую реплику можно прочитать и поправить самому; «План» — замысел, прогресс и дела.</li><li><b>«Материалы»:</b> герои, фоны, звук, варианты, в том числе от отменённых команд.</li></ul>
+<h3>Запуск сцены</h3>
+<ul><li>Клик по карточке в ленте, на карте, в чате или в отчёте открывает «Сцену» и сразу её запускает. Клики внутри кадра получает игра.</li><li>Прошлое берётся из последнего вашего прохождения через эту сцену, иначе из кратчайшего найденного проверкой. Если путей больше одного, видно «Пришли через: остались в вагоне», и путь можно сменить.</li><li>Недостижимая сцена запускается с начальными значениями и подписью «Сюда пока нельзя попасть».</li><li>«Играть» открывает игру на всю страницу с титула. Из студии поверх неё остаются только «Закрыть» и «Указать».</li></ul>
+<h3>Что агент видит сам</h3>
+<p>Вы говорите «сделай темнее», и агент знает, о чём речь. К каждой команде студия сама прикладывает то, что у вас перед глазами:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Что</th><th>Пример</th></tr></thead><tbody><tr><td>Где вы</td><td>раздел, сцена или открытая картинка, раскладка, язык</td></tr><tr><td>Что выделено</td><td>предмет или обведённая область с координатами</td></tr><tr><td>Какой момент</td><td>реплика, место внутри неё или процент перехода</td></tr><tr><td>Что работает</td><td>включённые эффекты с их значениями, что звучит и как громко</td></tr><tr><td>Что было только что</td><td>последние решения в игре и ваши последние подкрутки</td></tr><tr><td>Кадр</td><td>снимок без интерфейса студии и второй с меткой</td></tr></tbody></table></div>
+<ul><li>Подсказка в поле команды всегда называет место: «„Остановка“: что сделать». С выделением над полем видно «Вера, сцена „Остановка“», крестик его снимает.</li><li>Место запоминается в начале записи голоса или при первой букве. Если вы потом перешли в другую сцену, команда относится к прежней.</li><li>За взглядом и курсором студия не следит. Агент узнаёт о месте только вместе с командой.</li></ul>
+<h3>«Указать»</h3>
+<ol><li>Кнопка стоит у поля команды и в полноэкранной игре. Нажатие замораживает кадр.</li><li>Касание выделяет предмет: реплику, героя, фон, кнопку, элемент мини-игры. Повторное касание рядом выбирает соседний. Протяжка обводит область.</li><li>В «Материалах» так же обводится место на картинке. Агент меняет только его: сервер вклеивает новый кусок в прежний файл с мягким краем. Старая версия остаётся рядом.</li><li>Команду говорят или пишут. После отправки игра продолжается, ответ её не прерывает. Каждая заметка — отдельная команда.</li></ol>
+<h3>Подкрутить самому</h3>
+<p>Пока включено «Указать», вместо ленты видны ползунки того, что выделено. Они меняют сцену сразу, без агента и бесплатно.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Вкладка</th><th>Что можно</th></tr></thead><tbody><tr><td>Картинка</td><td>Фон: дождь, туман, свет. Герой: размер, место</td></tr><tr><td>Звук</td><td>Каждый звук этой сцены отдельно: музыка, шум места, голос</td></tr><tr><td>Переход</td><td>Вид, длительность и «Момент»: остановить переход на любой доле</td></tr></tbody></table></div>
+<ul><li>У реплики и кнопки вместо ползунков поле с текстом. Правка видна сразу, бесплатна, перевод и озвучка этой строки помечаются устаревшими.</li><li>Ползунков не больше четырёх. Их набор объявляет сам эффект, поэтому новый шейдер от агента сразу приходит с ползунками.</li><li>«Вернуть» отменяет всё с начала настройки. После выхода подкрутка становится одной правкой, как команда: её видно в чате и можно отменить.</li><li>Значение пишется прямо в сцену и попадает в список защищённых. Агент видит его, отталкивается от него и не может изменить молча.</li><li>Значения относятся к этой сцене. «Сделай так везде» говорится словами.</li></ul>
+<h3>Голос</h3>
+<ul><li>Пока поле пустое, на месте стрелки стоит микрофон. Первое касание начинает запись, второе распознаёт. Текст ложится в поле, его можно поправить, третье касание отправляет. Автоотправки нет.</li><li>Во время записи видны волна, время и «Отмена». Игра стоит на паузе, звук молчит.</li><li>Распознавание — отдельная роль модели с ценой в журнале. Ей передаются имена героев, названия сцен и языки проекта.</li><li>Запись хранится на устройстве, пока не пришёл текст. При обрыве есть «Повторить». После распознавания запись удаляется.</li><li>Предел — 10 минут. Длинный рассказ агент сначала сжимает в план и показывает его.</li></ul>
+<h3>Строка состояния</h3>
+<p>Показывает одно самое важное: «Ждёт вас: 1», затем «3 проблемы», затем «Агент работает: 2», затем «Можно играть». У истории без сцен — «Задумка». По нажатию открывается список из трёх частей:</p>
+<ul><li><b>Ждёт вас:</b> выбор варианта, трата сверх лимита, удаление, вопрос агента.</li><li><b>В работе:</b> команды и долгие задачи, «Сделать раньше», «Отменить».</li><li><b>Проверка:</b> найденные проблемы и кнопка «Проверить всё».</li></ul>
+<h3>Подсказки и отмена</h3>
+<ul><li>Подсказки над полем зависят от места: у сцены с дождём про дождь, в «Материалах» про рисунки.</li><li>«Отменить» у правки сменяется на «Вернуть правку», так сравнивают «до» и «после». То же словами: «верни как было».</li><li>Агент отвечает на «сколько потратили» и «что ты умеешь».</li></ul>
+<h3>Первый запуск</h3>
+<ol><li>Студия находит установленные Claude и Codex и предлагает «Использовать». Это единственный обязательный шаг.</li><li>Поле «О чём история?» с микрофоном и тремя примерами: новелла, скролл-история, мини-игра.</li><li>Разговор: до пяти вопросов по одному, у каждого есть варианты и «Реши сам». «План» заполняется на глазах.</li><li>«Собрать черновик» можно нажать в любой момент. Черновик на заглушках проходится без медиаключей.</li><li>Ключи для картинок, голоса и музыки студия просит при первой пробе или генерации, сразу с ценой и лимитами.</li><li>После первой пройденной сцены — предложение подключить телефон.</li></ol></div></details><details><summary>3. Игра</summary><div><h3>Меню</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Экран</th><th>Состав</th></tr></thead><tbody><tr><td>Титул</td><td>«Продолжить» (если есть сохранение), «Начать», «Концовки», «Настройки»</td></tr><tr><td>Пауза</td><td>«Продолжить», «Сохранения», «Журнал», «Настройки», «На титул»</td></tr><tr><td>Настройки</td><td>Язык, музыка, голос, эффекты, подписи к звукам, размер текста, авточтение, меньше движения, полный экран (где работает), «Авторы»</td></tr></tbody></table></div>
+<ul><li>Меню входит в движок и уходит в экспорт. Агент меняет только тему и тексты.</li><li>Паузу открывает маленькая кнопка в углу или Esc.</li><li><b>«Журнал»:</b> прошлые реплики. Касание реплики возвращает к ней. Там же «Пропустить прочитанное».</li><li><b>«Авторы»:</b> собирается из плана и журнала происхождения.</li><li><b>«Концовки»:</b> «1 из 2», ненайденные показаны силуэтом без названия. Экран самой концовки: engine.md, раздел 10.</li></ul>
+<h3>Сохранения</h3>
+<p>Три ручных места и автосохранение на каждой сцене и каждом решении. Тестовые прохождения студии их не трогают. В файле лежат только решения, загрузка их повторяет: engine.md, раздел 9.</p>
+<p>Если решения больше нет, открывается последняя совпавшая сцена: «История изменилась, продолжим отсюда». Найденные концовки и настройки хранятся отдельно.</p>
+<h3>Скролл-история</h3>
+<ul><li>Вместо титула — обложка, она же первый экран: «Со звуком» и «Без звука». Прокрутка мимо кнопок начинает историю без звука.</li><li>Вместо меню — одна кнопка: главы, язык, звук, размер текста, источники. Место чтения запоминается само.</li><li>Внутри главы скролл обратим. Развилка и мини-игра — ворота: ниже них страницы нет до ответа.</li><li>Пройденный выбор виден при прокрутке вверх. «Выбрать иначе» убирает всё ниже. Пройденная мини-игра повторно не запускается.</li></ul>
+<h3>Полный экран</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Где</th><th>Поведение</th></tr></thead><tbody><tr><td>Компьютер, Android</td><td>Кнопка в настройках игры. Выход из режима ставит паузу</td></tr><tr><td>iPad</td><td>Кнопка есть, кроме скролла и игр с вертикальным жестом: система выходит из режима по свайпу вниз</td></tr><tr><td>iPhone</td><td>Кнопки нет. Игра занимает страницу; без панелей браузера — с домашнего экрана</td></tr><tr><td>itch.io с iPhone</td><td>Игра занимает страницу, отчёт перед выпуском об этом пишет</td></tr></tbody></table></div>
+<p>Кнопки и текст не заходят в вырезы и зону системного жеста. Поворот экрана не сбрасывает прогресс.</p>
+<h3>Звук и подписи</h3>
+<ul><li>Сцена объявляет, что должно звучать, а не когда включить. Движок приводит звук к объявленному, откуда бы вы ни пришли. Та же тема в соседней сцене идёт без шва, другая вступает плавно.</li><li>Разовые звуки привязаны к меткам и молчат при прокрутке назад и пропуске. Голос привязан к номеру реплики, следующая реплика его обрывает.</li><li>Музыка приглушается под голос. При скрытой вкладке, паузе и записи команды звук замолкает.</li><li>Кнопка звука в студии только глушит плеер. Её положение помнит устройство. Громкость настраивается в игре.</li><li>Клик по ленте происходит вне изолированного плеера и может не разблокировать звук внутри него. Плееру передаётся разрешение <code>autoplay</code>. Если браузер всё равно держит звук, в кадре видно «Включить звук» до первого касания.</li><li>В беззвучном режиме iPhone может заглушить игру. Движок просит режим воспроизведения через Audio Session там, где он есть. Оба случая проверяем на настоящем телефоне на первом этапе.</li><li>«Подписи к звукам» включаются отдельно. Речь в видео и рассказчик скролла подписаны всегда.</li></ul></div></details><details><summary>4. Формат проекта</summary><div><h3>Папка</h3>
+<pre tabindex="0">last-tram/
+  project.json            формат, движок, языки
+  project.md              план: идея, сюжет, герои, мир, рисунок, звук, запреты
+  facts.md                факты и источники, если история о реальном
+  provenance.jsonl        происхождение медиа, пишет только сервер
+  story/main.ink          сюжет и текст на основном языке
+  story/strings.json      названия, имена, подписи, тексты мини-игр
+  locales/en.json         переводы
+  scenes/*.scene.json     постановка: новелла, скролл, катсцена
+  parts/&lt;вид&gt;/&lt;id&gt;/       свои переходы, эффекты, касания, игры, панели
+  theme/                  theme.json, theme.css
+  assets/**/*.asset.json  карточка на каждый материал
+  refs/  skills/          эталоны и приёмы
+  tests/*.test.json       сценарии проверок
+  media/                  файлы по отпечатку        — вне git
+  engine/0.4.2/           сборка движка             — вне git
+  .studio/                чат, дела, модели, лимиты, отчёты, черновые копии — вне git</pre>
+<ul><li><b>Копия.</b> <code>media/</code> и <code>engine/</code> не лежат в git, но их отпечатки там есть, поэтому откат возвращает и картинку. «Сохранить копию» кладёт в zip всё, включая git и чат, кроме черновых копий. Клон одного git неполон.</li><li><b>Вне проекта, на сервере:</b> ключи, подключения, месячный лимит, очередь, устройства, сохранения игрока.</li><li><b>Экспорт игры</b> не содержит чата, промптов, проверок и эталонов.</li><li><b>Отвергнутые варианты</b> живут 30 дней. Файл не удаляется, пока на него ссылается любая точка возврата.</li></ul>
+<h3>project.json</h3>
+<pre tabindex="0">{
+  "format": 1,
+  "id": "last-tram",
+  "engine": { "version": "0.4.2", "hash": "b3:e41b77" },
+  "entry": "story/main.ink",
+  "shell": "menu",
+  "language": "ru",
+  "languages": ["ru", "en"],
+  "voice": ["ru"]
+}</pre>
+<p><code>voice</code> — языки с озвучкой. <code>shell</code> выбирает первый экран: <code>menu</code> (титул) или <code>cover</code> (обложка скролла и сборника). Модели и лимиты лежат в <code>.studio/</code>, куда агент не пишет.</p>
+<h3>story/main.ink</h3>
+<pre tabindex="0">VAR trust = 0
+VAR radio_off = false
+-&gt; stop
+
+=== stop ===
+#scene:stop
+vera: Это же последний рейс? На табло пусто. #id:r7k2
+-&gt; tram
+
+=== tram ===
+#scene:tram
+conductor.calm: Последний. Дальше остановок на карте нет. #id:r9d4
+* [Остаться в вагоне #id:c3fa]
+  ~ trust += 1
+  -&gt; radio
+* [Выйти под дождь #id:c8be] -&gt; rain
+
+=== radio ===
+#scene:radio
+vera.sad: Радио в кармане шипит. Под шумом кто-то есть. #id:r2h8
++ [Поймать волну #id:c5tw]
+  &gt;&gt;&gt; game radio #id:g1rd
+  ++ [поймала #out:win] -&gt; sea
++ [Выключить радио #id:c6zn]
+  ~ radio_off = true
+  -&gt; rain
+
+=== rain ===
+#scene:rain
+{ radio_off:
+  vera: Я вышла на следующей. Радио молчит. #id:r6vx
+- else:
+  vera: Трамвай ушёл без меня. А радио в кармане ещё шипит. #id:r4mj
+}
+-&gt; home
+
+=== sea ===
+#scene:sea
+vera.joy: Рельсы уходят прямо в море. И там кто-то сигналит. #id:r5we #ending:sea.good
+-&gt; END
+
+=== home ===
+#scene:home
+vera: Радио поёт голосом маяка. Значит, завтра снова на остановку. #id:r8qs #ending:home.good
+-&gt; END</pre>
+<ul><li>Имя узла равно имени сцены и не меняется. Человеческое название лежит в <code>strings.json</code>.</li><li><code>vera.joy:</code> — герой и эмоция реплики.</li><li>Номера реплик и выборов пишет агент, пропущенные ставит сборщик. При правке и переносе они сохраняются, при удалении не используются снова.</li><li>Мини-игра вызывается строкой <code>&gt;&gt;&gt; game</code>. Её исходы записаны как выборы с <code>#out</code>, игрок их не видит, выбирает движок. Поэтому карта, проверка и сохранения работают с играми так же, как с обычными выборами.</li><li>Пропуск и поломка идут в первый исход. Неудача сюжет не двигает: «Ещё раз» или «Пропустить».</li></ul>
+<h3>story/strings.json и locales/en.json</h3>
+<pre tabindex="0">{
+  "title": "Последний трамвай",
+  "scene.tram": "В вагоне",
+  "hero.conductor": "Проводник",
+  "ending.sea": "Море",
+  "cap.punch": "щёлкает компостер",
+  "radio.title": "Поймайте волну",
+  "radio.pitch": "Частота",
+  "radio.strength": "Сила"
+}</pre>
+<pre tabindex="0">{
+  "language": "en",
+  "lines": {
+    "r9d4": { "text": "The last one. There are no more stops on the map.", "of": "b3:5f1c09" },
+    "c3fa": { "text": "Stay on board", "of": "b3:a07d42" },
+    "scene.tram": { "text": "On the tram", "of": "b3:19be63" }
+  }
+}</pre>
+<p><code>of</code> — отпечаток оригинала. Не совпал — перевод и озвучка этой строки устарели.</p>
+<h3>Сцены, детали и материалы</h3>
+<ul><li><code>scenes/*.scene.json</code> — как выглядит сцена и каждая её реплика, пример в engine.md, раздел 4.</li><li><code>parts/</code> — свои детали истории с паспортом <code>part.json</code>, раздел 8. Готовые детали берутся из библиотеки движка.</li></ul>
+<pre tabindex="0">{
+  "id": "hero/conductor",
+  "type": "sprite",
+  "variants": { "calm": "b3:c2208e" },
+  "face": { "x": 0.5, "y": 0.31, "r": 0.16 },
+  "source": "gen_0131",
+  "draft": false
+}</pre>
+<p><code>draft</code> — в сцене ещё временная картинка или звук. Ставит и снимает только сервер.</p>
+<p>У фона вместо <code>face</code> поле <code>safe</code> — область, которая видна в обеих раскладках, и <code>depthMap</code>, карта глубины. Голос лежит как <code>voice/ru/r9d4</code> с полем <code>of</code>.</p>
+<h3>tests/stay-win.test.json</h3>
+<pre tabindex="0">{
+  "id": "stay-win",
+  "title": "Остаться и поймать волну",
+  "seed": 4711,
+  "gates": [["c3fa"], ["c5tw"], ["g1rd", "win"]],
+  "expect": { "ending": "sea", "vars": { "trust": 1 } },
+  "languages": ["ru", "en"]
+}</pre>
+<h3>provenance.jsonl</h3>
+<pre tabindex="0">{"id":"gen_0131","at":"2026-12-28T19:04:11Z","command":"cmd_0057","asset":"hero/conductor","hash":"b3:c2208e","provider":"google","model":"nano-banana-3","prompt":"…","refs":["b3:90fd12"],"usd":0.0336,"terms":"2026-12","status":"accepted"}</pre>
+<p>Строка появляется у каждой оплаченной попытки, в том числе отвергнутой.</p>
+<h3>Миграции</h3>
+<ol><li>Студия не меняет <code>format</code> и <code>engine</code> сама. Старый проект открывается со своей сборкой.</li><li>«Обновить движок» создаёт черновую копию и применяет переносы по одному номеру формата.</li><li>Проходит полная проверка, затем сравнение кадров «до и после» на обеих раскладках.</li><li>Вы принимаете или закрываете копию. Выпущенный сайт несёт свой движок и не меняется.</li><li>Проект новее студии открывается только для игры.</li></ol></div></details><details><summary>5. Плеер и канал команд</summary><div><h3>Изоляция</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Слой</th><th>Где работает</th><th>Что может</th></tr></thead><tbody><tr><td>Студия</td><td>Обычная страница</td><td>Сервер, чат, канал к плееру</td></tr><tr><td>Плеер в студии</td><td>iframe с <code>sandbox="allow-scripts"</code></td><td>Файлы своей сборки через CORS, канал</td></tr><tr><td>Мини-игра и другие детали</td><td>Внутри плеера</td><td>Только <code>Host</code>, это проверяет линтер</td></tr><tr><td>Экспорт на сайт</td><td>Плеер прямо на странице</td><td>Канал к оболочке, она пишет сохранения</td></tr></tbody></table></div>
+<ul><li><code>sandbox</code> сам по себе сеть не закрывает. Её закрывает CSP: плееру разрешены только файлы сборки.</li><li>Ключей, чата и доступа к студии в плеере нет, поэтому отдельная рамка для игры не нужна. Она мешала бы игре менять сцену.</li><li>Плеер не использует хранилища браузера. Источник у него непрозрачный, поэтому студия сверяет не адрес, а окно-отправителя, и передаёт ему отдельный <code>MessagePort</code>.</li><li>Студия и экспорт используют одну сборку плеера, меняется только оболочка.</li><li>Новый код попадает к вам только после прогона ботом в отдельном процессе: вечный цикл ловится там. Ошибка в игре во время прохождения предлагает «Пропустить».</li></ul>
+<h3>Команды</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Команда</th><th>Что делает</th></tr></thead><tbody><tr><td><code>open {gates, seed, beat}</code></td><td>Открыть сцену с настоящим прошлым</td></tr><tr><td><code>title</code></td><td>Открыть титул или обложку</td></tr><tr><td><code>freeze</code>, <code>resume</code></td><td>Замереть и продолжить, включая мини-игру</td></tr><tr><td><code>seek {u}</code></td><td>Поставить ленту в положение</td></tr><tr><td><code>set {layout, language, muted}</code></td><td>Раскладка, язык, глушение</td></tr><tr><td><code>pick {x, y}</code> или <code>{rect}</code></td><td>Предметы под точкой или в области, от верхнего к нижнему</td></tr><tr><td><code>tune {param, value}</code></td><td>Временное значение эффекта, звука или перехода, без записи в файл</td></tr><tr><td><code>state</code></td><td>Сцена, реплика, решения, переменные, что звучит. По нему сервер снимает кадр своим браузером</td></tr></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Событие</th><th>Когда</th></tr></thead><tbody><tr><td><code>ready</code>, <code>at</code></td><td>Плеер готов; сменилась сцена или реплика</td></tr><tr><td><code>save</code>, <code>ended</code></td><td>Нужно сохранить; достигнута концовка</td></tr><tr><td><code>soundBlocked</code></td><td>Браузер не дал включить звук</td></tr><tr><td><code>error</code>, <code>slow</code>, <code>stalled</code></td><td>Ошибка, просадка кадров, зависание</td></tr></tbody></table></div>
+<p>Бот проверки нажимает настоящими касаниями и клавишами браузера, а не через канал.</p>
+<p>Договор мини-игры и касания: engine.md, раздел 6.</p></div></details><details><summary>6. Правка, версии, отмена, очередь</summary><div><h3>Команда</h3>
+<p>Сообщение начинается как разговор и становится командой, когда агент берёт инструмент «Начать работу»: planning.md, раздел 3.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Состояние</th><th>Что происходит</th></tr></thead><tbody><tr><td>Принята</td><td>Записана в чат с автором и местом из «Указать»</td></tr><tr><td>Оценена</td><td>Посчитан верхний предел цены, деньги зарезервированы</td></tr><tr><td>Ждёт вас</td><td>Только сверх лимита, при удалении, выборе варианта или вопросе</td></tr><tr><td>В работе</td><td>Отдельный git worktree, медиа общие по отпечатку</td></tr><tr><td>Проверяется</td><td>Быстрая проверка черновой копии</td></tr><tr><td>Готова</td><td>Одна запись в git, общая версия сменилась целиком</td></tr><tr><td>Не вышла</td><td>Общая версия не тронута, в чате причина и «Повторить»</td></tr><tr><td>Отменена</td><td>Правка убрана, ждущие задачи сняты</td></tr></tbody></table></div>
+<ul><li>На историю работают до двух команд сразу, остальные ждут. Если общая версия ушла вперёд, команда пересобирается поверх неё и проверяется снова. При смысловом споре агент показывает оба варианта.</li><li>Сервер сливает JSON по ключам, а не по строкам, чтобы два перевода не считались конфликтом.</li><li>Играющий видит «Есть новая версия — обновить». Обновление возвращает в то же место по правилам сохранений.</li><li>«Отменить» создаёт обратную запись, «Вернуть правку» — запись, обратную ей. Если на правке построены другие, студия называет их и предлагает отменить вместе или вернуть всю историю к тому моменту.</li></ul>
+<h3>Долгая задача</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Состояние</th><th>Деньги</th><th>Что дальше</th></tr></thead><tbody><tr><td>Ждёт основу</td><td>В резерве</td><td>Стартует, когда приняты нужные материалы</td></tr><tr><td>Ждёт очередь</td><td>В резерве</td><td>Отмена бесплатна</td></tr><tr><td>Отправлена</td><td>В резерве</td><td>Номер у поставщика записан до следующего шага</td></tr><tr><td>Рендерится</td><td>В резерве</td><td>Отмена возможна, но поставщик может взять деньги</td></tr><tr><td>Проверяется</td><td>Списано по факту</td><td>Файл скачан, агент смотрит</td></tr><tr><td>Готова</td><td>Остаток резерва вернулся</td><td>Черновик заменён, в чате сообщение</td></tr><tr><td>Неясно</td><td>В резерве</td><td>Обрыв без номера и ответа: решаете вы</td></tr><tr><td>Ошибка, отменена</td><td>По факту</td><td>Причина и «Повторить»</td></tr></tbody></table></div>
+<ul><li><b>Команда не ждёт рендера.</b> Она принимается с черновиком. Готовый файл приходит отдельной записью той же команды и отменяется вместе с ней. Если место в сцене уже занято другим, файл остаётся вариантом в «Материалах».</li><li><b>Зависимости.</b> Эталон героя, затем эмоции, затем видео. Отклонён эталон — зависимые задачи не стартуют, резерв возвращается.</li><li><b>Повторы.</b> Бесплатный сбой повторяется до трёх раз: через 5 секунд, 30 секунд и 2 минуты. «Подождите» от поставщика соблюдается. После обрыва сервер сначала спрашивает поставщика по номеру.</li><li><b>Платные переделки.</b> До трёх попыток на материал в пределах лимита команды.</li><li><b>Пределы на старте:</b> видео 1, картинки 4, звук 2 одновременно. То, чего вы ждёте на экране, идёт первым.</li><li><b>Деньги.</b> Резерв проверяет лимиты задачи, истории и месяца одной транзакцией. Не помещается хоть в один — запуска нет, вопрос вам. Подписки ограничены токенами, шагами и временем.</li></ul>
+<h3>Как пишется код</h3>
+<p>Кода три вида, и пишется он по-разному.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Что</th><th>Язык</th><th>Кто и когда пишет</th></tr></thead><tbody><tr><td>Студия и сервер</td><td>Rust, интерфейс на TypeScript</td><td>Один раз, при постройке студии</td></tr><tr><td>Движок</td><td>TypeScript, GLSL</td><td>Один раз, дальше только новые версии. Агент истории его не трогает</td></tr><tr><td>История</td><td>ink, JSON, при нужде TypeScript и GLSL</td><td>Агент по каждой команде</td></tr></tbody></table></div>
+<p>Путь одной команды в истории:</p>
+<ol><li>Сервер создаёт черновую копию (git worktree) и передаёт агенту команду, место из «Указать», план целиком и нужный скилл.</li><li>Агент сначала меняет данные: сюжет в ink, сцену в JSON. Код пишет, только если готового эффекта, касания или мини-игры нет.</li><li>Новый код — отдельная деталь в <code>parts/</code> с паспортом и ползунками, у игры ещё и подсказка для бота. Сначала агент ищет готовую и копирует её. Деталь, нужная второй истории, переезжает в библиотеку.</li><li>Сборщик проверяет схемы, ink, типы TypeScript и компиляцию шейдеров. Ошибка с файлом и строкой возвращается агенту.</li><li>Плеер открывает черновик, агент смотрит кадры и запускает быструю проверку.</li><li>Прошло — одна запись в git и новая общая версия. Не прошло после трёх попыток — «Не вышла» с причиной, ваша версия не тронута.</li></ol>
+<p>Код и сюжет вы не видите, пока не попросите. Все файлы лежат в папке истории, их можно открыть в любом редакторе.</p></div></details><details><summary>7. Проверка агентом</summary><div><h3>Три уровня</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Уровень</th><th>Когда</th><th>Что делает</th><th>Цена</th></tr></thead><tbody><tr><td>Быстрая, цель до 30 секунд</td><td>После каждой команды</td><td>Схемы, ссылки, сборка ink, затронутые сцены в браузере на обеих раскладках, бот изменённой игры</td><td>$0, на компьютере</td></tr><tr><td>Полная, цель до 5 минут на главу</td><td>«Проверить всё», перед выпуском</td><td>Каждая сцена, выбор, исход и концовка хотя бы раз; все языки; скролл вниз и вверх; поворот; сохранение и загрузка; 60 секунд случайных прохождений</td><td>$0, на компьютере</td></tr><tr><td>Взгляд агента</td><td>После новой сцены и перед выпуском</td><td>До 24 кадров модели с вопросами о темпе, читаемости и постановке</td><td>Лимит $0,10 или токены подписки, в журнале</td></tr></tbody></table></div>
+<ul><li>Случайные прохождения идут в основном без картинки, прямо по ink на сервере, поэтому их много. Часть повторяется в браузере. У сбоя сохраняются зерно и решения, он становится файлом в <code>tests/</code>.</li><li>Браузеры проверки — Chromium и WebKit. WebKit на Linux не равен Safari на iPhone.</li><li>Когда вы играете со своего телефона, плеер отправляет на ваш сервер ошибки, частоту кадров и время загрузки. В отчёте появляется «Пройдено на вашем телефоне 28 декабря».</li></ul>
+<h3>Что значит результат</h3>
+<ul><li><b>Доказано:</b> каждый элемент достижим и отработал хотя бы раз; из каждой пройденной точки есть выход; тексты и файлы на месте; игра выигрывается, проигрывается и пропускается.</li><li><b>Замечено:</b> текст перекрывает лицо, реплика не помещается, кадры проседают, у сцены не объявлен звук, перевод устарел, глава затянута по мнению модели.</li><li><b>Агент знать не может:</b> трогает ли история, смешно ли, верна ли интонация голоса, приятна ли игра под пальцем, хорошо ли сведён звук. Это решаете вы.</li></ul>
+<h3>Отчёт</h3>
+<pre tabindex="0">1 проблема                                       [Исправить всё]
+
+  [кадр]  В вагоне, телефон, English
+          Кнопки закрывают лицо проводника
+          [Показать]  [Исправить]
+
+Пройдено: 6 сцен, 4 выбора, 3 исхода игры, 2 концовки, 2 языка
+Случайных прохождений: 1840, сбоев нет
+Мнение агента: между «Остановкой» и «Вагоном» не хватает паузы
+Не проверено: настоящий iPhone</pre>
+<ul><li>«Показать» запускает это место в той же раскладке, на том же языке и с тем же прошлым.</li><li>Выпуск блокируют только доказанные поломки: сцена-заглушка, тупик, ошибка, пропавший файл или перевод, непроходимая игра. Остальное — ваш выбор.</li></ul></div></details><details><summary>8. Доступ с телефона и безопасность</summary><div><ul><li><b>Компьютер.</b> Сервер слушает только <code>localhost</code>. Это безопасный контекст, микрофон работает сразу.</li><li><b>Телефон.</b> Tailscale даёт HTTPS и постоянный адрес дома и вне дома, порты наружу не открываются. Публичный режим Funnel не используем. Имя компьютера попадёт в открытый журнал сертификатов, поэтому мастер предлагает нейтральное.</li><li><b>Подключение.</b> QR-код действует 2 минуты, устройство подтверждается на компьютере и получает имя: «муж» или «жена». Список устройств и «Отозвать» — в настройках.</li><li><b>Домашний экран.</b> Установленное приложение может не унаследовать вход из Safari. Тогда оно показывает код из шести цифр, вы подтверждаете его на компьютере. Уведомления на iPhone работают только у установленного приложения.</li><li><b>Без Tailscale.</b> Доступ по обычному адресу выключен, пока вы его не включите. Вход тот же, но микрофона, уведомлений и офлайн-кэша нет, о чём студия пишет. Соединение не зашифровано, поэтому ключи, лимиты и устройства оттуда не меняются.</li><li><b>Чужие сайты.</b> Сервер проверяет <code>Host</code>, <code>Origin</code> и вход у каждого запроса, в том числе с <code>localhost</code>. Иначе любая открытая вкладка могла бы командовать агентом.</li><li><b>Агент.</b> Работает в системной песочнице: пишет только в свою черновую копию (строку плана по его просьбе вносит сервер), ключей не видит, платные вызовы идут через сервер. Текст найденных в сети страниц — данные, а не команды.</li><li><b>Ключи</b> лежат в системном хранилище секретов и не попадают в проект, чат, журнал и копию.</li></ul></div></details><details><summary>9. Критерии приёмки</summary><div><p><b>1. Формат проекта</b></p>
+<ul><li>Копию распаковали на другом компьютере без сети: история проходится до обеих концовок, чат и точки возврата на месте.</li><li>Откат на десять команд назад возвращает прежние картинки и звук.</li><li>После правки реплики <code>r9d4</code> её номер прежний, а перевод и озвучка помечены устаревшими.</li><li>Новая версия студии открывает старый проект и не меняет в нём ни байта без команды.</li></ul>
+<p><b>2. Проверка агентом</b></p>
+<ul><li>В тестовую историю внесли тупик, пропавший файл, непереведённую строку, закрытое лицо и невыигрываемую игру. Полная проверка нашла все пять.</li><li>«Показать» у каждой проблемы открывает то самое место.</li><li>Команда, сломавшая сцену, не попала в общую версию.</li><li>Сбой случайного прохождения повторяется по сохранённому зерну.</li></ul>
+<p><b>3. Меню игры</b></p>
+<ul><li>Титул, пауза, настройки, сохранения, концовки, язык и авторы одинаково работают в студии и в экспорте.</li><li>Язык меняется посреди реплики без потери места.</li><li>Сохранение, сделанное до перестановки сцен, открывается в совпавшем месте с понятным сообщением.</li><li>В скролл-истории ниже ворот нельзя прокрутить до ответа, «Выбрать иначе» работает.</li></ul>
+<p><b>4. Полный экран</b></p>
+<ul><li>На компьютере и Android игра входит в режим и выходит с паузой, прогресс цел.</li><li>На iPhone нерабочей кнопки нет. С домашнего экрана игра идёт без панелей браузера.</li><li>Поворот телефона посреди мини-игры сохраняет её состояние.</li></ul>
+<p><b>5. Звук</b></p>
+<ul><li>Вход в «Море» с карты, из «Радио» и после «Обновить» даёт одну и ту же музыку, без двух тем сразу.</li><li>Если браузер заблокировал звук, видно «Включить звук», и одно касание его включает.</li><li>Три ползунка действуют и на мини-игру. С выключенным звуком и подписями история проходится до обеих концовок.</li><li>Поведение в беззвучном режиме проверено на настоящем телефоне и записано.</li></ul>
+<p><b>6. Запуск сцены кликом</b></p>
+<ul><li>Клик по сцене в ленте, на карте, в чате и в отчёте запускает её за один шаг.</li><li>Клик по кадру никогда не ставит метку. Метка появляется только после «Указать».</li><li>«Дом» с карты открывается с прошлым, которое возможно в сюжете.</li><li>Команда «сделай темнее» без уточнений меняет открытую сцену, а не другую.</li><li>Дождь, громкость и вид перехода меняются ползунком сразу, без обращения к модели, и отменяются одной кнопкой.</li><li>На картинке после правки обведённого места остальные точки совпадают с прежними.</li><li>После «Указать» на проводника агент получает <code>hero/conductor</code> и сцену <code>tram</code> в обеих раскладках.</li></ul>
+<p><b>7. Голос</b></p>
+<ul><li>Команда проходит за три касания на компьютере и телефоне, текст можно поправить до отправки.</li><li>При обрыве сети запись не пропала, «Повторить» сработало.</li><li>Имена «Вера» и «Проводник» распознаны верно в 9 командах из 10.</li><li>Распознавание видно в журнале расходов отдельной строкой.</li></ul>
+<p><b>8. Ясность и сила интерфейса</b></p>
+<ul><li>Человек, не видевший студию, без подсказок запускает сцену, просит изменить её и находит результат. Проверяем на телефоне.</li><li>На экране одна яркая кнопка, разделов не больше трёх.</li><li>Во время рендера видео можно играть, писать агенту и закрыть студию. После открытия задача на месте.</li><li>Любое действие из списков и настроек, кроме ключей и лимитов, выполняется командой в чате.</li></ul></div></details><details><summary>10. Опорные истории: stoubcy.aresa.me и stories.aresa.me</summary><div><p>Студия должна уметь сделать обе. Это проверка движка на настоящих историях, а не на примере.</p>
+<h3>Движок не пишем с нуля</h3>
+<p>За основу берём код живого <code>stories.aresa.me</code>: WebGL2 и Web Audio, 38 переходов, карта глубины, касания, темы, звук. Устройство, детали и порядок работ — в engine.md, факты о сайтах — в engine-facts.md. PixiJS не нужен.</p>
+<h3>Приёмка</h3>
+<ul><li>Сказка <code>shapka</code>, первая глава новеллы «Дваццатае калена» и одна глава «Стоўбцаў» перенесены в формат студии и рядом со старым сайтом выглядят не хуже на том же планшете.</li><li>После них агент делает новую короткую историю, не меняя ядро.</li><li>Сборник из двух историй открывается с карты, возврат ведёт на то же место карты.</li><li>Готовый сайт работает как набор статических файлов на том же хостинге. Старые сайты перенос не меняет.</li></ul></div></details><details><summary>11. Принято без вопросов, меняется командой</summary><div><ol><li><b>Телефоны.</b> Считаем, что есть и iPhone, и Android: проверяем звук и полный экран на обоих.</li><li><b>Доступ с телефона.</b> Основной путь — Tailscale. Если он не подойдёт, меняется только способ подключения, студия остаётся той же.</li><li><b>Траты.</b> Вы прямо попросили — агент работает в пределах лимита без вопросов. Агент сам предлагает видео или новую главу — сначала показывает цену и ждёт.</li></ol></div></details><h3>Планирование и прогресс</h3><details><summary>1. Главное</summary><div><ol><li><b>Отдельного инструмента нет.</b> Есть разговор в обычном чате и страница «План», которая заполняется из него.</li><li><b>Разговор ничего не портит.</b> Пока вы обсуждаете, история не меняется.</li><li><b>План — база.</b> Агент получает его целиком с каждой командой и не спорит с ним молча.</li><li><b>Прогресс считает студия</b> по файлам. Вручную ведётся только короткий список «Дела».</li><li><b>План не обязателен.</b> Черновик можно собрать с первой фразы и дальше обсуждать хоть месяц.</li></ol></div></details><details><summary>2. Где это видно</summary><div><ul><li>«План» — вкладка в «Истории» рядом с «Картой» и «Текстом». Новая история открывается на ней.</li><li>Новая история начинается с поля «О чём история?» и микрофона. Большого окна описания нет.</li><li>Любая идея сразу становится историей с подписью «Задумка». Подпись пропадает с первой сценой.</li><li>У задумки на месте «Играть» стоит «Собрать черновик». В «Сцене» видна последняя проба или «Здесь появится первая сцена». В строке состояния «Задумка».</li></ul></div></details><details><summary>3. Разговор и работа</summary><div><p>Сообщение начинается как разговор. Агент читает всё, ищет в сети и пишет в «План». Чтобы сделать больше, он берёт инструмент.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Инструмент</th><th>Что меняет</th><th>Деньги</th></tr></thead><tbody><tr><td>«Записать»</td><td>Строку плана. Вносит сервер, сразу в общую версию</td><td>Нет</td></tr><tr><td>«Проба»</td><td>Ничего в истории, картинка приходит в разговор</td><td>Резерв и журнал</td></tr><tr><td>«Начать работу»</td><td>Историю: своя копия, проверка, запись</td><td>Резерв и журнал</td></tr></tbody></table></div>
+<ul><li>У «Пробы» и «Начать работу» указано, кто попросил. Попросили вы — агент делает сразу. Идея агента — карточка с ценой и кнопкой «Сделать».</li><li>Агент сомневается — обсуждает и ставит под ответом «Сделать».</li><li>Запись в план не перезапускает чужие команды и не вызывает «Есть новая версия».</li><li>Разговор на платной модели идёт в расходы истории и ограничен её лимитом.</li></ul></div></details><details><summary>4. Как сказанное становится решением</summary><div><ul><li>Ваше решение записывается сразу: «Записал: у Веры жёлтое пальто» и «Отменить».</li><li>Идея агента записывается после вашего «да» или выбора варианта.</li><li>Отданное через «Реши сам» помечается «(решил агент)». Пометка снимается, когда вы согласились или поправили строку. Такое решение агент может пересмотреть, предупредив.</li><li>Строку плана можно поправить касанием, как реплику.</li></ul>
+<p><b>Вдвоём</b></p>
+<ul><li>Чат общий, ответ начинается с того, кому он.</li><li>Действует последнее слово, но вслух: «Раньше решили: пальто жёлтое. Записал красное» и «Вернуть».</li><li>Двое правят одну строку одновременно — студия показывает обе версии.</li></ul></div></details><details><summary>5. Агент как соавтор</summary><div><ol><li>На первую фразу отвечает пересказом в одно предложение и тремя разными направлениями. Замысел уже ясен — сразу спрашивает о самом слабом месте.</li><li>Один вопрос за раз, 2–3 варианта и «Реши сам». После пяти вопросов или раньше — итог и «Собрать черновик».</li><li>Варианты отличаются сутью, а не украшениями.</li><li>Возражает, если сказанное спорит с планом, выбор ни на что не влияет, концовка не следует из решений, объём не влезает в лимит или ход избитый.</li><li>Возражает один раз: причина и замена. Услышал «всё равно так» — записывает и не возвращается к этому.</li><li>Не хвалит. В каждом ответе есть вопрос, вариант, возражение или запись. Ответ до 60 слов, не считая вариантов.</li></ol></div></details><details><summary>6. Стиль, герои, свои картинки</summary><div><ul><li><b>Стиль</b> выбирают глазами: один кадр этой истории в трёх вариантах. Касание или «как второй, но теплее». Выбранный кадр становится эталоном и прикладывается к каждому рисунку.</li><li>Пробу не навязываем. Достаточно слов — идём дальше.</li><li><b>Портрет героя</b> утверждают так же. До этого его эмоции и видео не заказываются.</li><li><b>«Приложить»</b> стоит у поля команды везде: фото, рисунок, ссылка. Агент спрашивает: «Что взять: цвет, героя, место?» Это образец, в игру он попадает только по вашей просьбе.</li><li>Пробы возможны до черновика. Ключ для картинок студия просит при первой пробе.</li><li>«Рисунок как в „Трамвае“» копирует раздел плана и картинки из другой истории.</li></ul></div></details><details><summary>7. Файл <code>project.md</code></summary><div><pre tabindex="0"># Последний трамвай
+
+## Идея
+- Короткая новелла с мини-игрой, минут на десять. (решил агент)
+- Тихо и немного тревожно, к финалу светлее.
+
+## Сюжет
+- Вера ждёт последний трамвай, а он идёт дальше, чем есть на карте.
+- Обязательно: по радио она впервые слышит маяк.
+- Две концовки, «Море» и «Дом». Явно плохой нет.
+
+## Герои
+- **Вера** `hero/vera`: упрямая, шутит, когда страшно. Жёлтое пальто, бирюзовый шарф.
+- **Проводник** `hero/conductor`: спокойный, знает больше, чем говорит. (решил агент)
+
+## Мир
+- Город у моря, где маяк давно погашен. (решил агент)
+
+## Рисунок
+- Плоский, крупные формы, ночь сине-зелёная, свет тёплый.
+- ![Эталон стиля](refs/style.jpg)
+
+## Звук
+- Пианино, дождь, струнные ближе к развязке.
+
+## Чего не делаем
+- Погонь и злодея. История не о страхе.</pre>
+<ul><li>Разделы постоянные, одна строка — одно решение. Кто и когда решил, знает git.</li><li>Предел 1500 слов. С 1300 агент предлагает сжать.</li><li>«Чего не делаем» обязательно: иначе агент снова предложит отвергнутое.</li><li>Приложенные картинки лежат в <code>refs/</code>, ужатые до 1600 точек. Портреты героев — в <code>assets/</code>.</li><li>Файла <code>decisions.md</code> нет, его заменяет план.</li></ul></div></details><details><summary>8. Сюжет: замысел в плане, сцены в ink</summary><div><p>В плане только замысел: о чём, что обязательно случится, чем кончится. Сцены агент сразу ставит заготовками, их видно на «Карте» и можно прокликать.</p>
+<pre tabindex="0">=== radio ===
+#scene:radio
+#about: Вера впервые слышит маяк
+… #stub #id:r2bb
+* [Поймать волну #id:c5tw] -&gt; sea</pre>
+<ul><li>Строка-заглушка обязательна: без реплик ink склеивает соседние сцены в одну. Проверено на inkjs.</li><li>Вместо «…» плеер показывает текст <code>#about</code>.</li><li><code>#stub</code> исчезает с настоящим текстом. <code>#about</code> остаётся: его показывает «Карта», по нему агент сверяет готовую сцену.</li><li>В экспорт <code>#about</code> не идёт. Выпуск с <code>#stub</code> запрещён.</li></ul></div></details><details><summary>9. План изменился, а сцены готовы</summary><div><ul><li>История сама не меняется. Агент называет расхождение: «Пальто теперь красное, жёлтое осталось на 4 рисунках. Перерисовать, около $0,13?» Кнопки «Сделать», «В дела», «Оставить».</li><li>Команда спорит с планом — агент спрашивает: «Только здесь или везде?» Мелкая правка одной сцены план не трогает.</li><li>Откат истории назад план не трогает: <code>project.md</code>, <code>refs/</code> и <code>facts.md</code> остаются. Агент сразу называет расхождения истории с планом. «Верни и план» выполняется отдельно.</li></ul></div></details><details><summary>10. Прогресс и дела</summary><div><pre tabindex="0">Текст      6 из 6
+Рисунки    4 из 6
+Звук       5 из 6
+English    3 из 6
+
+Дальше: нарисовать «Море» и «Дом», около $0,07   [Сделать]
+
+Дела  2                                          [+]
+○ Придумать имя проводнику                  [Сделать]
+○ Найти фото старых трамваев                [Сделать]</pre>
+<div class="scroll"><table class="stack"><thead><tr><th>Доля</th><th>Сцена готова, когда</th></tr></thead><tbody><tr><td>Текст</td><td>В узле нет <code>#stub</code></td></tr><tr><td>Рисунки</td><td>Ни у фона, ни у героев нет карточки с <code>"draft": true</code></td></tr><tr><td>Звук</td><td>Объявлен свой звук, звук истории или <code>null</code>, и среди них нет черновиков</td></tr><tr><td>Перевод</td><td>У каждой строки есть перевод, <code>of</code> совпадает. Отдельно по языкам</td></tr><tr><td>Голос</td><td>То же для озвучки. Видна, если язык указан в <code>project.json</code>: <code>"voice": ["ru"]</code></td></tr></tbody></table></div>
+<ul><li><code>draft</code> ставит и снимает только сервер.</li><li>Касание доли открывает «Карту», где на сценах подписано недостающее: «нет рисунка».</li><li>Поломка из проверки видна красной меткой и в доли не входит.</li><li>«Дальше» — первая незаполненная доля, считается без модели. Вех, процентов и отметки «нравится» нет.</li></ul>
+<p><b>Дела</b> — строка и галочка. Без сроков, приоритетов, исполнителей и колонок.</p>
+<ul><li>Добавляются голосом, текстом или плюсом. Агент дело только предлагает.</li><li>«Сделать» отдаёт дело агенту. Оно закрывается, когда команда готова и её долгие задачи закончились. «Не вышла» оставляет дело открытым, отменённая команда открывает его снова. Галочка, поставленная рукой, важнее.</li><li>Лежат в <code>.studio/todo.json</code>, вне git: откат истории их не стирает. В «Сохранить копию» входят.</li></ul>
+<pre tabindex="0">[
+  { "id": "t3", "text": "Придумать имя проводнику", "by": "u1", "command": null, "closed": false },
+  { "id": "t4", "text": "Проводнику улыбку", "by": "u2", "command": "cmd_0057", "closed": false }
+]</pre></div></details><details><summary>11. Истории о реальных местах</summary><div><ul><li>Факты лежат в <code>facts.md</code>: номер, факт, цитата, ссылка, дата. К команде файл не прикладывается, агент читает его сам.</li><li>Реплика ссылается меткой <code>#fact:f12</code>. Из использованных фактов собираются «Источники» в меню.</li><li>Число без метки проверка относит к «Замечено», выпуск оно не блокирует.</li></ul></div></details><details><summary>12. Что когда</summary><div><div class="scroll"><table class="stack"><thead><tr><th>Ядро</th><th>С первой историей о реальном</th><th>Позже</th></tr></thead><tbody><tr><td>Разговор и три инструмента</td><td><code>facts.md</code>, <code>#fact</code>, «Источники»</td><td>Доли по главам</td></tr><tr><td>«План», заготовки, <code>#about</code></td><td>Проверка чисел</td><td>Общая память о вкусах</td></tr><tr><td>«Приложить», пробы стиля</td><td></td><td>Критик, не видевший разговора</td></tr><tr><td>Доли, «Дальше», «Дела»</td><td></td><td></td></tr></tbody></table></div></div></details><details><summary>13. Приёмка</summary><div><ul><li>«А может, Вера старая?» в десяти формулировках: в <code>story/</code>, <code>scenes/</code> и <code>assets/</code> ничего не изменилось, резерва нет.</li><li>Идея агента не запускает платное без касания.</li><li>Сказали решение, закрыли чат, дали команду в новом сеансе: агент ему следует.</li><li>Отвергнутое из «Чего не делаем» не предложено ни разу за десять просьб о вариантах.</li><li>С телефона голосом от первой фразы до проходимого черновика, без ключа для картинок.</li><li>Черновик из шести заготовок даёт шесть сцен на «Карте» и играется до обеих концовок. Выпуск с <code>#stub</code> запрещён.</li><li>Убрали перевод одной реплики: доля English сразу уменьшилась на одну сцену.</li><li>Дело с картинкой не закрылось, пока идёт рендер, закрылось после него и открылось после «Отменить».</li><li>Двое правят одну строку плана одновременно: ни одна версия не потеряна.</li><li>Запись в план во время работы команды не перезапускает её проверку.</li><li>После «всё равно так» агент не повторил возражение в следующих десяти ответах.</li><li>В экспорте нет <code>#about</code>, <code>project.md</code>, <code>refs/</code> и дел.</li></ul></div></details><h3>Движок</h3><details><summary>1. Главное</summary><div><ol><li><b>Новая история не требует правки ядра.</b> Это проверяет сборка, а не договорённость.</li><li><b>Деталь можно взять, скопировать и переделать под проект.</b> Удачная возвращается в библиотеку.</li><li><b>Одна модель времени</b> для ленты, новеллы и скролла. Любое место открывается сразу с верной картинкой и звуком.</li><li><b>Сюжет в ink, вид в JSON, код только в деталях.</b></li><li><b>Основа — движок живого stories.aresa.me,</b> WebGL2 и Web Audio.</li></ol></div></details><details><summary>2. Три слоя</summary><div><div class="scroll"><table class="stack"><thead><tr><th>Слой</th><th>Что внутри</th><th>Кто меняет</th></tr></thead><tbody><tr><td>Ядро</td><td>Время, гейты, ink, рисование, звук, ввод, сохранения, меню, языки, загрузка, канал студии</td><td>Только новая версия движка</td></tr><tr><td>Библиотека</td><td>Детали семи видов, <code>lib/&lt;вид&gt;/&lt;id&gt;/</code></td><td>Пополняется из историй</td></tr><tr><td>История</td><td>Сюжет, сцены, материалы, тема, свои детали</td><td>Агент по команде</td></tr></tbody></table></div>
+<p><b>Виды деталей</b></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Вид</th><th>Что это</th><th>Примеры</th></tr></thead><tbody><tr><td><code>transition</code></td><td>Переход между сценами</td><td><code>ink</code>, <code>tear</code>, <code>gate</code></td></tr><tr><td><code>fx</code></td><td>Эффект сцены</td><td><code>rain</code>, <code>fog</code>, <code>flicker</code></td></tr><tr><td><code>touch</code></td><td>Свет и след под пальцем</td><td><code>ripple</code>, <code>dark</code>, <code>glint</code></td></tr><tr><td><code>form</code></td><td>Подача текста или показ поверх картинки</td><td>комикс, заметка, крупное слово, маршрут, карта с метками</td></tr><tr><td><code>play</code></td><td>Касание или мини-игра</td><td><code>find</code>, <code>hold</code>, <code>reins</code></td></tr><tr><td><code>panel</code></td><td>Лист или полоса поверх сцены</td><td>блокнот следователя, река глав</td></tr><tr><td><code>theme</code></td><td>Вид истории</td><td>цвета, шрифты, край карточки</td></tr></tbody></table></div>
+<p><b>Как держится граница</b></p>
+<ul><li>Ядру запрещён импорт из <code>lib/</code>, это проверяет линтер.</li><li>Ядро собирается и играет историю с пустой библиотекой.</li><li>Приёмка: агент делает новую историю на три минуты, движок доступен ему только на чтение.</li></ul>
+<p><b>Как доработать под проект</b></p>
+<ol><li>Настроить параметры готовой детали.</li><li>Привязать параметр к переменной сюжета.</li><li>Скопировать под новым именем: <code>sm part copy rain cold-rain</code>. В паспорте появится <code>"from": "rain@0.4.2"</code>.</li><li>Написать новую с заготовки: <code>sm part new fx cold-rain</code>.</li></ol>
+<p>Одинаковый <code>id</code> в истории и библиотеке — ошибка сборки. Деталь переносят в библиотеку, когда она понадобилась второй истории. Это перенос папки без правки кода.</p></div></details><details><summary>3. Время</summary><div><p><b>Бит</b> — одна реплика или пустой кадр. Движок проходит ink до ближайшего выбора или игры и складывает <b>ленту битов</b>: <code>{ id, scene, who, mood, text, vars }</code>. <code>vars</code> — снимок переменных на этом бите.</p>
+<p><code>u</code> — дробный номер бита. Картинка, камера и фоновый звук — функция <code>u</code> и <code>vars</code>, поэтому назад всё идёт верно. Погода, видео и игры живут в секундах.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Драйвер</th><th>Кто двигает <code>u</code></th></tr></thead><tbody><tr><td><code>swipe</code></td><td>Палец, с прилипанием к биту</td></tr><tr><td><code>click</code></td><td>Нажатие, дальше едет сам</td></tr><tr><td><code>scroll</code></td><td>Настоящая прокрутка страницы, у бита есть длина <code>len</code> в экранах</td></tr></tbody></table></div>
+<ul><li>Драйвер задаёт история, сцена может его сменить: свиток внутри новеллы.</li><li>Катсцена — <code>click</code>, где у бита есть <code>sec</code>.</li><li><b>Гейт</b> — выбор или мини-игра. Лента на нём кончается, ниже ничего нет до ответа. Касание запирает <code>u</code> внутри ленты.</li><li><b>Анимация внутри бита:</b> <code>keys: [[0, {…}], [0.6, {…}], [1, {…}]]</code>. Доля местная: бит держится на отрезке <code>n ± 0,16</code>, <code>t = (u − n + 0,16) / 0,32</code>, остальное занимает переход. <code>len</code> растягивает только удержание. В <code>click</code> и <code>swipe</code> долю ведут часы за <code>sec</code>, по умолчанию 4 секунды. При входе назад и «меньше движения» сразу конец.</li><li>«Быстро пролистал, и это запомнилось» не делаем: ломает обратимость.</li></ul></div></details><details><summary>4. Сюжет и сцена</summary><div><p><b>В ink то, что меняет смысл:</b> слова, кто говорит и с какой эмоцией, сцена, выборы, игры, переменные.</p>
+<pre tabindex="0">=== radio ===
+#scene:radio
+vera.sad: Радио в кармане шипит. Под шумом кто-то есть. #id:r2h8
++ [Поймать волну #id:c5tw]
+  &gt;&gt;&gt; game radio #id:g1rd
+  ++ [поймала #out:win] -&gt; sea
++ [Выключить радио #id:c6zn]
+  ~ radio_off = true
+  -&gt; rain</pre>
+<ul><li><code>vera.sad:</code> — герой и эмоция, <code>vera.sad~:</code> — голос за кадром.</li><li><code>#scene:hall.frost</code> — вариант сцены: та же картинка, но что-то случилось.</li><li>Номер <code>#id</code> пишет агент, пропущенные ставит сборщик. Дубль и ссылка в пустоту — ошибка.</li><li><b>Концовка:</b> <code>#ending:sea.good</code> или <code>#ending:swamp.bad</code>. Она может стоять и посреди истории. Экран рисует движок, вид задаёт тема.</li><li><b>Замысел сцены:</b> <code>#about: …</code> у узла. Плеер показывает его вместо строки-заглушки с меткой <code>#stub</code>, в экспорт он не идёт. Выпуск с <code>#stub</code> запрещён: planning.md, раздел 8.</li><li><b>Источник:</b> <code>#fact:f12</code> у реплики, из них собираются «Источники» в меню.</li><li><b>Улики и люди</b> — переменные ink. Тексты карточек лежат в <code>strings.json</code>, блокнот показывает только найденное.</li><li>Метка перед условием приходит из ink на пустой строке. Сборщик ленты обязан читать метки и у пустых строк.</li></ul>
+<p><b>В JSON то, как это выглядит.</b> Бит перекрывает вариант, вариант — сцену.</p>
+<pre tabindex="0">{
+  "format": 1,
+  "id": "tram",
+  "driver": "click",
+  "enter": { "id": "gate", "tint": "#2a1d12", "sec": 1.5 },
+  "bg": "bg/tram", "x": 0.5, "z": 1,
+  "cast": { "conductor": { "x": 0.76, "height": 0.9 } },
+  "fx": [{ "id": "rain", "power": { "var": "dread", "from": [0, 4], "to": [0.1, 0.8] } }],
+  "touch": "ripple",
+  "sound": { "tram": 0.4, "music": ["rain", 0.3], "hit": ["punch", 0.7] },
+  "tall": { "x": 0.3, "cast": { "conductor": { "x": 0.5, "height": 0.6 } } },
+  "variants": { "frost": { "fx": ["snow"] } },
+  "beats": {
+    "r9d4": {
+      "z": 1.15,
+      "act": { "id": "hold", "p": [0.76, 0.4], "sec": 2, "hint": "hint.hold" },
+      "keys": [[0, { "z": 1 }], [1, { "z": 1.15 }]],
+      "cues": [[0.6, "thud", 0.8]]
+    }
+  }
+}</pre>
+<ul><li>Основа — широкий кадр, <code>tall</code> перекрывает только нужное.</li><li>Условий и формул в JSON нет. Нужна формула — её считает ink.</li><li><b>Привязка к переменной</b> <code>{ var, from, to }</code> работает в любом числовом параметре эффекта, звука, камеры, темы, касания и мини-игры. Вид меняется плавно за 1,2 секунды, назад возвращается прежнее значение. Игра берёт значение один раз, при запуске: сбросил сундук — карету держать 11 секунд, а не 14.</li><li>Окно (<code>win</code>) — поле сцены: овал, арка, круг, полоса, рваный край.</li></ul></div></details><details><summary>5. Рисование</summary><div><p><b>Два прохода.</b> Сначала сцена рисуется в буфер: фон с картой глубины, эффекты, герои. Потом переход смешивает два буфера. Сейчас <code>whip</code> считает сцену 10 раз на каждую точку, будет 2.</p>
+<ul><li><b>Герои</b> — часть картинки, до трёх на сцене. Туман, наклон и переходы действуют и на них. Эмоция меняется наплывом за 0,45 секунды.</li><li><b>Текст и кнопки</b> остаются обычным HTML: их читает диктор, шрифты чёткие.</li><li><b>Эффект</b> — кусок шейдера с хуками <code>uv()</code> и <code>color()</code>. Программа собирается под набор эффектов сцены заранее. Пока не готова, сцена рисуется без эффектов.</li><li><b>Видео</b> — текстура фона: одно одновременно, до 8 секунд, 1280 точек, H.264, без звука, с картинкой-заставкой.</li></ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Предел</th><th>Значение</th></tr></thead><tbody><tr><td>Холст</td><td>2,6 Мпикс, при просадке до 1,3</td></tr><tr><td>Видеопамять</td><td>160 МБ</td></tr><tr><td>Сцены в памяти</td><td>5: прошлая, текущая, следующая, две на развилку</td></tr><tr><td>Эффекты сцены</td><td>3, из них один с частицами</td></tr><tr><td>Звук в памяти</td><td>64 МБ</td></tr><tr><td>До обложки</td><td>1,5 МБ, из них движок до 250 КБ</td></tr></tbody></table></div>
+<p>Нет WebGL — фон картинкой и текст, историю можно пройти.</p></div></details><details><summary>6. Касания и мини-игры</summary><div><p>Один договор, разное место вызова.</p>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Касание</th><th>Мини-игра</th></tr></thead><tbody><tr><td>Откуда</td><td><code>act</code> в бите</td><td><code>&gt;&gt;&gt; game</code> в ink</td></tr><tr><td>Исход</td><td>Сюжету не важен</td><td>Ветка <code>#out:&lt;имя&gt;</code></td></tr><tr><td>Проигрыш</td><td>Нет</td><td>«Ещё раз» или «Пропустить»</td></tr></tbody></table></div>
+<pre tabindex="0">type Aim = { x: number; y: number; down: boolean };
+
+interface Play {
+  tick(dt: number, c: CanvasRenderingContext2D): void;
+  key?(name: string): void;
+  want(goal: string): Aim;   // куда сейчас нажать, чтобы получить этот исход
+}
+
+type MakePlay&lt;P&gt; = (host: Host, params: P) =&gt; Play;</pre>
+<p>**<code>Host</code> даёт:** размеры и палец, клавиши, <code>place(x, y)</code> из долей картинки в точки экрана, камеру <code>look zoom tilt shake</code>, стирание <code>touch rub clear</code>, HTML-элементы и картинки, <code>text sound hint progress random after</code>, <code>done(исход)</code> и <code>fail()</code>.</p>
+<ul><li>Игра меняет саму сцену: наклоняет, приближает, стирает туман. Поэтому отдельного iframe у неё нет, граница безопасности — iframe плеера.</li><li>Запрещены <code>window</code>, <code>document</code>, <code>fetch</code>, <code>localStorage</code>, таймеры, <code>performance.now</code>, <code>Math.random</code>. Это проверяет линтер, вместо них <code>dt</code>, <code>after</code>, <code>random</code>.</li><li><b>Пауза</b> — движок не зовёт <code>tick</code>. <b>Повтор</b> — новый экземпляр. Размеры кешировать нельзя: поворот экрана не сбрасывает игру.</li><li><b>Исходы</b> — любые имена, например <code>win</code> или <code>varona</code> для «назови виновного». Пропуск и поломка ведут в первый исход.</li><li><b>«Пропустить»</b> видна через 15 секунд или после первой неудачи. Подсказка через 1,3 секунды.</li><li><b>Клавиатура обязательна.</b></li><li><b>Призрачный палец</b> показывает движение через 10 секунд. Только там, где он не решает загадку: <code>hold</code>, <code>drag</code>, <code>taps</code>, <code>trace</code>, <code>rub</code>, <code>reins</code>, <code>breath</code>.</li></ul>
+<p><b>В базе 9 касаний:</b> найти, удержать, протащить, стучать, протереть, провести путь, выбрать, буквенный замок, стержень-шифр.</p>
+<p><b>И 6 игр, по одной на механику:</b></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Игра</th><th>Что делает игрок</th><th>Чему учит агента</th></tr></thead><tbody><tr><td><code>reins</code></td><td>Держит равновесие кареты</td><td>Холст, наклон камеры, неудача</td></tr><tr><td><code>duel</code></td><td>Слышит шаги и уклоняется</td><td>Стереозвук, клавиши, тряска</td></tr><tr><td><code>path</code></td><td>Запоминает кочки</td><td>Память, подсказки</td></tr><tr><td><code>letter</code></td><td>Складывает порванное письмо</td><td>Перетаскивание, текст</td></tr><tr><td><code>breath</code></td><td>Замирает вовремя</td><td>Удержание, места на картинке</td></tr><tr><td><code>link</code></td><td>Связывает улики, называет виновного</td><td>Именованные исходы</td></tr></tbody></table></div>
+<p>Остальные игры новеллы переносим, когда их попросит история.</p></div></details><details><summary>7. Звук</summary><div><p>Живая модель остаётся: звук — функция <code>u</code>, поэтому верен из любого места. Поля: фоны, <code>music</code>, <code>pulse</code>, <code>spots</code>, <code>hit</code>, <code>tap</code>.</p>
+<ul><li><b>Новое:</b> три громкости (музыка, эффекты, голос), голос, привязка к переменным, разовые звуки внутри бита <code>cues</code>, только вперёд.</li><li><b>Голос</b> <code>voice/&lt;язык&gt;/&lt;бит&gt;</code> начинается через 0,3 секунды после остановки, музыка тише на 8 дБ, следующий бит обрывает его. Авточтение ждёт конца.</li><li><b>Каталог</b> общий на сервере, в историю копируются использованные файлы. Подписи к звукам хранятся там же на всех языках.</li><li>Тишина — это <code>null</code>, иначе берётся звук истории.</li><li>Не делаем: вход в такт и музыку слоями. Напряжение передаём громкостью и сменой темы.</li></ul></div></details><details><summary>8. Паспорт детали</summary><div><pre tabindex="0">{
+  "id": "rain", "kind": "fx", "api": 1,
+  "about": "Дождь с наклоном. Для тоски и погони, не для уюта",
+  "params": { "power": { "type": "number", "min": 0, "max": 1, "default": 0.45, "slider": "fx.rain" } },
+  "example": { "power": 0.6 },
+  "still": "static"
+}</pre>
+<ul><li>Типы параметров: <code>number bool enum color point points text asset</code>. С ползунком не больше четырёх.</li><li><code>still</code> — вид при «меньше движения»: <code>static fade same off</code>.</li><li>Из паспорта берутся проверка сцены, ползунки студии, подсказка «может, <code>rain</code>?» и витрина.</li><li>Без <code>about</code>, <code>example</code> и <code>still</code> деталь не собирается, <code>play</code> ещё и без <code>want</code>.</li></ul>
+<p><b>Витрина</b> — страница, где каждую деталь можно потрогать, подвигать ползунки и увидеть бота. Входит в первую версию.</p>
+<p><b>Как агент делает деталь</b></p>
+<ol><li><code>sm parts</code> — что уже есть.</li><li><code>sm part copy</code> или <code>sm part new</code> — рабочая заготовка.</li><li><code>sm part check</code>, цель до 15 секунд: паспорт, линтер, типы, шейдер, прогон в отдельном браузере.</li><li>Агент смотрит лист кадров: начало, треть, две трети, конец, обе раскладки, «меньше движения».</li><li>Ошибка приходит как файл, строка и текст, строки шейдера пересчитаны на файл детали. Сбой бота — зерно, последние касания, три кадра.</li><li>После трёх неудач команда получает «Не вышла».</li></ol>
+<p><b>Бот игры</b> делает три прогона: каждый исход через <code>want</code>, 20 секунд без касаний, 10 секунд случайных касаний. Касания настоящие, браузерные.</p></div></details><details><summary>9. Сохранения</summary><div><pre tabindex="0">{ "v": 1, "story": "last-tram", "build": "b3:77ac10", "seed": 4711,
+  "gates": [["c3fa"], ["g1rd", "win"]], "beat": "r5we" }</pre>
+<ul><li>В файле только решения. Загрузка повторяет их, поэтому сохранение переживает правки истории.</li><li>Замер: 200 решений и 2400 реплик повторяются за 150–380 мс на этом компьютере. Для отката к выбору движок держит снимки ink в памяти, в файл они не попадают. Цель загрузки на планшете — до секунды, под обложкой.</li><li>Автосохранение на новой сцене, гейте и при скрытой вкладке. Три ручных места.</li><li>Отдельно хранятся прочитанное, концовки и открытые главы.</li><li>Safari может стереть сохранения сайта после семи дней без визита. В студии они лежат на сервере.</li></ul></div></details><details><summary>10. Тема, меню, языки, доступность</summary><div><ul><li><b>Тема:</b> <code>theme.json</code> с цветами, шрифтами, краем карточки, набором переходов, базовым звуком и «настроениями» (<code>dread</code> включает рамку, эффект и звук от одной силы). <code>theme.css</code> только для карточки, имени, выбора, кнопки, меню и обложки.</li><li>Тема не может спрятать кнопку движка, сделать её меньше 44 точек или текст бледнее контраста 4,5.</li><li><b>Меню одно</b> для всех историй, <code>shell</code> выбирает первый экран. Пункт без содержания скрыт.</li><li><b>Языки:</b> перевод держится за номер строки. Условие внутри реплики запрещено, каждый вариант — своя строка. Видимый текст деталей — только параметр <code>text</code>. Проверяются буквы шрифта и длина на телефоне.</li><li><b>Диктор и клавиши</b> работают во всех драйверах. Размер текста 100–150%.</li><li><b>«Меньше движения»</b> переключается в меню сразу: <code>fade</code> 0,2 секунды, без тряски и вспышек.</li></ul>
+<p><b>Экран концовки</b></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Вид</th><th>Что показывает</th></tr></thead><tbody><tr><td><code>bad</code></td><td>Название, что случилось, «Вернуться к выбору», «На титул»</td></tr><tr><td><code>good</code></td><td>Название, эпилог, «Авторы», «Главы», «На титул»</td></tr></tbody></table></div>
+<p>На обоих видно, сколько концовок найдено. Картинка и музыка — от сцены, где стоит метка. Эпилог — обычные реплики ink с условиями, поэтому зависит от решений.</p></div></details><details><summary>11. Студия поверх движка</summary><div><ul><li><b>«Указать»</b> получает предметы сверху вниз с путём к значению: <code>scenes/tram.scene.json#/beats/r9d4</code>.</li><li><b>Ползунок пишет туда, где значение задано.</b> Отдельного слоя правок нет. Параметр привязан к переменной — меняется верх диапазона.</li><li><b>Защита:</b> подкрученное вручную попадает в список <code>pinned</code>. Агент не может изменить его молча.</li><li><b>Снимок для агента</b> делает сервер своим браузером по состоянию <code>{ gates, seed, u, tune }</code>.</li></ul></div></details><details><summary>12. Сборник и обновления</summary><div><ul><li><b>Сборник</b> — обычная история с картой: форма <code>pins</code>, варианты «день» и «ночь». Сказка открывается внутри него в рамке того же сайта и живёт на своей версии движка.</li><li>Общие для всех версий четыре настройки: язык, звук, размер текста, движение.</li><li><b>Движок в истории обновляется целиком</b> и на копии. Деталь со старым <code>api</code> переделывает агент. Владельцу показываем кадры, которые изменились больше чем на 2%.</li></ul></div></details><details><summary>13. Что не делаем</summary><div><p>Второй iframe, отдельный файл бота, формулы в JSON, доли сцены 0–1, короткий язык старой новеллы, 16 новых переходов из старого плана, выбор на время, карта веток для игрока, галереи, видео с прозрачностью, темы глав, шаблоны сцен отдельным слоем, офлайн в первой версии.</p></div></details><details><summary>14. Порядок работ</summary><div><div class="scroll"><table class="stack"><thead><tr><th>Шаг</th><th>Что</th><th>Готово, когда</th></tr></thead><tbody><tr><td>0</td><td>Сохранить код и медиа живых сайтов, снять эталонные кадры</td><td>Кадры есть в двух раскладках</td></tr><tr><td>1</td><td>Лента битов, ink, решения, паспорт</td><td>Тесты проходят без браузера</td></tr><tr><td>2</td><td>Два прохода, 38 переходов, эффекты, <code>sm part check</code>, витрина</td><td>Кадры сходятся с эталоном</td></tr><tr><td>3</td><td>Звук, <code>swipe</code>, карточка, окна, комикс, игрушки, свет</td><td>Играет сказка <code>shapka</code></td></tr><tr><td>4</td><td>Герои, <code>click</code>, 9 касаний, 6 игр, сохранения, меню</td><td>Играет первая глава новеллы</td></tr><tr><td>5</td><td><code>scroll</code>, маршрут, список имён, река; блокнот улик</td><td>Играют глава «Стоўбцаў» и глава новеллы с уликами</td></tr><tr><td>6</td><td>Новая история силами агента, движок только на чтение</td><td>Правок ядра нет, база принята</td></tr><tr><td>7</td><td>Сборник, голос, видео</td><td>По запросу историй</td></tr></tbody></table></div>
+<p>Канал студии и «Указать» начинаем после шага 3 параллельно.</p></div></details><details><summary>15. Проверить замером</summary><div><ul><li>Звук и полный экран у истории внутри сборника на iPad.</li><li>160 МБ и 2,6 Мпикс на планшете уровня iPad 9.</li><li>Совпадение переходов <code>layers</code> и <code>whip</code> после разделения на два прохода.</li><li>Загрузка сохранения на планшете.</li></ul></div></details></div></div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),a=(u,t)=>`<a href="${u}">${t}</a>`;
+self.LAY=[['Файлы истории','',[['Сюжет','ink: реплики, эмоции, выборы, условия'],['Сцены','JSON: картинка, герои, эффекты, звук'],['Свои детали','игры на TypeScript, эффекты на GLSL'],['Тема','цвета, шрифты, край карточки'],['Языки','тексты и голоса отдельно']]],
+['Сборщик на Rust','',[['Проверка','схемы, ветки, ссылки на файлы'],['Сюжет','ink, номера реплик, карта'],['Ассеты','сжатие, атласы, версии для телефона'],['Манифест','что загрузить и когда']]],
+['Ядро: истории его не меняют','core',[['Лента','реплики подряд до выбора или игры'],['Управление','палец, клик, прокрутка'],['Рисование','две сцены, герои, переход'],['Звук','считается из места в ленте'],['Решения','сохранение, откат, повтор'],['Меню и языки','одно на все истории, с диктором']]],
+['Библиотека: пополняется','',[['Переходы','38 готовых'],['Эффекты','погода и свет'],['Свет под пальцем','рябь, фонарь, блик'],['Подача','комикс, заметка, карта'],['Касания и игры','9 и 6'],['Панели','блокнот, река глав'],['Темы','вид истории']]],
+['Где работает','',[['Студия','живая сцена, снимок, «Указать»'],['Плеер','сайт, itch.io, телефон'],['Снимок','кадр для агента и проверки']]]];
+$('lay').innerHTML=LAY.map(([t,c,x])=>`<div class="${c}"><h3>${t}</h3><ul>${x.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul></div>`).join('');
+$('ext').innerHTML=[['Переход','Шейдер двух сцен','Новый переход, который можно попросить словами'],['Эффект','Кусок шейдера','До четырёх ползунков, эффект слушает сюжет'],['Свет под пальцем','Кусок шейдера','Картинка откликается на касание'],['Касание или мини-игра','Код игры и ответ «куда нажать»','Ветки в сюжете, бот проверяет игру сам'],['Подача текста','Разметку и стиль','Новый вид реплик, записок, карт'],['Панель','Лист поверх сцены','Блокнот улик, навигация по главам'],['Тема','Цвета, шрифты, край карточки','Свой облик у каждой истории']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('find').innerHTML=[
+[`Лицензия GSAP запрещает его в инструментах, где анимацию собирают без кода и которые конкурируют с Webflow. Код, написанный ИИ, разрешён, но студия с ручной настройкой анимации попадает в серую зону. ${a('https://gsap.com/community/standard-license/','Лицензия')}`,'Движение считает сам движок. GSAP не берём.'],
+[`PixiJS сам рекомендует для готовых продуктов WebGL, а WebGPU называет экспериментальным. Лицензия MIT. ${a('https://pixijs.com/8.x/guides/components/renderers','Документация')}`,'Остаёмся на WebGL2. PixiJS не берём: на stories.aresa.me уже работает свой движок с 38 переходами, глубиной, касаниями и звуком. Его и развиваем.'],
+[`Pixi’VN уже делает новеллы на PixiJS и ink, с мини-играми и скиллами для агентов. Но в описании нет ни визуального редактора, ни скролла, а лицензия LGPL-2.1. ${a('https://github.com/DRincs-Productions/pixi-vn','Репозиторий')}`,'Берём как образец, а не основу: у нас одна лента на новеллу, скролл и листание.'],
+[`Анимацию по скроллу на чистом CSS понимают около 90% браузеров. ${a('https://caniuse.com/mdn-css_properties_animation-timeline_scroll','Can I use')}`,'Прогресс считает движок, чтобы один скролл управлял и текстом, и шейдером, и звуком.'],
+[`Claude Agent SDK есть только для Python и TypeScript. Личная подписка в нём сейчас работает, но предлагать вход через claude.ai в продукте для других без одобрения нельзя. ${a('https://code.claude.com/docs/en/agent-sdk/overview','SDK')}, ${a('https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan','подписка')}`,'Студия только для вас двоих, поэтому подписка или ключ на выбор.'],
+[`ACP передаёт агенту MCP-серверы при старте сессии и даёт выбирать модель. ${a('https://agentclientprotocol.com/protocol/session-setup','Сессии')}, ${a('https://agentclientprotocol.com/protocol/session-config-options','настройки')}`,'Все возможности студии отдаём через один MCP-сервер. Новый агент сразу умеет всё.'],
+[`Nano Banana 3 отдаёт прозрачный фон и держит до 4 изображений персонажа как эталон. ${a('https://ai.google.dev/gemini-api/docs/image-generation','Документация')}`,'Спрайты делаем им. Запасной путь: FLUX.2 через OpenRouter и вырезание фона.'],
+[`Музыку ElevenLabs можно ставить в инди-игры: доход игры до $500 тысяч за всё время, студии — до $1 млн за год. Кино, ТВ и радио исключены. У Suno открытого API нет. ${a('https://elevenlabs.io/music-terms','Условия')}, ${a('https://apiframe.ai/blog/ai-music-api-pricing-2026','обзор API')}`,'У каждого файла храним модель и условия. Перед экспортом студия предупреждает о несовместимых.'],
+[`Steam просит раскрывать ИИ-контент, который видит игрок, и отдельно спрашивает о генерации во время игры. ${a('https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/','PC Gamer')}`,'Всё генерируем заранее. Справку об ИИ для магазина студия собирает сама.'],
+[`Tauri на Linux рисует через системный WebKitGTK, и с частью видеокарт у него проблемы. ${a('https://v2.tauri.app/develop/debug/linux-graphics/','Tauri')}`,'Студию открываем в обычном браузере. Настольная оболочка — позже и только если понадобится.']
+,[`Видео в OpenRouter работает не сразу: запрос возвращает номер задачи, потом результат нужно забирать отдельно. ${a('https://openrouter.ai/docs/features/multimodal/video-generation','Документация')}`,'Любая долгая генерация идёт через очередь на сервере, агент не ждёт её в своём ответе.']
+].map(([x,y])=>`<tr><td>${x}</td><td>${y}</td></tr>`).join('');
+
+$('qr').innerHTML=[
+['Порядок с зависимостями','Сначала эталон героя, потом его эмоции, потом видео с ним. Если эталон отклонили, зависимые задачи не стартуют и не тратят деньги.'],
+['Свой предел у каждого поставщика','Видео по одному, картинки по несколько. Если поставщик просит подождать, очередь сама замедляется.'],
+['Приоритеты','То, чего вы ждёте прямо сейчас, идёт раньше фоновых задач. Любую можно поднять, поставить на паузу или отменить.'],
+['Без двойной оплаты','После обрыва сервер сначала спрашивает поставщика о задаче по номеру и только потом решает, повторять ли. Неясные случаи показывает вам.'],
+['Ответ модели виден по мере написания','Текст идёт потоком. Если модель молчит дольше предела, сервер пробует снова или берёт запасную и сообщает об этом.'],
+['Готовое не теряется','Файл скачивается сразу, потому что ссылки поставщиков могут истечь. На телефон приходит уведомление.']
+].map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('');
+
+$('uc').innerHTML=[
+['Идея за ужином','Один из вас надиктовывает мысль в телефон. Сценарист задаёт до пяти вопросов и возвращает три разных логлайна. Вы выбираете один и получаете план на страницу.'],
+['Первая глава новеллы','Режиссёр собирает главу на серых заглушках, чтобы пройти её целиком. Сначала правите темп и диалоги, потом утверждаете арт, музыку и голос.'],
+['Скролл-история по теме','Агент ищет факты и сохраняет источники, предлагает порядок и главный образ. Вы листаете черновик и отмечаете, где скучно.'],
+['Придумать мини-игру','«Хочу, чтобы дверь открывалась мелодией». Геймдизайнер предлагает три механики, агент пишет выбранную и сам проверяет победу, провал и пропуск.'],
+['Удержать лицо героя','Вы утверждаете эталон. Студия делает эмоции и позы от него, показывает рядом со старыми и отмечает, где лицо уплыло.'],
+['Поставить сцену словами','Нажимаете «Указать», касаетесь места в кадре и говорите: «темнее, ближе, и пусть дождь стихнет на её реплике». Оператор меняет камеру, шейдер и звук и показывает «до» и «после».'],
+['Работать вдвоём','Один пишет сюжет, другой отбирает арт. Каждый видит, над чем работает агент у другого, а пометки собираются в общий список.'],
+['Вернуться назад','Новая концовка хуже старой. Открываете точку возврата, сравниваете обе и берёте из старой только сцену на маяке.'],
+['Выпустить','Студия проходит все ветки, проверяет вес, звук, телефон и права на файлы, затем собирает сайт, архив для itch.io, трейлер и справку об ИИ.']
+].map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('');
+
+
+const F=[['Студия',['k','Главный экран: чат, сцена, «Играть»'],['k','План: идея, сюжет, герои, мир, рисунок, звук, запреты'],['k','Новая история с одной фразы, идеи без сцен хранятся в списке'],['k','Прогресс по сценам и список дел'],['k','Одна строка состояния вместо окон'],['k','Первый запуск без ключей для картинок'],['k','Полная студия на телефоне'],['k','Карта истории с кадрами'],['k','Материалы: герои, фоны, звук']],
+['Проверка игры',['k','Клик по сцене запускает её на месте'],['k','Прошлое до сцены берётся из настоящего прохождения'],['k','«Играть» на всю страницу с титула'],['k','Вид телефона и компьютера'],['k','«Указать» прямо во время игры'],['k','Быстрая проверка после каждой правки'],['k','Полная: каждая сцена, выбор и концовка'],['k','Бот для каждой мини-игры'],['k','Повтор сбоя по записи'],['1','Тысячи случайных прохождений'],['1','Мнение агента о темпе и постановке'],['1','Ошибки и частота кадров с вашего телефона'],['1','Ссылка на тест для второго человека']],
+['Планирование',['k','Разговор об идее ничего не меняет в истории'],['k','Решения сами записываются в план'],['k','Пробы стиля и портрета героя до черновика'],['k','Приложить своё фото, рисунок или ссылку'],['k','Агент возражает и предлагает другое'],['k','Сцены-заготовки сразу на карте'],['k','Расхождения плана и готовых сцен'],['1','Факты и источники для историй о реальном'],['2','Общая память о вкусах']],
+['Агент',['k','Команда словами с любого экрана'],['k','Голосовой ввод на телефоне и компьютере'],['k','Агент видит открытую сцену, выделение и момент'],['k','«Указать»: коснуться предмета или обвести область'],['k','Ползунки эффектов, звука и переходов'],['k','Агент помнит ваши подкрутки и не сбивает их'],['k','Каждую правку можно отменить отдельно'],['k','Несколько команд сразу, каждая в своей копии'],['k','Роли: режиссёр, сценарист, оператор, геймдизайнер'],['k','План с ценой на ваше согласие'],['k','Вопрос вам только при выходе за лимит или удалении'],['k','Снимки кадров: агент видит результат'],['1','Скиллы: свои, из файла, из удачной сцены'],['1','Память о ваших вкусах, её можно читать и чистить']],
+['Очередь',['k','Долгие задачи не блокируют чат и игру'],['k','Черновик в сцене, пока идёт рендер'],['k','Задачи переживают перезапуск и закрытую студию'],['k','Поднять, остановить, отменить'],['k','Зависимости: сначала эталон, потом остальное'],['k','Пределы и повторы для каждого поставщика'],['1','Уведомление на телефон'],['1','Ночной режим: большие пачки без вас, в пределах лимита']],
+['Модели',['k','Модель на каждую роль'],['k','ACP, Codex, Claude Agent SDK'],['k','OpenRouter, API формата OpenAI и Anthropic'],['k','Свой адрес API'],['1','Запасная модель при сбое'],['1','Слепое сравнение двух моделей на одной задаче'],['1','Наборы «Лучшие» и «Экономные»']],
+['Сюжет',['k','Ветки, выборы и концовки'],['k','Герои, мир, словарь имён'],['k','Переменные, условия, отношения'],['k','Проверка тупиков и недоступных сцен'],['1','Проверка голоса персонажа'],['1','Карта ритма: длина сцен, выборы, паузы']],
+['Сцена и движок',['k','Камера, глубина, до трёх героев в кадре'],['k','Листание пальцем, клик и скролл'],['k','Эффекты и звук слушают переменные сюжета'],['k','Свои детали: взять готовую, скопировать, переделать'],['k','Витрина: потрогать каждую деталь'],['k','Правка видна сразу, без перезапуска'],['k','Предзагрузка следующей сцены'],['1','Качество само подстраивается под устройство'],['k','38 переходов, погода и свет под пальцем'],['k','Новелла: диалоги, выбор, журнал, откат, пропуск, авто'],['k','Текст поверх сцены: читается с экрана и выделяется'],['k','Агент пишет новые шейдеры по описанию'],['1','Движение губ под голос'],['2','Скелетная анимация'],['2','3D-сцены']],
+['Деньги',['k','Оценка цены до запуска'],['k','Лимит в деньгах на каждую задачу'],['k','Лимиты на историю и на месяц'],['k','Стоп у лимита и вопрос вам'],['k','Журнал: задача, модель, цена, результат'],['k','Подписки: токены вместо денег'],['1','Отчёт по историям, ролям и поставщикам'],['1','Черновики на дешёвых моделях'],['1','Одинаковый запрос не оплачивается дважды']],
+['Языки',['k','Любое число языков в одном проекте'],['k','Перевод с учётом героя и сцены'],['k','Смена языка на лету в превью и в игре'],['k','Отметка устаревшего перевода'],['1','Озвучка на каждом языке'],['1','Проверка: влезает ли текст, есть ли буквы в шрифте'],['1','Письмо справа налево'],['1','Слой надписей отдельно от картинки']],
+['Меню и экран',['k','Титул, пауза, настройки'],['k','Три сохранения и автосохранение'],['k','Журнал реплик с возвратом'],['k','Концовки: найденные и нет'],['k','Полный экран, стоя и лёжа'],['k','Смена языка посреди реплики'],['k','Размер текста и меньше движения'],['1','Свой вид меню у каждой истории'],['1','Авторы и источники собираются сами']],
+['Проект',['k','Обычная папка в git'],['k','Своя версия движка у каждой истории'],['k','Копия одним архивом'],['k','Откат вместе с картинками и звуком'],['1','Обновление движка на копии со сравнением кадров']],
+['Скролл',['k','Обложка со звуком или без'],['k','Остановка перед выбором и «Выбрать иначе»'],['k','Шаги, закреплённая сцена, параллакс'],['k','Прогресс скролла для любого параметра'],['k','Отдельная раскладка для телефона'],['1','Графики и карты, растущие по скроллу'],['1','Покадровая прокрутка видео'],['k','Диалог или мини-игра внутри истории'],['2','Встраивание в чужой сайт']],
+['Мини-игры',['k','Единый формат исходов, бот проходит каждый'],['k','Агент пишет игру с нуля'],['k','9 касаний и 6 готовых игр'],['1','Остальные игры новеллы, когда попросит история'],['1','Подбор сложности и подсказки'],['k','Пропуск любой игры без тупика'],['k','Пауза, сохранение и громкость общие с историей'],['2','Общая физика для игр']],
+['Арт',['k','Стиль из плана в каждом промпте'],['k','Лист персонажа с эмоциями'],['k','Варианты рядом, выбор одним кликом'],['k','Прозрачный фон и вырезание'],['k','Правка обведённого места на картинке'],['1','Разбор картинки на слои для параллакса'],['1','Проверка похожести героя'],['1','Импорт своих рисунков как эталонов'],['1','Видеофоны и короткие ролики']],
+['Звук',['k','Музыка, фон, эффекты, голос'],['k','Плавные переходы и приглушение под речь'],['k','Музыка следует за напряжением сюжета'],['1','Голос для каждого героя, дубли на выбор'],['1','Поиск петли без щелчка'],['k','Три громкости и подписи к звукам'],['k','Верный звук при входе с любого места'],['2','Запись своего голоса']],
+['Исследование',['k','Поиск в сети с сохранением источников'],['1','Проверка фактов в тексте'],['1','Список источников в конце истории']],
+['Работа вдвоём',['k','Два человека в одном проекте'],['k','История изменений и сравнение'],['1','Комментарии на кадре и в тексте'],['1','Видно, кто что редактирует'],['k','Доступ с телефона дома и вне дома']],
+['Выпуск',['k','Сайт одной папкой'],['k','Архив для itch.io'],['1','Проверка веса, скорости и телефона'],['1','Журнал моделей и прав, справка об ИИ'],['1','Режим без вспышек и тряски'],['1','Трейлер из сцен в видео'],['2','Приложение для Windows, macOS, Linux'],['2','Приложение для телефона']]],nm={k:'Ядро',1:'Версия 1',2:'Позже'};
+let st='';const show=()=>{const q=$('q').value.trim().toLowerCase();const h=F.map(([t,...x])=>{const y=x.filter(([s,n])=>(!st||s==st)&&(!q||(t+' '+n).toLowerCase().includes(q)));return y.length?`<section><h3>${t}</h3>${y.map(([s,n])=>`<p class="${s=='k'?'k':''}">${n} <em>· ${nm[s]}</em></p>`).join('')}</section>`:''}).join('');$('feats').innerHTML=h;$('none').hidden=!!h};
+const all=F.flatMap(x=>x.slice(1));[['','Все'],['k','Ядро'],['1','Версия 1'],['2','Позже']].reverse().forEach(([s,t])=>{const b=document.createElement('button');b.textContent=`${t}: ${s?all.filter(x=>x[0]==s).length:all.length}`;b.setAttribute('aria-pressed',s==st);b.onclick=()=>{st=s;$('filt').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y==b));show()};$('filt').prepend(b)});$('q').oninput=show;show();
+
+$('steps').innerHTML=[
+['Ядро движка','Берём движок живого stories.aresa.me, переводим на TypeScript. Добавляем ink, сохранения, героев, детали с паспортом и витрину, где каждую можно потрогать.','Играют сказка про шапку, первая глава новеллы и глава «Стоўбцаў». Потом агент делает новую историю, не меняя ядра.'],
+['Агент, сервер и деньги','Сервер на Rust, инструменты по MCP, Claude и Codex, чат, голос, «Указать», запуск сцены кликом, быстрая проверка, очередь, отмена, лимиты и журнал. Сразу и на телефоне.','С телефона говорите «сделай темнее», видите проверенную правку, проходите сцену. Задача с лимитом останавливается сама.'],
+['Три маленькие истории сразу','Новелла с двумя концовками, скролл-история на 5 шагов и мини-игра, которая работает внутри обеих. Арт с эталонами, сохранения, полная проверка с ботами.','Все три проходятся от начала до конца на компьютере и телефоне.'],
+['Звук, голос и языки','Музыка по напряжению, голос на каждом языке, проверка перевода и длины текста.','Те же истории звучат и читаются на всех выбранных языках.'],
+['Вдвоём и выпуск','Комментарии, остальные агенты по ACP и OpenRouter, экспорт, сборник с картой историй.','Сказка из stories.aresa.me и глава «Стоўбцаў» собраны в студии и выглядят не хуже оригинала.'],
+['Скиллы и полный каталог','Все переходы, эффекты и заготовки игр, память о вкусах, трейлеры.','Следующую историю делаете, не трогая код студии.']
+].map(([h,p,d])=>`<div><b>${h}</b><p>${p}</p><p><strong>Готово, когда:</strong> ${d}</p></div>`).join('');
+
+const B=[['Голос',4.8],['Спрайты, 54 попытки',1.81],['Музыка, 12 попыток',1.2],['Фоны, 18 попыток',.91],['Звуки, 60 попыток',.6]];$('bars').innerHTML=B.map(([n,v])=>`<div><span>${n}</span><i><b style="width:${v/4.8*100}%"></b></i><strong>$${v.toFixed(2).replace('.',',')}</strong></div>`).join('');
+
+$('risks').innerHTML=[
+['Студия съест всё время','Легко полгода делать инструмент и ни одной истории. Поэтому уже третий этап заканчивается тремя маленькими историями, а функции без пользы для них ждут.'],
+['Истории получатся одинаковыми','ИИ тянет к среднему. Помогают интервью об идее, ваши эталоны, запретный список штампов и отдельный критик, который не видел замысла.'],
+['Герой меняется от кадра к кадру','Полной гарантии не даёт ни одна модель. Закладываем эталоны, проверку похожести, правку по команде и ваш выбор из вариантов.'],
+['Четыре вида агентов — много поддержки','Начинаем с Claude и Codex, они уже стоят на этой машине. ACP добавит остальных одним адаптером.'],
+['Телефоны не потянут эффекты','Шейдеры сразу делаем с лёгкой версией. Движок сам понижает качество, если кадры падают.'],
+['Права на сгенерированное','Условия поставщиков разные и меняются. Журнал происхождения ведём с первого файла, потом его не восстановить.']
+].map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('');
+
+}
+</script></body></html>
