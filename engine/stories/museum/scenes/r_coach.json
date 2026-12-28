@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "r_coach",
+  "driver": "click",
+  "bg": "bg/storm",
+  "x": 0.45,
+  "enter": {
+    "id": "hooves",
+    "tint": "#0f1720"
+  },
+  "fx": [
+    {
+      "id": "rain",
+      "power": 0.6
+    }
+  ],
+  "sound": {
+    "rain": 0.45,
+    "cart": 0.35,
+    "music": ["noir", 0.3],
+    "hit": ["thunder", 0.5]
+  },
+  "cast": {
+    "svet": {}
+  },
+  "play": {
+    "reins": {
+      "sec": {
+        "var": "reins_sec",
+        "from": [0, 40],
+        "to": [0, 40]
+      }
+    }
+  },
+  "tall": {
+    "x": 0.3
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "format": 1,
+ "id": "bake",
+ "bg": "bg/bake",
+ "at": "r",
+ "look": "plain",
+ "win": [
+  "round",
+  0.32,
+  0.5,
+  0.28,
+  0.43
+ ],
+ "enter": {
+  "id": "steam",
+  "tint": "#ffffff"
+ },
+ "fx": [
+  {
+   "id": "fire",
+   "power": 0.65
+  }
+ ],
+ "touch": "ripple",
+ "sound": {
+  "fire": 0.3,
+  "music": [
+   "tuba",
+   0.26
+  ],
+  "hit": [
+   "cluck",
+   0.5
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ]
+}

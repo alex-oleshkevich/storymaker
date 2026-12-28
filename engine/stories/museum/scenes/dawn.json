@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "dawn",
+  "driver": "click",
+  "bg": "bg/dawn",
+  "keep": [0.2, 0.05, 0.97, 0.95],
+  "enter": {
+    "id": "glow",
+    "tint": "#fff0c4",
+    "sec": 2
+  },
+  "fx": [
+    {
+      "id": "snow",
+      "power": 0.5
+    }
+  ],
+  "sound": {
+    "birds": 0.3,
+    "wind": 0.1,
+    "music": ["kupala", 0.45],
+    "hit": ["neigh", 0.4]
+  },
+  "beats": {
+    "e11": {
+      "z": 1.35,
+      "x": 0.74,
+      "y": 0.4,
+      "keep": [0.55, 0.05, 0.97, 0.7]
+    }
+  }
+}

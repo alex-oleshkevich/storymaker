@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "accuse",
+  "driver": "click",
+  "bg": "bg/hall",
+  "z": 1.2,
+  "y": 0.4,
+  "enter": "soft",
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.6
+    }
+  ],
+  "sound": {
+    "fire": 0.2,
+    "music": null,
+    "pulse": ["heart", 78, 0.35]
+  },
+  "play": {
+    "link": {
+      "q": "name.q",
+      "need": 1,
+      "people": true,
+      "cards": ["dub", "var", "svet"]
+    }
+  }
+}

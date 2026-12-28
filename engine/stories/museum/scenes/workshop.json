@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "workshop",
+  "driver": "click",
+  "bg": "bg/panel",
+  "enter": {
+    "id": "crumble",
+    "tint": "#1a1410"
+  },
+  "fx": ["dust"],
+  "sound": {
+    "wind": 0.35,
+    "music": ["keening", 0.3],
+    "hit": ["creak", 0.7]
+  },
+  "beats": {
+    "x04": {
+      "cast": {
+        "svet": null
+      },
+      "z": 1.3,
+      "sound": {
+        "hit": ["shutter", 0.6]
+      }
+    }
+  }
+}

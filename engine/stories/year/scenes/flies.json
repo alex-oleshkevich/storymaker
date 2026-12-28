@@ -1,0 +1,45 @@
+{
+ "format": 1,
+ "id": "flies",
+ "bg": "bg/flies",
+ "at": "lt",
+ "enter": {
+  "id": "mist",
+  "tint": "#dfe9e8"
+ },
+ "fx": [
+  {
+   "id": "fireflies",
+   "power": 0.65
+  },
+  {
+   "id": "water",
+   "line": 0.46,
+   "power": 0.55
+  }
+ ],
+ "sound": {
+  "night": 0.35,
+  "frogs": 0.2,
+  "music": [
+   "tsymslow",
+   0.34
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ]
+}

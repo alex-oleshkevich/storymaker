@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "l_city",
+  "driver": "scroll",
+  "bg": "bg/city",
+  "at": "l",
+  "look": "plain",
+  "win": ["oval", 0.69, 0.5, 0.285, 0.44],
+  "enter": {
+    "id": "soft",
+    "tint": "#cfeaf0"
+  },
+  "sound": {
+    "birds": 0.3,
+    "crowd": 0.2,
+    "music": ["tsymslow", 0.4]
+  }
+}

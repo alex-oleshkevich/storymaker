@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "r_mire",
+  "driver": "click",
+  "bg": "bg/mire",
+  "enter": {
+    "id": "bog",
+    "tint": "#0b140c"
+  },
+  "fx": [
+    {
+      "id": "fog",
+      "power": 0.6
+    }
+  ],
+  "sound": {
+    "frogs": 0.35,
+    "wind": 0.25,
+    "music": ["bogdrone", 0.4]
+  },
+  "cast": {
+    "svet": {}
+  },
+  "play": {
+    "path": {
+      "steps": 5
+    }
+  },
+  "beats": {
+    "r08": {
+      "fx": ["fireflies"],
+      "sound": {
+        "hit": ["chime", 0.7]
+      },
+      "cast": {
+        "svet": null
+      }
+    }
+  },
+  "variants": {
+    "deep": {
+      "enter": {
+        "id": "fade",
+        "tint": "#0b140c"
+      },
+      "cast": {
+        "svet": null
+      },
+      "fx": [
+        {
+          "id": "bubbles",
+          "power": 0.8
+        },
+        {
+          "id": "fog",
+          "power": 0.9
+        }
+      ],
+      "sound": {
+        "bubbles": 0.4,
+        "frogs": 0.1,
+        "music": ["keening", 0.3]
+      }
+    }
+  }
+}

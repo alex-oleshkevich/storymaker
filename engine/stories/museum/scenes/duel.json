@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "duel",
+  "driver": "click",
+  "bg": "bg/duel",
+  "enter": {
+    "id": "claw",
+    "tint": "#101010"
+  },
+  "sound": {
+    "wind": 0.2,
+    "music": ["noir", 0.3]
+  },
+  "cast": {},
+  "play": {
+    "duel": {
+      "rounds": 4,
+      "easy": true
+    }
+  }
+}

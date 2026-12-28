@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "m_wrestle",
+  "driver": "swipe",
+  "bg": "bg/wrestle",
+  "at": "lb",
+  "keep": [0.14, 0.02, 0.9, 0.9],
+  "enter": {
+    "id": "bolt",
+    "tint": "#e9b25a"
+  },
+  "sound": {
+    "music": null,
+    "pulse": ["drum", 150, 0.6],
+    "hit": ["bump", 0.9]
+  },
+  "act": {
+    "id": "hold",
+    "sec": 2.6,
+    "p": [0.5, 0.4],
+    "word": "act.hold",
+    "beat": 0.32,
+    "sound": "bump",
+    "hint": "hint.horns"
+  }
+}

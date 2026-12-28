@@ -1,0 +1,78 @@
+{
+  "id": "museum",
+  "language": "ru",
+  "languages": ["ru", "en"],
+  "shell": "menu",
+  "title": {
+    "scene": "hall",
+    "look": {
+      "x": 0.3,
+      "z": 1.25,
+      "y": 0.4
+    },
+    "tall": {
+      "x": 0.5,
+      "y": 0.1,
+      "z": 1.1
+    }
+  },
+  "search": "Ночь в музее: демо движка историй",
+  "panels": [
+    {
+      "id": "notebook",
+      "icon": "book",
+      "clues": ["wax", "note", "photo", "order"],
+      "people": ["met_dub", "met_svet", "met_var"],
+      "sums": ["keeper"]
+    },
+    {
+      "id": "river",
+      "icon": "map"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "night",
+      "scene": "hall"
+    },
+    {
+      "id": "maze",
+      "scene": "m_knot"
+    },
+    {
+      "id": "lake",
+      "scene": "l_moons"
+    },
+    {
+      "id": "road",
+      "scene": "r_coach"
+    },
+    {
+      "id": "study",
+      "scene": "desk"
+    },
+    {
+      "id": "truth",
+      "scene": "board"
+    }
+  ],
+  "endings": [
+    {
+      "id": "dawn",
+      "mood": "good"
+    },
+    {
+      "id": "closed",
+      "mood": "bad"
+    },
+    {
+      "id": "frame",
+      "mood": "bad"
+    },
+    {
+      "id": "bog",
+      "mood": "bad"
+    }
+  ],
+  "credits": ["credit.engine", "credit.art", "credit.sound", "credit.lake"]
+}

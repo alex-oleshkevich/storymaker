@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "clock",
+  "driver": "click",
+  "bg": "bg/clock",
+  "x": 0.5,
+  "enter": {
+    "id": "clockhand",
+    "tint": "#dfe8f0"
+  },
+  "sound": {
+    "night": 0.25,
+    "wind": 0.2,
+    "music": ["glassy", 0.34],
+    "pulse": ["clock", 60, 0.35]
+  },
+  "tall": {
+    "x": 0.42
+  },
+  "beats": {
+    "n10": {
+      "act": {
+        "id": "drag",
+        "from": [0.34, 0.47],
+        "to": [0.2, 0.36],
+        "pic": "prop/moon",
+        "size": 0.15,
+        "turn": 40,
+        "sound": "whoosh",
+        "hit": "chime",
+        "hint": "hint.moon"
+      }
+    },
+    "n11": {
+      "x": 0.68,
+      "z": 1.35,
+      "sec": 3.4,
+      "form": {
+        "id": "big",
+        "p": [0.5, 0.42],
+        "size": 11,
+        "anim": "slam",
+        "color": "#ffe9b0"
+      },
+      "sound": {
+        "hit": ["clockbell", 0.9],
+        "music": null
+      },
+      "keys": [
+        [
+          0,
+          {
+            "z": 1.2
+          }
+        ],
+        [
+          1,
+          {
+            "z": 1.7
+          }
+        ]
+      ],
+      "cues": [
+        [0.3, "clockbell", 0.8],
+        [0.62, "clockbell", 0.8]
+      ]
+    },
+    "n12": {
+      "x": 0.4,
+      "z": 1.1,
+      "cues": [
+        [0.12, "giggle", 0.5]
+      ]
+    }
+  }
+}

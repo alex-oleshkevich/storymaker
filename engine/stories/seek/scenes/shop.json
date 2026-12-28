@@ -1,0 +1,111 @@
+{
+ "format": 1,
+ "id": "shop",
+ "driver": "click",
+ "bg": "bg/shop",
+ "at": "lt",
+ "enter": "soft",
+ "sound": {
+  "clock": 0.35,
+  "music": [
+   "sneaky",
+   0.34
+  ]
+ },
+ "play": {
+  "search": {
+   "items": [
+    [
+     0.095,
+     0.52,
+     0.022,
+     "thing.moon",
+     "it/moon"
+    ],
+    [
+     0.327,
+     0.383,
+     0.027,
+     "thing.stork",
+     "it/stork"
+    ],
+    [
+     0.247,
+     0.228,
+     0.026,
+     "thing.goat",
+     "it/goat"
+    ],
+    [
+     0.19,
+     0.66,
+     0.03,
+     "thing.scissors",
+     "it/scissors",
+     38
+    ],
+    [
+     0.86,
+     0.945,
+     0.028,
+     "thing.match",
+     "it/match",
+     20
+    ],
+    [
+     0.775,
+     0.122,
+     0.025,
+     "thing.cat",
+     "it/cat"
+    ],
+    [
+     0.3,
+     0.128,
+     0.022,
+     "thing.moon",
+     "it/moon"
+    ],
+    [
+     0.86,
+     0.25,
+     0.027,
+     "thing.stork",
+     "it/stork"
+    ],
+    [
+     0.07,
+     0.385,
+     0.026,
+     "thing.goat",
+     "it/goat"
+    ],
+    [
+     0.535,
+     0.95,
+     0.03,
+     "thing.scissors",
+     "it/scissors",
+     -25
+    ],
+    [
+     0.17,
+     0.935,
+     0.028,
+     "thing.match",
+     "it/match",
+     -12
+    ],
+    [
+     0.4,
+     0.118,
+     0.025,
+     "thing.cat",
+     "it/cat"
+    ]
+   ],
+   "sec": 120,
+   "zoom": 1.9
+  }
+ }
+}

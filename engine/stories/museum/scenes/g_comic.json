@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "g_comic",
+  "driver": "swipe",
+  "bg": "bg/town",
+  "enter": {
+    "id": "shatter",
+    "tint": "#1b2350"
+  },
+  "sound": {
+    "wind": 0.4,
+    "music": null,
+    "hit": ["glass", 0.7]
+  },
+  "form": {
+    "id": "comic",
+    "grid": "row",
+    "panels": [
+      ["bg/town2", "60% 50%"],
+      ["bg/lull", "78% 50%", 1.2],
+      ["bg/redmoon", "55% 40%", 1.25]
+    ]
+  },
+  "beats": {
+    "g05": {
+      "cues": [
+        [0.05, "snore", 0.5]
+      ]
+    },
+    "g06": {
+      "cues": [
+        [0.05, "wolf", 0.5]
+      ]
+    }
+  }
+}

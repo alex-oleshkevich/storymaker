@@ -1,0 +1,38 @@
+{
+ "format": 1,
+ "id": "fair",
+ "bg": "bg/fair",
+ "at": "lb",
+ "enter": {
+  "id": "glow",
+  "tint": "#fff0c0"
+ },
+ "touch": "glint",
+ "sound": {
+  "crowd": 0.35,
+  "music": [
+   "krakow",
+   0.32
+  ],
+  "hit": [
+   "laugh",
+   0.4
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.45999999999999996,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.54,
+    "z": 1.14
+   }
+  ]
+ ]
+}

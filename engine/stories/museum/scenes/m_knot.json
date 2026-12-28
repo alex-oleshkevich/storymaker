@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "m_knot",
+  "driver": "swipe",
+  "bg": "bg/knot",
+  "at": "lb",
+  "enter": {
+    "id": "through",
+    "tint": "#1c1412"
+  },
+  "sound": {
+    "night": 0.3,
+    "music": ["aegean", 0.4]
+  },
+  "act": {
+    "id": "trace",
+    "thread": "#d8281e",
+    "points": [
+      [0.5, 0.43],
+      [0.61, 0.33],
+      [0.73, 0.42],
+      [0.68, 0.58],
+      [0.54, 0.62]
+    ],
+    "sound": "tick",
+    "hint": "hint.knot"
+  }
+}

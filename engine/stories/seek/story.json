@@ -1,0 +1,43 @@
+{
+ "id": "seek",
+ "language": "ru",
+ "languages": [
+  "ru"
+ ],
+ "title": {
+  "scene": "meadow",
+  "look": {
+   "x": 0.35,
+   "z": 1.15
+  }
+ },
+ "chapters": [
+  {
+   "id": "yard",
+   "scene": "meadow"
+  },
+  {
+   "id": "shop",
+   "scene": "shop"
+  },
+  {
+   "id": "vault",
+   "scene": "vault"
+  }
+ ],
+ "endings": [
+  {
+   "id": "seek",
+   "mood": "good"
+  },
+  {
+   "id": "almost",
+   "mood": "good"
+  }
+ ],
+ "credits": [
+  "credit.engine"
+ ],
+ "panels": [],
+ "search": "Маленькая история с поиском спрятанных вещей: три места, одно на время, одно в темноте."
+}

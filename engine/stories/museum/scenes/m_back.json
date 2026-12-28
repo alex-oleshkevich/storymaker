@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "m_back",
+  "driver": "swipe",
+  "bg": "bg/back",
+  "at": "rt",
+  "enter": {
+    "id": "rub",
+    "tint": "#e9b25a"
+  },
+  "sound": {
+    "drip": 0.2,
+    "music": ["aegean", 0.45]
+  },
+  "act": {
+    "id": "drag",
+    "from": [0.31, 0.62],
+    "to": [0.69, 0.56],
+    "size": 0.1,
+    "turn": -720,
+    "pic": "prop/thread",
+    "sound": "tick",
+    "hit": "chime",
+    "hint": "hint.thread"
+  }
+}

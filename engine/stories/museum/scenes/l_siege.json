@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "l_siege",
+  "driver": "scroll",
+  "bg": "bg/siege",
+  "at": "lt",
+  "enter": {
+    "id": "burn",
+    "tint": "#ff8a3c"
+  },
+  "fx": ["fire", "embers"],
+  "sound": {
+    "fire": 0.5,
+    "roar": 0.5,
+    "crowd": 0.35,
+    "music": null,
+    "pulse": ["drum", 72, 0.7],
+    "hit": ["boom", 0.8]
+  },
+  "keys": [
+    [
+      0,
+      {
+        "x": 0.3,
+        "z": 1.4
+      }
+    ],
+    [
+      1,
+      {
+        "x": 0.72,
+        "z": 1.4
+      }
+    ]
+  ]
+}

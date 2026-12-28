@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "g_music",
+  "driver": "swipe",
+  "bg": "bg/music",
+  "at": "r",
+  "look": "plain",
+  "win": ["oval", 0.31, 0.5, 0.27, 0.43],
+  "frame": ["#7a4a22", 0.018],
+  "enter": "petals",
+  "fx": [
+    {
+      "id": "sway",
+      "power": 0.6
+    }
+  ],
+  "sound": {
+    "birds": 0.2,
+    "music": ["zhal", 0.5]
+  },
+  "toys": [
+    [0.35, 0.79, 0.12, "hop", "frog", "note", "pop.frog"],
+    [0.655, 0.92, 0.1, "puff", "frog", "note"],
+    [0.545, 0.75, 0.12, "stretch", "boing", "petal"],
+    [0.23, 0.45, 0.11, "shake", "moo", "note", "pop.moo"]
+  ]
+}

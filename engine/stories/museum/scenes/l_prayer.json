@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "l_prayer",
+  "driver": "scroll",
+  "bg": "bg/prayer",
+  "at": "lb",
+  "keep": [0.26, 0.16, 0.74, 0.9],
+  "enter": {
+    "id": "candle",
+    "tint": "#1a140a"
+  },
+  "sound": {
+    "fire": 0.3,
+    "wind": 0.4,
+    "music": ["choir", 0.35]
+  },
+  "act": {
+    "id": "hold",
+    "p": [0.5, 0.45],
+    "sec": 2.6,
+    "word": "act.vow",
+    "sound": "heart",
+    "hint": "hint.vow"
+  }
+}

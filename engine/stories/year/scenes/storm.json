@@ -1,0 +1,44 @@
+{
+ "format": 1,
+ "id": "storm",
+ "bg": "bg/storm",
+ "at": "lb",
+ "enter": {
+  "id": "bolt"
+ },
+ "fx": [
+  {
+   "id": "hail",
+   "power": 0.5
+  }
+ ],
+ "touch": "ripple",
+ "sound": {
+  "rain": 0.5,
+  "wind": 0.3,
+  "music": [
+   "bylina",
+   0.28
+  ],
+  "hit": [
+   "thunder",
+   0.7
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ]
+}

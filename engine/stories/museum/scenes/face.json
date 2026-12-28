@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "face",
+  "driver": "click",
+  "bg": "bg/face",
+  "keep": [0.25, 0.02, 0.78, 0.98],
+  "enter": {
+    "id": "steam",
+    "tint": "#aab7a8"
+  },
+  "sound": {
+    "wind": 0.3,
+    "music": null,
+    "pulse": ["heart", 84, 0.35],
+    "hit": ["stinger", 0.5]
+  },
+  "play": {
+    "breath": {
+      "looks": 3,
+      "eyes": [
+        [0.427, 0.297],
+        [0.592, 0.297]
+      ]
+    }
+  },
+  "beats": {
+    "k04": {
+      "cast": {
+        "var": {}
+      }
+    }
+  }
+}

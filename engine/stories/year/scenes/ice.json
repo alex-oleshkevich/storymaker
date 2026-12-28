@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "id": "ice",
+ "bg": "bg/ice",
+ "at": "lt",
+ "enter": {
+  "id": "shatter"
+ },
+ "fx": [
+  {
+   "id": "fog",
+   "power": 0.65
+  }
+ ],
+ "sound": {
+  "river": 0.35,
+  "drip": 0.3,
+  "music": [
+   "glassy",
+   0.32
+  ],
+  "hit": [
+   "crash",
+   0.4
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.45999999999999996,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.54,
+    "z": 1.14
+   }
+  ]
+ ],
+ "beats": {
+  "s4": {
+   "form": {
+    "id": "big",
+    "p": [
+     0.5,
+     0.44
+    ],
+    "size": 19,
+    "anim": "melt",
+    "color": "#1d3a34",
+    "edge": "#f6eedc",
+    "out": "melt"
+   },
+   "len": 0.7
+  }
+ }
+}

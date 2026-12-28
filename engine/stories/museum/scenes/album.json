@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "album",
+  "driver": "swipe",
+  "bg": "bg/album",
+  "at": "lt",
+  "keep": [0.1, 0.25, 0.9, 0.95],
+  "enter": {
+    "id": "cipher",
+    "tint": "#cfae62"
+  },
+  "sound": {
+    "music": ["pizz", 0.3],
+    "hit": ["quill", 0.5]
+  },
+  "act": {
+    "id": "dials",
+    "word": "dials.word",
+    "abc": "dials.abc",
+    "sound": "keys"
+  }
+}

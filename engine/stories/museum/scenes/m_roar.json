@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "m_roar",
+  "driver": "swipe",
+  "bg": "bg/roar",
+  "at": "rt",
+  "keep": [0.1, 0.1, 0.95, 0.95],
+  "enter": {
+    "id": "shut",
+    "tint": "#1c1412"
+  },
+  "sound": {
+    "drip": 0.4,
+    "music": null,
+    "pulse": ["heart", 80, 0.4],
+    "hit": ["growl", 0.7]
+  },
+  "act": {
+    "id": "taps",
+    "count": 4,
+    "slip": 0,
+    "p": [0.36, 0.66],
+    "word": "act.step",
+    "sound": "step",
+    "hint": "hint.roar"
+  }
+}

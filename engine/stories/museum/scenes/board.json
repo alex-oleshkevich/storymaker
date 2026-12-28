@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "board",
+  "driver": "click",
+  "bg": "bg/hall",
+  "z": 1.2,
+  "y": 0.62,
+  "enter": {
+    "id": "ink",
+    "tint": "#0b0a0e"
+  },
+  "touch": "light",
+  "fx": [
+    {
+      "id": "dust",
+      "power": 0.5
+    }
+  ],
+  "sound": {
+    "fire": 0.2,
+    "music": ["noir", 0.3]
+  },
+  "play": {
+    "link": {
+      "q": "link.q",
+      "need": 2,
+      "cards": ["wax", "note", "photo", "order"],
+      "right": ["wax", "note"],
+      "hint": "link.hint"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+ "format": 1,
+ "id": "clock",
+ "bg": "bg/clock",
+ "at": "l",
+ "look": "plain",
+ "win": [
+  "round",
+  0.68,
+  0.5,
+  0.29,
+  0.44
+ ],
+ "enter": {
+  "id": "clockhand"
+ },
+ "touch": "glint",
+ "sound": {
+  "wind": 0.2,
+  "music": [
+   "mbox2",
+   0.32
+  ],
+  "hit": [
+   "clockbell",
+   0.5
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.45999999999999996,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.54,
+    "z": 1.14
+   }
+  ]
+ ]
+}

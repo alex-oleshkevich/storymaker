@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "l_today",
+  "driver": "scroll",
+  "bg": "bg/today",
+  "at": "lt",
+  "enter": {
+    "id": "soft",
+    "tint": "#cfeaf0"
+  },
+  "fx": ["water", "fireflies"],
+  "touch": "ripple",
+  "sound": {
+    "birds": 0.4,
+    "river": 0.3,
+    "music": ["tsymslow", 0.45]
+  },
+  "keys": [
+    [
+      0,
+      {
+        "z": 1
+      }
+    ],
+    [
+      1,
+      {
+        "z": 1.6,
+        "y": 0.8
+      }
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "l_white",
+  "driver": "scroll",
+  "bg": "bg/white",
+  "enter": {
+    "id": "glow",
+    "tint": "#ffffff"
+  },
+  "fx": ["fog"],
+  "sound": {
+    "wind": 0.2,
+    "music": ["choir", 0.45],
+    "hit": ["bell", 0.6]
+  },
+  "form": {
+    "id": "big",
+    "p": [0.5, 0.44],
+    "size": 13,
+    "anim": "ink",
+    "out": "dust",
+    "color": "#17323c",
+    "edge": "#ffffff"
+  }
+}

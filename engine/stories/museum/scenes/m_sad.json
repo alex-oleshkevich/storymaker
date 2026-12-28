@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "m_sad",
+  "driver": "swipe",
+  "bg": "bg/sad",
+  "at": "lb",
+  "keep": [0.1, 0.02, 0.9, 0.95],
+  "enter": {
+    "id": "fade",
+    "tint": "#8a4a2a"
+  },
+  "touch": "glint",
+  "hint": "hint.pet",
+  "sound": {
+    "drip": 0.3,
+    "music": ["mbox", 0.34]
+  },
+  "toys": [
+    [0.65, 0.3, 0.18, "stretch", "moo", "star", "pop.moo"],
+    [0.29, 0.2, 0.14, "hop", "sniff", "star"],
+    [0.48, 0.37, 0.07, "glow", "crackle", "spark"]
+  ]
+}

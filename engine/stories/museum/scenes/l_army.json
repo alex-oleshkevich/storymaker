@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "l_army",
+  "driver": "scroll",
+  "bg": "bg/army",
+  "at": "b",
+  "look": "plain",
+  "win": ["band", 0.5, 0.4, 0.5, 0.32],
+  "enter": {
+    "id": "push",
+    "tint": "#0f2230"
+  },
+  "sound": {
+    "wind": 0.3,
+    "pulse": ["hoof", 150, 0.4],
+    "music": null,
+    "hit": ["horn", 0.6]
+  }
+}

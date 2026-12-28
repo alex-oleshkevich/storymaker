@@ -1,0 +1,48 @@
+{
+ "format": 1,
+ "id": "smith",
+ "bg": "bg/smith",
+ "at": "lt",
+ "enter": {
+  "id": "fire"
+ },
+ "fx": [
+  {
+   "id": "fire",
+   "power": 0.65
+  },
+  {
+   "id": "embers",
+   "power": 0.65
+  }
+ ],
+ "touch": "glint",
+ "sound": {
+  "fire": 0.45,
+  "pulse": [
+   "hammer",
+   70,
+   0.35
+  ],
+  "music": [
+   "duda",
+   0.24
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ]
+}

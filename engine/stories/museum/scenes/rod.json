@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "rod",
+  "driver": "swipe",
+  "bg": "bg/rod",
+  "at": "lt",
+  "enter": {
+    "id": "stitch",
+    "tint": "#d8c49a"
+  },
+  "sound": {
+    "music": ["pizz", 0.3],
+    "hit": ["page", 0.5]
+  },
+  "act": {
+    "id": "rod",
+    "lines": ["rod.1", "rod.2", "rod.3"],
+    "goal": 0.64,
+    "sound": "chime"
+  }
+}

@@ -1,0 +1,43 @@
+{
+ "format": 1,
+ "id": "castle",
+ "bg": "bg/castle",
+ "at": "lb",
+ "enter": {
+  "id": "claw"
+ },
+ "fx": [
+  {
+   "id": "fog",
+   "power": 0.65
+  }
+ ],
+ "touch": "glint",
+ "sound": {
+  "wind": 0.4,
+  "music": [
+   "organ",
+   0.26
+  ],
+  "hit": [
+   "raven",
+   0.5
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ]
+}

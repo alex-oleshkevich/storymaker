@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "g_town",
+  "driver": "swipe",
+  "bg": "bg/town",
+  "at": "l",
+  "look": "plain",
+  "win": ["round", 0.69, 0.5, 0.28, 0.43],
+  "frame": ["#c9962e", 0.02],
+  "enter": {
+    "id": "gold",
+    "tint": "#e9b25a"
+  },
+  "touch": "glint",
+  "hint": "hint.gallery",
+  "sound": {
+    "crowd": 0.12,
+    "fire": 0,
+    "music": ["krakow", 0.4],
+    "hit": ["chime", 0.5]
+  },
+  "toys": [
+    [0.74, 0.5, 0.15, "hop", "boing", "star", "pop.hic"],
+    [0.4, 0.3, 0.18, "glow", "chime", "star", "pop.ding"]
+  ]
+}

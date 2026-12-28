@@ -1,0 +1,85 @@
+{
+ "format": 1,
+ "id": "wolf",
+ "bg": "bg/wolf",
+ "at": "lt",
+ "enter": {
+  "id": "ink",
+  "tint": "#120f0d"
+ },
+ "fx": [
+  {
+   "id": "blizzard",
+   "power": 0.5
+  }
+ ],
+ "touch": "ripple",
+ "sound": {
+  "wind": 0.3,
+  "pulse": [
+   "heart",
+   60,
+   0.3
+  ],
+  "music": [
+   "keening",
+   0.3
+  ],
+  "hit": [
+   "howl1",
+   0.4
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ],
+ "tall": {
+  "keys": [
+   [
+    0,
+    {
+     "x": 0.57,
+     "z": 1.02
+    }
+   ],
+   [
+    1,
+    {
+     "x": 0.63,
+     "z": 1.1
+    }
+   ]
+  ]
+ },
+ "beats": {
+  "s33": {
+   "form": {
+    "id": "big",
+    "p": [
+     0.5,
+     0.44
+    ],
+    "size": 11,
+    "anim": "slam",
+    "color": "#f6eedc",
+    "edge": "#1c1a24",
+    "out": "cut",
+    "sound": "sword"
+   },
+   "len": 0.7
+  }
+ }
+}

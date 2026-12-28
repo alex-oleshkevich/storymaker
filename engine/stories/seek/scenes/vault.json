@@ -1,0 +1,89 @@
+{
+ "format": 1,
+ "id": "vault",
+ "driver": "click",
+ "bg": "bg/vault",
+ "at": "lt",
+ "enter": "soft",
+ "touch": "light",
+ "sound": {
+  "drip": 0.3,
+  "music": [
+   "noir",
+   0.3
+  ]
+ },
+ "play": {
+  "search": {
+   "items": [
+    [
+     0.255,
+     0.83,
+     0.032,
+     "thing.scrap",
+     "it/scrap",
+     -18
+    ],
+    [
+     0.135,
+     0.545,
+     0.034,
+     "thing.cap",
+     "it/cap",
+     -6
+    ],
+    [
+     0.93,
+     0.36,
+     0.034,
+     "thing.tassel",
+     "it/tassel",
+     5
+    ],
+    [
+     0.475,
+     0.905,
+     0.027,
+     "thing.case",
+     "it/case",
+     9
+    ],
+    [
+     0.655,
+     0.9,
+     0.032,
+     "thing.scrap",
+     "it/scrap",
+     14
+    ],
+    [
+     0.305,
+     0.515,
+     0.034,
+     "thing.cap",
+     "it/cap",
+     4
+    ],
+    [
+     0.055,
+     0.86,
+     0.034,
+     "thing.tassel",
+     "it/tassel",
+     -20
+    ],
+    [
+     0.905,
+     0.6,
+     0.027,
+     "thing.case",
+     "it/case",
+     -8
+    ]
+   ],
+   "zoom": 1.6,
+   "dark": true,
+   "help": 20
+  }
+ }
+}

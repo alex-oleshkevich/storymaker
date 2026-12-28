@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "portrait",
+  "driver": "swipe",
+  "bg": "bg/mirror",
+  "at": "lt",
+  "x": 0.7,
+  "z": 1.2,
+  "keep": [0.45, 0.1, 0.97, 0.9],
+  "enter": {
+    "id": "turn",
+    "tint": "#efe6d2"
+  },
+  "touch": "glint",
+  "fx": ["dust"],
+  "sound": {
+    "bellfar": 0.2,
+    "music": ["harpsi", 0.34]
+  },
+  "act": {
+    "id": "pick",
+    "q": "riddle.q",
+    "answers": [
+      ["riddle.night", "riddle.night.re", false],
+      ["riddle.hole", "riddle.hole.re", true, "laugh"],
+      ["riddle.book", "riddle.book.re", false]
+    ]
+  }
+}

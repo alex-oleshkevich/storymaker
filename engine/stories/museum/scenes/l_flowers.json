@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "l_flowers",
+  "driver": "scroll",
+  "bg": "bg/flowers",
+  "at": "lt",
+  "enter": {
+    "id": "bog",
+    "tint": "#0b1b28"
+  },
+  "fx": ["bubbles", "water"],
+  "touch": "ripple",
+  "sound": {
+    "bubbles": 0.4,
+    "river": 0.2,
+    "music": ["glassy", 0.4]
+  }
+}

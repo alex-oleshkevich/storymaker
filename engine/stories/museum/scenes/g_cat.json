@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "g_cat",
+  "driver": "swipe",
+  "bg": "bg/cat",
+  "at": "l",
+  "look": "page",
+  "win": ["arch", 0.7, 0.55, 0.25, 0.43],
+  "frame": ["#8a6a2c", 0.016],
+  "enter": {
+    "id": "tear",
+    "tint": "#e9dcba"
+  },
+  "fx": ["leaves"],
+  "burst": "petal",
+  "sound": {
+    "wind": 0.15,
+    "music": ["pizz", 0.3]
+  },
+  "toys": [
+    [0.5, 0.5, 0.2, "stretch", "purr", "petal", "pop.purr"]
+  ]
+}

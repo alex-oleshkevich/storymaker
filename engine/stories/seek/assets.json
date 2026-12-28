@@ -1,0 +1,24 @@
+{
+ "from": "../../../reference/stories",
+ "sounds": "../../../reference/stories/snd",
+ "fonts": "../../../reference/stories/fonts",
+ "files": {
+  "bg/meadow": "art/shapka/flowers.webp",
+  "bg/shop": "art/halshany/bookold.webp",
+  "bg/vault": "art/stach/archive.webp",
+  "it/loaf": "art/dochki/loaf.webp",
+  "it/yarn": "art/kot/yarn.webp",
+  "it/scarf": "art/kaza/scarf.webp",
+  "it/drop": "art/kacihar/drop.webp",
+  "it/moon": "art/halshany/moon.webp",
+  "it/stork": "art/map/busel.webp",
+  "it/goat": "art/map/kaza.webp",
+  "it/cat": "art/map/kot.webp",
+  "it/scissors": "art/halshany/scissors.webp",
+  "it/match": "art/halshany/matchstick.webp",
+  "it/scrap": "art/stach/scrap.webp",
+  "it/cap": "art/stach/cap.webp",
+  "it/tassel": "art/stach/tassel.webp",
+  "it/case": "art/stach/case.webp"
+ }
+}

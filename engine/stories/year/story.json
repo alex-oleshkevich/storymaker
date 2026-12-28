@@ -1,0 +1,47 @@
+{
+  "id": "year",
+  "language": "ru",
+  "languages": [
+    "ru"
+  ],
+  "shell": "cover",
+  "driver": "scroll",
+  "search": "Скролл-история «Круглый год»: больше сорока рисованных сцен, времена года сменяют друг друга при прокрутке. Без игр и выборов.",
+  "title": {
+    "scene": "jan",
+    "look": {
+      "x": 0.5,
+      "z": 1.1
+    }
+  },
+  "chapters": [
+    {
+      "id": "winter",
+      "scene": "jan"
+    },
+    {
+      "id": "spring",
+      "scene": "ice"
+    },
+    {
+      "id": "summer",
+      "scene": "dive"
+    },
+    {
+      "id": "autumn",
+      "scene": "leaves"
+    },
+    {
+      "id": "winter2",
+      "scene": "wolf"
+    }
+  ],
+  "endings": [
+    {
+      "id": "year",
+      "mood": "good"
+    }
+  ],
+  "credits": [],
+  "panels": []
+}

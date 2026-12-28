@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "r_way",
+  "driver": "swipe",
+  "bg": "bg/way",
+  "at": "rt",
+  "z": 1.5,
+  "x": 0.5,
+  "y": 0.72,
+  "enter": {
+    "id": "blot",
+    "tint": "#17130f"
+  },
+  "sound": {
+    "wind": 0.4,
+    "night": 0.3,
+    "music": ["lira", 0.36],
+    "pulse": ["gallop", 280, 0.35]
+  },
+  "form": {
+    "id": "route",
+    "color": "#9c1c12",
+    "pts": [
+      [0.433, 0.56, "map.museum", "l"],
+      [0.47, 0.66],
+      [0.5, 0.74],
+      [0.56, 0.79],
+      [0.6, 0.86, "map.edge", "r"]
+    ],
+    "to": [2, 4]
+  },
+  "beats": {
+    "r06": {
+      "y": 0.8,
+      "cues": [
+        [0.3, "tear", 0.6]
+      ]
+    }
+  }
+}

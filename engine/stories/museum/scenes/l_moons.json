@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "l_moons",
+  "driver": "scroll",
+  "bg": "bg/moons",
+  "at": "lt",
+  "enter": {
+    "id": "ripple",
+    "tint": "#ffffff",
+    "sec": 1.8
+  },
+  "fx": ["water"],
+  "touch": "ripple",
+  "tap": "drop",
+  "hint": "hint.scroll",
+  "sound": {
+    "river": 0.3,
+    "night": 0.2,
+    "music": ["tsymslow", 0.4]
+  },
+  "keys": [
+    [
+      0,
+      {
+        "y": 0.35,
+        "z": 1.25
+      }
+    ],
+    [
+      1,
+      {
+        "y": 0.7,
+        "z": 1.25
+      }
+    ]
+  ]
+}

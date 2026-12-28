@@ -1,0 +1,43 @@
+{
+ "format": 1,
+ "id": "stones",
+ "bg": "bg/stones",
+ "at": "rt",
+ "enter": {
+  "id": "bricks"
+ },
+ "fx": [
+  {
+   "id": "dust",
+   "power": 0.65
+  }
+ ],
+ "touch": "ripple",
+ "sound": {
+  "drip": 0.3,
+  "music": [
+   "keening",
+   0.26
+  ],
+  "hit": [
+   "step",
+   0.4
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.45999999999999996,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.54,
+    "z": 1.14
+   }
+  ]
+ ]
+}

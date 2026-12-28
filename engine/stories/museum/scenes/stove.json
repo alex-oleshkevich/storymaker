@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "stove",
+  "driver": "click",
+  "bg": "bg/stove",
+  "enter": {
+    "id": "fire",
+    "tint": "#ff9a4c"
+  },
+  "fx": [
+    "embers",
+    {
+      "id": "flicker",
+      "power": 0.7
+    }
+  ],
+  "sound": {
+    "fire": 0.5,
+    "music": ["noir", 0.26]
+  },
+  "play": {
+    "letter": {
+      "pieces": [
+        "order.1",
+        "order.2",
+        "order.3",
+        "order.4",
+        "order.5",
+        "order.6"
+      ]
+    }
+  }
+}

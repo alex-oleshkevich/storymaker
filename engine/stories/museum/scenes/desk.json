@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "desk",
+  "driver": "click",
+  "bg": "bg/clues",
+  "keep": [0.05, 0.3, 0.95, 0.9],
+  "enter": {
+    "id": "layers",
+    "tint": "#24303a"
+  },
+  "touch": "light",
+  "sound": {
+    "wind": 0.15,
+    "music": ["noir", 0.36],
+    "pulse": ["clock", 72, 0.25]
+  },
+  "beats": {
+    "s01": {
+      "act": {
+        "id": "find",
+        "spots": [
+          [0.19, 0.56, 0.1, "found.wax", "crackle"],
+          [0.47, 0.62, 0.1, "found.note", "page"],
+          [0.78, 0.54, 0.1, "found.photo", "shutter"]
+        ],
+        "hint": "hint.find"
+      }
+    }
+  }
+}

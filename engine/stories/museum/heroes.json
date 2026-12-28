@@ -1,0 +1,46 @@
+{
+  "nad": {
+    "name": "Надя",
+    "color": "#f0b45a",
+    "mood": "calm",
+    "height": 0.95,
+    "moods": {
+      "calm": "art/novel/nad-calm.webp",
+      "fear": "art/novel/nad-fear.webp",
+      "sad": "art/novel/nad-sad.webp",
+      "smile": "art/novel/nad-smile.webp"
+    }
+  },
+  "dub": {
+    "name": "Матвей",
+    "color": "#e0705a",
+    "mood": "kind",
+    "height": 1.04,
+    "moods": {
+      "kind": "art/novel/dub-kind.webp",
+      "laugh": "art/novel/dub-laugh.webp",
+      "grave": "art/novel/dub-grave.webp"
+    }
+  },
+  "svet": {
+    "name": "Андрей",
+    "color": "#8fc7e8",
+    "mood": "smile",
+    "height": 1,
+    "moods": {
+      "smile": "art/novel/svet-smile.webp",
+      "grave": "art/novel/svet-grave.webp",
+      "pale": "art/novel/svet-pale.webp"
+    }
+  },
+  "var": {
+    "name": "Воронов",
+    "color": "#a9b59a",
+    "mood": "cold",
+    "height": 1.03,
+    "moods": {
+      "cold": "art/novel/var-cold.webp",
+      "grin": "art/novel/var-grin.webp"
+    }
+  }
+}

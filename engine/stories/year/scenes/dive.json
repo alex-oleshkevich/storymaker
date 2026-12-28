@@ -1,0 +1,61 @@
+{
+ "format": 1,
+ "id": "dive",
+ "bg": "bg/dive",
+ "at": "lb",
+ "enter": {
+  "id": "ripple"
+ },
+ "fx": [
+  {
+   "id": "bubbles",
+   "power": 0.65
+  }
+ ],
+ "touch": "glint",
+ "sound": {
+  "bubbles": 0.4,
+  "music": [
+   "glassy",
+   0.34
+  ],
+  "hit": [
+   "splash",
+   0.5
+  ]
+ },
+ "keys": [
+  [
+   0,
+   {
+    "x": 0.54,
+    "z": 1.02
+   }
+  ],
+  [
+   1,
+   {
+    "x": 0.46,
+    "z": 1.14
+   }
+  ]
+ ],
+ "beats": {
+  "s11": {
+   "form": {
+    "id": "big",
+    "p": [
+     0.5,
+     0.8
+    ],
+    "size": 19,
+    "anim": "bounce",
+    "color": "#fff3c4",
+    "edge": "#1c1a24",
+    "out": "burst",
+    "sound": "splash"
+   },
+   "len": 0.7
+  }
+ }
+}
