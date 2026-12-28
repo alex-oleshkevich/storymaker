@@ -1,0 +1,44 @@
+{
+  "id": "hold",
+  "kind": "play",
+  "api": 1,
+  "about": "Держать палец, пока круг не заполнится. Для терпения, клятвы, храбрости",
+  "params": {
+    "p": {
+      "type": "point",
+      "default": [
+        0.5,
+        0.5
+      ]
+    },
+    "sec": {
+      "type": "number",
+      "min": 0.6,
+      "max": 12,
+      "default": 2.4,
+      "slider": "play.sec"
+    },
+    "word": {
+      "type": "text",
+      "default": "hold.word"
+    },
+    "sound": {
+      "type": "text",
+      "default": "heart"
+    },
+    "beat": {
+      "type": "number",
+      "min": 0.2,
+      "max": 2,
+      "default": 0.62
+    }
+  },
+  "example": {
+    "p": [
+      0.5,
+      0.5
+    ]
+  },
+  "still": "same",
+  "ghost": true
+}

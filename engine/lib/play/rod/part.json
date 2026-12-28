@@ -1,0 +1,36 @@
+{
+  "id": "rod",
+  "kind": "play",
+  "api": 1,
+  "about": "Полоска с буквами на стержне: подобрать толщину, чтобы строки сошлись",
+  "params": {
+    "lines": {
+      "type": "list",
+      "default": []
+    },
+    "goal": {
+      "type": "number",
+      "min": 0.05,
+      "max": 0.95,
+      "default": 0.62
+    },
+    "start": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.12
+    },
+    "sound": {
+      "type": "text",
+      "default": "chime"
+    }
+  },
+  "example": {
+    "lines": [
+      "rod.1",
+      "rod.2",
+      "rod.3"
+    ]
+  },
+  "still": "same"
+}

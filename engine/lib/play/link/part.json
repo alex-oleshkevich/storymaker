@@ -1,0 +1,47 @@
+{
+  "id": "link",
+  "kind": "play",
+  "api": 1,
+  "about": "Доска улик: связать нужные карточки или назвать виновного",
+  "params": {
+    "q": {
+      "type": "text",
+      "optional": true
+    },
+    "need": {
+      "type": "number",
+      "min": 1,
+      "max": 4,
+      "default": 2
+    },
+    "cards": {
+      "type": "list",
+      "default": []
+    },
+    "right": {
+      "type": "list",
+      "default": []
+    },
+    "people": {
+      "type": "bool",
+      "default": false
+    },
+    "hint": {
+      "type": "text",
+      "optional": true
+    }
+  },
+  "example": {
+    "q": "link.q",
+    "cards": [
+      "a",
+      "b"
+    ],
+    "right": [
+      "a",
+      "b"
+    ]
+  },
+  "still": "same",
+  "wide": true
+}

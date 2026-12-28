@@ -1,0 +1,18 @@
+{
+  "id": "embers",
+  "kind": "fx",
+  "api": 1,
+  "about": "Искры от костра взлетают, вьются и гаснут на лету. Кузница, пожар",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

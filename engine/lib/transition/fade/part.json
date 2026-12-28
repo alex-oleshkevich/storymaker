@@ -1,0 +1,9 @@
+{
+  "id": "fade",
+  "kind": "transition",
+  "api": 1,
+  "about": "Простое растворение. Когда переход не должен замечаться",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

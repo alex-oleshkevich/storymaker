@@ -1,0 +1,14 @@
+{
+  "id": "ink",
+  "kind": "transition",
+  "api": 1,
+  "about": "Новый кадр проступает тушью. Воспоминание, рукопись",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#16110d"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

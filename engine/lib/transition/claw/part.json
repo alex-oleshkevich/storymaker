@@ -1,0 +1,9 @@
+{
+  "id": "claw",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр вспарывают когти. Зверь, нападение",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

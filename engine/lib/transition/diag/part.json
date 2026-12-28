@@ -1,0 +1,14 @@
+{
+  "id": "diag",
+  "kind": "transition",
+  "api": 1,
+  "about": "Быстрый диагональный срез. Погоня, комикс",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#d13a2c"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

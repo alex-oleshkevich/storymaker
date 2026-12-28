@@ -1,0 +1,21 @@
+{
+  "id": "letter",
+  "kind": "play",
+  "api": 1,
+  "about": "Сложить порванное письмо, перетаскивая обрывки",
+  "params": {
+    "pieces": {
+      "type": "list",
+      "default": []
+    }
+  },
+  "example": {
+    "pieces": [
+      "l.1",
+      "l.2",
+      "l.3"
+    ]
+  },
+  "still": "same",
+  "wide": true
+}

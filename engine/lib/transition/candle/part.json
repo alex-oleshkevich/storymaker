@@ -1,0 +1,14 @@
+{
+  "id": "candle",
+  "kind": "transition",
+  "api": 1,
+  "about": "Свет сужается до свечи и расходится. Ночь, тайный ход",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#1a130c"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

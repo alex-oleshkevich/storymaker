@@ -1,0 +1,14 @@
+{
+  "id": "paper",
+  "kind": "touch",
+  "api": 1,
+  "about": "Картинка под слоем бумаги, палец её открывает",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#efe6d2"
+    }
+  },
+  "example": {},
+  "still": "static"
+}

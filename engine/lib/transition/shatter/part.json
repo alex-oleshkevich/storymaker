@@ -1,0 +1,9 @@
+{
+  "id": "shatter",
+  "kind": "transition",
+  "api": 1,
+  "about": "Разбитое стекло. Витраж, катастрофа, обман раскрыт",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

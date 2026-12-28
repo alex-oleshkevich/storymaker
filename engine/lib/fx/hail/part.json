@@ -1,0 +1,25 @@
+{
+  "id": "hail",
+  "kind": "fx",
+  "api": 1,
+  "about": "Град: ледяные шарики бьют сверху и скачут по земле. Внезапная беда, лето",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.6,
+      "slider": "fx.power"
+    },
+    "ground": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.88,
+      "slider": "fx.ground"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

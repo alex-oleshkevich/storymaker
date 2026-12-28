@@ -1,0 +1,9 @@
+{
+  "id": "dark",
+  "kind": "touch",
+  "api": 1,
+  "about": "Темно, палец протирает свет. Для поиска в темноте",
+  "params": {},
+  "example": {},
+  "still": "static"
+}

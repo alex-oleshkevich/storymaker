@@ -1,0 +1,14 @@
+{
+  "id": "steam",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр заволакивает паром. Кухня, баня, поезд",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#e8e4da"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

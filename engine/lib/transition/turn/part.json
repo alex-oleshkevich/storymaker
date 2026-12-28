@@ -1,0 +1,9 @@
+{
+  "id": "turn",
+  "kind": "transition",
+  "api": 1,
+  "about": "Перелистывание страницы. Сказка, книга",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

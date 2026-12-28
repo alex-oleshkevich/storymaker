@@ -1,0 +1,9 @@
+{
+  "id": "burn",
+  "kind": "transition",
+  "api": 1,
+  "about": "Старый кадр прогорает, как бумага. Потеря, пожар, страсть",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

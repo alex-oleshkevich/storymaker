@@ -1,0 +1,9 @@
+{
+  "id": "fire",
+  "kind": "transition",
+  "api": 1,
+  "about": "Огонь идёт от середины. Битва, дракон, пожар",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

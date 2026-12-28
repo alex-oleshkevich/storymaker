@@ -1,0 +1,18 @@
+{
+  "id": "leaves",
+  "kind": "fx",
+  "api": 1,
+  "about": "Осенние листья, кленовые и берёзовые, крупно кружат и переворачиваются",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

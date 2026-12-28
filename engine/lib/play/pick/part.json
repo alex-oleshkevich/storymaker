@@ -1,0 +1,32 @@
+{
+  "id": "pick",
+  "kind": "play",
+  "api": 1,
+  "about": "Вопрос с ответами. Неверный отвечает и остаётся открытым",
+  "params": {
+    "q": {
+      "type": "text",
+      "optional": true
+    },
+    "answers": {
+      "type": "list",
+      "default": []
+    }
+  },
+  "example": {
+    "q": "hint.pick",
+    "answers": [
+      [
+        "a",
+        "a.re",
+        true
+      ],
+      [
+        "b",
+        "b.re",
+        false
+      ]
+    ]
+  },
+  "still": "same"
+}

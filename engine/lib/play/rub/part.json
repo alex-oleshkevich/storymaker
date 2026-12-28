@@ -1,0 +1,46 @@
+{
+  "id": "rub",
+  "kind": "play",
+  "api": 1,
+  "about": "Протереть пальцем туман, темноту или бумагу до нужных мест",
+  "params": {
+    "spots": {
+      "type": "points",
+      "default": [
+        [
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "touch": {
+      "type": "enum",
+      "options": [
+        "dark",
+        "fog",
+        "blur",
+        "paper"
+      ],
+      "default": "fog"
+    },
+    "sound": {
+      "type": "text",
+      "default": "chime"
+    }
+  },
+  "example": {
+    "spots": [
+      [
+        0.4,
+        0.5
+      ],
+      [
+        0.6,
+        0.5
+      ]
+    ]
+  },
+  "still": "same",
+  "ghost": true,
+  "wide": true
+}

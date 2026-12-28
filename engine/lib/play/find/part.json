@@ -1,0 +1,27 @@
+{
+  "id": "find",
+  "kind": "play",
+  "api": 1,
+  "about": "Найти на картинке спрятанные приметы, каждая рассказывает о себе",
+  "params": {
+    "spots": {
+      "type": "list",
+      "default": []
+    },
+    "sound": {
+      "type": "text",
+      "default": "chime"
+    }
+  },
+  "example": {
+    "spots": [
+      [
+        0.5,
+        0.5,
+        0.06,
+        "hint.find"
+      ]
+    ]
+  },
+  "still": "same"
+}

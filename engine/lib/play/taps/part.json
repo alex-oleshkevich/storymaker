@@ -1,0 +1,42 @@
+{
+  "id": "taps",
+  "kind": "play",
+  "api": 1,
+  "about": "Быстро стучать. Полоска убывает, если палец отдыхает",
+  "params": {
+    "p": {
+      "type": "point",
+      "default": [
+        0.5,
+        0.5
+      ]
+    },
+    "count": {
+      "type": "number",
+      "min": 3,
+      "max": 40,
+      "default": 10,
+      "slider": "play.count"
+    },
+    "slip": {
+      "type": "number",
+      "min": 0,
+      "max": 6,
+      "default": 1.1,
+      "slider": "play.slip"
+    },
+    "word": {
+      "type": "text",
+      "default": "taps.word"
+    },
+    "sound": {
+      "type": "text",
+      "default": "knock"
+    }
+  },
+  "example": {
+    "count": 8
+  },
+  "still": "same",
+  "ghost": true
+}

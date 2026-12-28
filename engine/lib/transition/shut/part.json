@@ -1,0 +1,14 @@
+{
+  "id": "shut",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр складывается в щель, как книга или ставни. Конец сцены",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#0d0c08"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

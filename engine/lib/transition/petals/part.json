@@ -1,0 +1,14 @@
+{
+  "id": "petals",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр закрывают лепестки. Весна, праздник, нежность",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#f6c6cf"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

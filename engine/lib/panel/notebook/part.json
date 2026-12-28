@@ -1,0 +1,26 @@
+{
+  "id": "notebook",
+  "kind": "panel",
+  "api": 1,
+  "about": "Блокнот: найденные улики, встреченные люди, выводы. Показывает только то, что стало правдой в ink",
+  "params": {
+    "clues": {
+      "type": "list",
+      "default": []
+    },
+    "people": {
+      "type": "list",
+      "default": []
+    },
+    "sums": {
+      "type": "list",
+      "default": []
+    }
+  },
+  "example": {
+    "clues": [
+      "a"
+    ]
+  },
+  "still": "static"
+}

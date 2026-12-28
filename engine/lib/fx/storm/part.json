@@ -1,0 +1,32 @@
+{
+  "id": "storm",
+  "kind": "fx",
+  "api": 1,
+  "about": "Ураган: темнеет, крутится смерч, ливень летит поперёк, несёт ветки и листья, картинку качает",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "slider": "fx.power"
+    },
+    "p": {
+      "type": "point",
+      "default": [
+        0.68,
+        0.72
+      ]
+    },
+    "twister": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "slider": "fx.twister"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "static"
+}

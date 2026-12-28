@@ -1,0 +1,9 @@
+{
+  "id": "light",
+  "kind": "touch",
+  "api": 1,
+  "about": "За пальцем идёт фонарь, вокруг полутьма",
+  "params": {},
+  "example": {},
+  "still": "static"
+}

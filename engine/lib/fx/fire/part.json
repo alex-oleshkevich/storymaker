@@ -1,0 +1,17 @@
+{
+  "id": "fire",
+  "kind": "fx",
+  "api": 1,
+  "about": "Оживляет огонь, уже нарисованный на картинке: языки гнутся, пламя дышит и светит вокруг",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "still": "off"
+}

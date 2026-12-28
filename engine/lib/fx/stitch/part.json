@@ -1,0 +1,17 @@
+{
+  "id": "stitch",
+  "kind": "fx",
+  "api": 1,
+  "about": "Кадр вышит крестиком и достраивается по ходу сцены",
+  "params": {
+    "size": {
+      "type": "number",
+      "min": 60,
+      "max": 220,
+      "default": 120,
+      "slider": "fx.size"
+    }
+  },
+  "example": {},
+  "still": "static"
+}

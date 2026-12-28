@@ -1,0 +1,14 @@
+{
+  "id": "glow",
+  "kind": "transition",
+  "api": 1,
+  "about": "Вспышка мягкого света. Чудо, радость, рассвет",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ffe2a0"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

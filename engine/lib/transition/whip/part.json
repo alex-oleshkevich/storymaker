@@ -1,0 +1,9 @@
+{
+  "id": "whip",
+  "kind": "transition",
+  "api": 1,
+  "about": "Смаз камеры вбок. Резко перевести взгляд",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "crumble",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр осыпается пылью. Руины, старость",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#5a5148"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

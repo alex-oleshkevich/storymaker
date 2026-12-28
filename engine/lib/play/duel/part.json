@@ -1,0 +1,31 @@
+{
+  "id": "duel",
+  "kind": "play",
+  "api": 1,
+  "about": "Дуэль вслепую: слушать, с какой стороны шаги, и уйти с линии",
+  "params": {
+    "rounds": {
+      "type": "number",
+      "min": 1,
+      "max": 9,
+      "default": 4,
+      "slider": "play.rounds"
+    },
+    "easy": {
+      "type": "bool",
+      "default": false
+    },
+    "lives": {
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 2
+    }
+  },
+  "example": {
+    "rounds": 2,
+    "easy": true
+  },
+  "still": "same",
+  "wide": true
+}

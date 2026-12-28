@@ -1,0 +1,45 @@
+{
+  "id": "flame",
+  "kind": "fx",
+  "api": 1,
+  "about": "Настоящее пламя: языки огня поднимаются из точки p на картинке. Костёр, очаг, факел, пожар",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "slider": "fx.power"
+    },
+    "p": {
+      "type": "point",
+      "default": [
+        0.5,
+        0.95
+      ]
+    },
+    "width": {
+      "type": "number",
+      "min": 0.02,
+      "max": 1,
+      "default": 0.3,
+      "slider": "fx.width"
+    },
+    "height": {
+      "type": "number",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.height"
+    }
+  },
+  "example": {
+    "p": [
+      0.5,
+      0.95
+    ],
+    "width": 0.4,
+    "height": 0.6
+  },
+  "still": "static"
+}

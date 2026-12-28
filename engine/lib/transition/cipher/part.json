@@ -1,0 +1,14 @@
+{
+  "id": "cipher",
+  "kind": "transition",
+  "api": 1,
+  "about": "Бегущие знаки шифра. Код, загадка",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#6f8f5a"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

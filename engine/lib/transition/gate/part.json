@@ -1,0 +1,14 @@
+{
+  "id": "gate",
+  "kind": "transition",
+  "api": 1,
+  "about": "Сходятся и расходятся ворота. Вход, замок, новый мир",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#6b4a2a"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "tear",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр рвётся пополам, как бумага. Разрыв, ссора",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

@@ -1,0 +1,100 @@
+{
+  "id": "note",
+  "kind": "form",
+  "api": 1,
+  "about": "Слова прямо на тихом месте картинки, без карточки. Рядом с тем, о чём они",
+  "params": {
+    "p": {
+      "type": "point",
+      "default": [
+        0.5,
+        0.3
+      ]
+    },
+    "width": {
+      "type": "number",
+      "min": 0.1,
+      "max": 0.9,
+      "default": 0.34
+    },
+    "size": {
+      "type": "number",
+      "min": 0.6,
+      "max": 3,
+      "default": 1.5,
+      "slider": "form.size"
+    },
+    "font": {
+      "type": "text",
+      "default": "title"
+    },
+    "color": {
+      "type": "color",
+      "default": "#fff6df"
+    },
+    "edge": {
+      "type": "color",
+      "optional": true
+    },
+    "anim": {
+      "type": "enum",
+      "options": [
+        "none",
+        "fly",
+        "bounce",
+        "roll",
+        "slam",
+        "flip",
+        "swirl",
+        "shatter",
+        "burst",
+        "cut",
+        "dust",
+        "melt",
+        "float",
+        "neon",
+        "cipher"
+      ],
+      "default": "none"
+    },
+    "out": {
+      "type": "enum",
+      "options": [
+        "none",
+        "fly",
+        "bounce",
+        "roll",
+        "slam",
+        "flip",
+        "swirl",
+        "shatter",
+        "burst",
+        "cut",
+        "dust",
+        "melt",
+        "float",
+        "neon",
+        "cipher"
+      ],
+      "default": "none"
+    },
+    "hold": {
+      "type": "number",
+      "min": 0,
+      "max": 20,
+      "default": 0,
+      "slider": "form.hold"
+    },
+    "sound": {
+      "type": "text",
+      "optional": true
+    }
+  },
+  "example": {
+    "p": [
+      0.3,
+      0.3
+    ]
+  },
+  "still": "static"
+}

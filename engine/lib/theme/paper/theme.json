@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "paper": "#f6eedc",
+    "ink": "#2a2119",
+    "accent": "#b3361f",
+    "mark": "#d98a1f"
+  },
+  "fonts": {
+    "text": "Literata, Georgia, serif",
+    "title": "Oranienbaum, Georgia, serif"
+  },
+  "edge": "torn",
+  "enter": "turn",
+  "burst": "paper",
+  "tap": "page"
+}

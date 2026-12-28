@@ -1,0 +1,9 @@
+{
+  "id": "ripple",
+  "kind": "touch",
+  "api": 1,
+  "about": "Круги по воде от пальца",
+  "params": {},
+  "example": {},
+  "still": "static"
+}

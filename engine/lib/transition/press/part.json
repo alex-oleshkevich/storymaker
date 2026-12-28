@@ -1,0 +1,9 @@
+{
+  "id": "press",
+  "kind": "transition",
+  "api": 1,
+  "about": "Печатный растр. Газета, плакат, станок",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

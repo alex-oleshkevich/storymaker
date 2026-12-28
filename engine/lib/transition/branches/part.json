@@ -1,0 +1,14 @@
+{
+  "id": "branches",
+  "kind": "transition",
+  "api": 1,
+  "about": "Чёрные ветви сходятся и расходятся. Лес, страх",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#080a07"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

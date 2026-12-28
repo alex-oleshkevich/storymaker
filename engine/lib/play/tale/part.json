@@ -1,0 +1,18 @@
+{
+  "id": "tale",
+  "kind": "play",
+  "api": 1,
+  "about": "Открывает другую историю внутри этой: сборник, вставная сказка. Имя берётся из tales в story.json",
+  "params": {
+    "tale": {
+      "type": "text",
+      "default": ""
+    }
+  },
+  "example": {
+    "tale": "wolf"
+  },
+  "still": "same",
+  "wide": true,
+  "nested": true
+}

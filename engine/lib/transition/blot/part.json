@@ -1,0 +1,9 @@
+{
+  "id": "blot",
+  "kind": "transition",
+  "api": 1,
+  "about": "Чернильная клякса. Тайна, удар, испорченное письмо",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

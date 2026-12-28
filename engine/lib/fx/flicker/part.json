@@ -1,0 +1,17 @@
+{
+  "id": "flicker",
+  "kind": "fx",
+  "api": 1,
+  "about": "Дрожит свет свечи или лампы. Для тревоги и уюта у огня",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "still": "off"
+}

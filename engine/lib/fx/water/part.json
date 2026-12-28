@@ -1,0 +1,26 @@
+{
+  "id": "water",
+  "kind": "fx",
+  "api": 1,
+  "about": "Живая вода ниже линии берега: волны, рябь и солнечные блики. Река, море, лужа",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    },
+    "line": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.52,
+      "slider": "fx.line"
+    }
+  },
+  "example": {
+    "power": 0.7
+  },
+  "still": "static"
+}

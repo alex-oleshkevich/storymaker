@@ -1,0 +1,14 @@
+{
+  "id": "mist",
+  "kind": "transition",
+  "api": 1,
+  "about": "Туман проходит через кадр. Болото, утро, неизвестность",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#8c948c"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

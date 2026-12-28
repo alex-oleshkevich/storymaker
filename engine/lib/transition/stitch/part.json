@@ -1,0 +1,14 @@
+{
+  "id": "stitch",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр вышивается крестиком. Рушник, народная сказка",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#b3261e"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

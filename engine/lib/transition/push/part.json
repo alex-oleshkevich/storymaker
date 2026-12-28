@@ -1,0 +1,14 @@
+{
+  "id": "push",
+  "kind": "transition",
+  "api": 1,
+  "about": "Новый кадр выталкивает старый снизу вверх. Шаг, движение дальше",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#1a1512"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

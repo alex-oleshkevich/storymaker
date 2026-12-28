@@ -1,0 +1,9 @@
+{
+  "id": "glint",
+  "kind": "touch",
+  "api": 1,
+  "about": "Золото и мозаика блестят под пальцем",
+  "params": {},
+  "example": {},
+  "still": "static"
+}

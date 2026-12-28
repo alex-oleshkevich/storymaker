@@ -1,0 +1,14 @@
+{
+  "id": "sand",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр осыпается песком. Пустыня, время, древность",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#c9a66b"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

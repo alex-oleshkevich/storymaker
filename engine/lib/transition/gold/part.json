@@ -1,0 +1,9 @@
+{
+  "id": "gold",
+  "kind": "transition",
+  "api": 1,
+  "about": "Мозаика из золотых пластин. Дворец, икона, богатство",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

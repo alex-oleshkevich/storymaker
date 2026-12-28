@@ -1,0 +1,23 @@
+{
+  "name": "storymaker-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "sm": "tools/sm.mjs"
+  },
+  "scripts": {
+    "live": "node --test --test-force-exit test/live.mjs",
+    "check": "tsc --noEmit && node --test 'test/*.test.ts' && node tools/sm.mjs lint",
+    "build": "node tools/sm.mjs build"
+  },
+  "dependencies": {
+    "inkjs": "^2.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

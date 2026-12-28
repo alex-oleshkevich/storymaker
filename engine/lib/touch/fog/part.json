@@ -1,0 +1,14 @@
+{
+  "id": "fog",
+  "kind": "touch",
+  "api": 1,
+  "about": "Туман, который стирают пальцем",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#a9b0a8"
+    }
+  },
+  "example": {},
+  "still": "static"
+}

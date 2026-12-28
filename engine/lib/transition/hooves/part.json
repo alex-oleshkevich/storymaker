@@ -1,0 +1,14 @@
+{
+  "id": "hooves",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр затаптывают копыта. Погоня, конница",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#1a1712"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

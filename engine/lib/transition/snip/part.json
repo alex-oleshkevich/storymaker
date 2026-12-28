@@ -1,0 +1,9 @@
+{
+  "id": "snip",
+  "kind": "transition",
+  "api": 1,
+  "about": "Разрез ножницами. Игра, поделка, решительный шаг",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

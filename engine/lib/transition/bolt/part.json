@@ -1,0 +1,14 @@
+{
+  "id": "bolt",
+  "kind": "transition",
+  "api": 1,
+  "about": "Две вспышки молнии. Гроза, испуг",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#dfe6ff"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "layers",
+  "kind": "transition",
+  "api": 1,
+  "about": "Новый кадр выходит слоями по глубине. Театр, аппликация",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

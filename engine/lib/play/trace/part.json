@@ -1,0 +1,56 @@
+{
+  "id": "trace",
+  "kind": "play",
+  "api": 1,
+  "about": "Провести пальцем путь по точкам, за ним тянется нить",
+  "params": {
+    "points": {
+      "type": "points",
+      "default": [
+        [
+          0.3,
+          0.6
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.7,
+          0.6
+        ]
+      ]
+    },
+    "path": {
+      "type": "points",
+      "default": []
+    },
+    "thread": {
+      "type": "color",
+      "default": "#d63a2a"
+    },
+    "sound": {
+      "type": "text",
+      "default": "step"
+    }
+  },
+  "example": {
+    "points": [
+      [
+        0.3,
+        0.6
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.7,
+        0.6
+      ]
+    ]
+  },
+  "still": "same",
+  "ghost": true,
+  "wide": true
+}

@@ -1,0 +1,9 @@
+{
+  "id": "blur",
+  "kind": "touch",
+  "api": 1,
+  "about": "Запотевшее стекло: под пальцем становится чётко",
+  "params": {},
+  "example": {},
+  "still": "static"
+}

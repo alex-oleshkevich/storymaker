@@ -1,0 +1,18 @@
+{
+  "id": "dust",
+  "kind": "fx",
+  "api": 1,
+  "about": "Луч света, в нём медленно плавают пылинки. Старый дом, утро",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

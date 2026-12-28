@@ -1,0 +1,18 @@
+{
+  "id": "fireflies",
+  "kind": "fx",
+  "api": 1,
+  "about": "Светлячки плавно кружат и загораются по очереди. Летняя ночь, чудо",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

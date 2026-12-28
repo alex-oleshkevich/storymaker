@@ -1,0 +1,36 @@
+{
+  "id": "comic",
+  "kind": "form",
+  "api": 1,
+  "about": "Страница комикса, панели выходят по одной на реплику. Для повторов и цепочки событий",
+  "params": {
+    "panels": {
+      "type": "list",
+      "default": []
+    },
+    "grid": {
+      "type": "enum",
+      "options": [
+        "row",
+        "side",
+        "grid",
+        "arch"
+      ],
+      "default": "row"
+    }
+  },
+  "example": {
+    "panels": [
+      [
+        "bg/a"
+      ],
+      [
+        "bg/b"
+      ],
+      [
+        "bg/c"
+      ]
+    ]
+  },
+  "still": "static"
+}

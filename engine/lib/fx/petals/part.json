@@ -1,0 +1,22 @@
+{
+  "id": "petals",
+  "kind": "fx",
+  "api": 1,
+  "about": "Лёгкие розовые лепестки несёт боком, стайками. Весна, свадьба",
+  "params": {
+    "power": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "slider": "fx.power"
+    },
+    "tint": {
+      "type": "color",
+      "default": "#f7a8bd"
+    }
+  },
+  "example": {},
+  "particles": true,
+  "still": "off"
+}

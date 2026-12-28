@@ -1,0 +1,36 @@
+{
+  "id": "breath",
+  "kind": "play",
+  "api": 1,
+  "about": "Замереть, пока на тебя смотрят. Воздух кончается",
+  "params": {
+    "looks": {
+      "type": "number",
+      "min": 1,
+      "max": 9,
+      "default": 4,
+      "slider": "play.looks"
+    },
+    "air": {
+      "type": "number",
+      "min": 2,
+      "max": 10,
+      "default": 4.6,
+      "slider": "play.air"
+    },
+    "eyes": {
+      "type": "points",
+      "default": []
+    },
+    "call": {
+      "type": "text",
+      "default": "twig"
+    }
+  },
+  "example": {
+    "looks": 2
+  },
+  "still": "same",
+  "ghost": true,
+  "wide": true
+}

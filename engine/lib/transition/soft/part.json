@@ -1,0 +1,9 @@
+{
+  "id": "soft",
+  "kind": "transition",
+  "api": 1,
+  "about": "Мягкое растворение пятнами. Спокойная смена места",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

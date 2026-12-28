@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "paper": "#15110f",
+    "ink": "#f3e8d3",
+    "accent": "#f0b45a",
+    "mark": "#ffd36b"
+  },
+  "fonts": {
+    "text": "\"PT Serif\", Georgia, serif",
+    "title": "\"Yeseva One\", Georgia, serif"
+  },
+  "edge": "torn",
+  "enter": "soft",
+  "burst": "spark",
+  "tap": "tick"
+}

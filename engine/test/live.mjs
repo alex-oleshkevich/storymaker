@@ -1,0 +1,207 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import test, { after, before } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { open } from '../tools/bot.mjs';
+import { build, read, serve } from '../tools/sm.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), BOX = join(ROOT, 'dist/.live'), MEDIA = join(BOX, 'media');
+const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a]);
+const LOOK = { id: 'x', languages: ['ru'], language: 'ru', chapters: [], endings: [], credits: [], panels: [] };
+function story(name, { ink, scenes, files, theme = {}, strings = {}, more = {} }) {
+  const dir = join(BOX, 'stories', name), put = (f, v) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), typeof v === 'string' ? v : JSON.stringify(v)) };
+  put('main.ink', ink); put('strings/ru.json', { 'story.title': `Проба ${name}`, ...strings }); put('heroes.json', {}); put('story.json', { ...LOOK, id: name, title: { scene: Object.keys(scenes)[0] }, ...more });
+  put('assets.json', { from: '../../media', sounds: '../../../../../reference/stories/snd', fonts: '../../../../../reference/stories/fonts', files });
+  put('theme.json', { colors: { paper: '#f6eedc', ink: '#2a2119', accent: '#b3361f', mark: '#d98a1f' }, fonts: { text: 'Literata, serif', title: 'Oranienbaum, serif' }, ...theme });
+  for (const [id, s] of Object.entries(scenes)) put(`scenes/${id}.json`, { format: 1, id, ...s });
+  return dir;
+}
+const opened = [];
+after(async () => { for (const b of opened) await b.close().catch(() => undefined) });
+const page = async (dir, options = {}) => { const out = `${dir}-web`; await build(dir, out); const site = await serve(out), b = await open(site.url, { pixels: 1e5, ...options }); opened.push(b.browser); return { ...b, async close() { await b.browser.close(); site.close() } } };
+const until = (p, f, arg) => p.waitForFunction(f, arg, { timeout: 20000 });
+const state = p => p.evaluate(() => { const s = window.__sm.state(); return { beat: s.beat, scene: s.scene, u: s.u, ride: s.ride, game: s.run?.game } });
+
+before(() => {
+  rmSync(BOX, { recursive: true, force: true }); mkdirSync(MEDIA, { recursive: true });
+  for (const [n, c] of [['a', 'steelblue'], ['b', 'olive'], ['c', 'brown']]) ff('-f', 'lavfi', '-i', `color=${c}:s=640x450`, '-frames:v', '1', join(MEDIA, `${n}.png`));
+  ff('-f', 'lavfi', '-i', 'testsrc=s=640x450:d=2:r=12', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', join(MEDIA, 'v.mp4'));
+  ff('-f', 'lavfi', '-i', 'testsrc=s=640x450:d=10:r=5', '-f', 'lavfi', '-i', 'sine=d=10', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', join(MEDIA, 'long.mp4'));
+});
+after(() => rmSync(BOX, { recursive: true, force: true }));
+
+test('сборник открывает сказку с карты и возвращает на то же место', async () => {
+  for (const t of ['one', 'two']) story(t, { ink: `#scene:s\nСказка ${t}. #id:${t}1\n-> END\n`, scenes: { s: { bg: 'bg/b' } }, files: { 'bg/b': 'b.png' } });
+  const on = { t1: [.3, .5], t2: [.7, .5], out: [.5, .8] };
+  const dir = story('shelf', {
+    ink: `-> map\n=== map ===\n#scene:map\nКуда? #id:m\n+ [Первая #id:t1] -> a\n+ [Вторая #id:t2] -> b\n+ [Хватит #id:out] Пока. #id:bye\n  -> END\n=== a ===\n>>> game tale #id:ga\n+ [конец #out:done] -> map\n=== b ===\n>>> game tale #id:gb\n+ [конец #out:done] -> map\n`,
+    scenes: { map: { bg: 'bg/a', driver: 'click', on, beats: { ga: { play: { tale: { tale: 'one' } } }, gb: { play: { tale: { tale: 'two' } } } } } }, files: { 'bg/a': 'a.png' }, more: { tales: { one: '../one', two: '../two' } },
+  });
+  const p = await page(dir);
+  await p.page.evaluate(() => window.__sm.open([], 0, 1));
+  for (const [pick, text] of [['t1', 'Сказка one.'], ['t2', 'Сказка two.']]) {
+    await until(p.page, () => window.__sm.state().settled && window.__sm.state().beat === 'm');
+    await p.page.click(`.sm-card:not(.off) [data-id=${pick}]`);
+    await until(p.page, () => document.querySelector('iframe.tale')?.contentWindow?.__sm);
+    const tale = p.page.frames()[1];
+    await tale.click('.sm-title .btn.main'); await tale.waitForFunction(() => window.__sm.state().settled);
+    assert.equal((await tale.textContent('.sm-card:not(.off)')).trim(), text);
+      await tale.click('.sm-bar .round'); await tale.click('.sm-sheet >> text=Закрыть историю');
+    await until(p.page, () => !document.querySelector('iframe') && window.__sm.state().beat === 'm' && !window.__sm.state().ride);
+    assert.equal((await state(p.page)).scene, 'map');
+  }
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('студия ведёт историю по каналу', async () => {
+  const dir = story('studio', { ink: '#scene:a\nРаз. #id:r1\nДва. #id:r2\n#scene:b\nТри. #id:r3\n-> END\n', scenes: { a: { bg: 'bg/a', fx: [{ id: 'rain', power: .3 }], toys: [[.5, .5, .2, 'glow']] }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+  const out = `${dir}-web`; await build(dir, out);
+  writeFileSync(join(out, 'studio.html'), `<iframe src="index.html" style="width:900px;height:600px"></iframe><script>
+    const f = document.querySelector('iframe'), wait = new Map(), events = window.events = []; let n = 0;
+    f.onload = () => { const { port1, port2 } = new MessageChannel(); port1.onmessage = e => { if (e.data.event) return events.push(e.data); wait.get(e.data.id)(e.data) }; window.call = (cmd, more) => new Promise(r => { wait.set(++n, r); port1.postMessage({ id: n, cmd, ...more }) }); f.contentWindow.postMessage({ storymaker: 'connect' }, '*', [port2]) };
+  </script>`);
+  const site = await serve(out), b = await open(site.url, {}).catch(e => { throw e }), p = b.page;
+  await p.goto(`${site.url}studio.html`); await until(p, () => window.events.some(e => e.event === 'ready'));
+  const call = (cmd, more) => p.evaluate(([c, m]) => window.call(c, m), [cmd, more]);
+  assert.equal((await call('open', { beat: 'r2', seed: 3 })).ok, true);
+  await until(p, () => window.events.some(e => e.event === 'at' && e.data.beat === 'r2'));
+  await p.waitForTimeout(800);
+  assert.equal((await call('state')).result.seed, 3);
+  const [knob] = (await call('knobs')).result;
+  assert.deepEqual([knob.path, knob.value], ['scenes/a.json#/fx/0/power', .3]);
+  assert.deepEqual((await call('tune', { param: knob.path, value: .9 })).result, { [knob.path]: .9 });
+  assert.equal((await call('knobs')).result[0].value, .9);
+  await call('tune', { reset: true }); assert.equal((await call('knobs')).result[0].value, .3);
+  const items = (await call('pick', { x: 450, y: 300 })).result;
+  assert.deepEqual(items.map(i => i.kind), ['toy', 'fx', 'background']);
+  assert.equal(items.at(-1).path, 'scenes/a.json#/bg');
+  const texts = (await call('pick', { rect: [0, 0, 900, 600] })).result; assert.equal(texts[0].path, 'main.ink#r2');
+  await call('freeze'); assert.equal((await call('state')).result.paused, true); await call('resume');
+  await call('seek', { u: 2 }); await until(p, () => window.events.some(e => e.event === 'at' && e.data.beat === 'r3'));
+  assert.ok(await p.evaluate(() => window.events.some(e => e.event === 'save')));
+  assert.equal((await call('нет')).ok, false);
+  assert.deepEqual(b.errors, []);
+  await b.browser.close(); site.close();
+});
+
+test('настроение, видео и голос', async () => {
+  const dir = story('mood', { ink: 'VAR dread = 0\n#scene:a\nТихо. #id:r1\n~ dread = 10\nСтрашно. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/v' } }, files: { 'bg/v': { src: 'a.png', video: 'v.mp4' } }, theme: { moods: { dread: { var: 'dread', from: [0, 10], frame: '#500000', fx: { fog: .8 }, sound: { heart: .4 } } } } });
+  mkdirSync(join(dir, 'voice/ru'), { recursive: true }); ff('-f', 'lavfi', '-i', 'sine=d=1.2', join(dir, 'voice/ru/r1.mp3'));
+  const p = await page(dir), pixel = () => p.page.evaluate(() => new Promise(r => requestAnimationFrame(() => { const c = document.createElement('canvas'), s = document.querySelector('.sm-stage canvas, canvas.sm-stage'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(s, 0, 0, 40, 40); r(new Set([...x.getImageData(0, 0, 40, 40).data].map(v => v >> 5)).size) })));
+  await p.page.click('.sm-title .btn.main');
+  await until(p.page, () => window.__sm.game.sound.speaking);
+  await until(p.page, () => !window.__sm.game.sound.speaking);
+  assert.equal(await p.page.evaluate(() => Number(document.querySelector('.sm-mood').style.opacity)), 0);
+  await p.page.waitForTimeout(700); assert.ok(await pixel() > 3, 'видео рисуется вместо картинки');
+  await p.page.keyboard.press('ArrowDown'); await until(p.page, () => window.__sm.state().beat === 'r2' && !window.__sm.state().ride);
+  await until(p.page, () => Number(document.querySelector('.sm-mood').style.opacity) > .9);
+  assert.deepEqual(await p.page.evaluate(() => window.__sm.game.looks[1].fx.map(f => f.id)), ['fog']);
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('поворот экрана посреди игры и протирание с клавиатуры', async () => {
+  const dir = story('turn', { ink: '#scene:a\nВперёд. #id:r1\n>>> game reins #id:g\n+ [да #out:win] Доехали. #id:r2\n-> rub\n=== rub ===\n#scene:c\nСотри. #id:r3\nГотово. #id:r4\n-> END\n', scenes: { a: { bg: 'bg/a', driver: 'click', play: { reins: { sec: 6 } } }, c: { bg: 'bg/c', beats: { r3: { act: { id: 'rub', spots: [[.4, .5], [.6, .5]] } } } } }, files: { 'bg/a': 'a.png', 'bg/c': 'c.png' } });
+  const p = await page(dir);
+  await p.page.evaluate(() => window.__sm.open([], 'g', 1)); await until(p.page, () => window.__sm.state().run?.game);
+  await p.page.setViewportSize({ width: 390, height: 844 }); await p.page.waitForTimeout(700);
+  const t = Date.now();
+  for (;;) { const s = await p.page.evaluate(() => ({ ...window.__sm.want('win'), end: window.__sm.game.tape.decisions.length })); if (s.end) break; assert.ok(Date.now() - t < 6e4, 'игра не дошла до конца'); await p.page.mouse.move(s.x, s.y); await (s.down ? p.page.mouse.down() : p.page.mouse.up()); await p.page.waitForTimeout(16) }
+  await p.page.mouse.up();
+  await p.page.evaluate(() => window.__sm.open([['g', 'win']], 'r3', 1)); await until(p.page, () => window.__sm.state().run);
+  const stop = Date.now() + 40000;
+  while ((await state(p.page)).beat === 'r3' && Date.now() < stop) { await p.page.keyboard.press('Enter'); await p.page.waitForTimeout(150) }
+  assert.equal((await state(p.page)).beat, 'r4');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('линтер ловит то, что ломает историю', async () => {
+  const base = { ink: '#scene:a\n#about: секрет автора\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }, bad = async (name, more) => (await read(story(name, { ...base, ...more }))).bad.join('\n');
+  assert.equal(await bad('ok', {}), '');
+  assert.doesNotMatch((await read(story('ok', base))).ink, /секрет/);
+  assert.match((await read(story('ok', base), false)).ink, /секрет/);
+  assert.match(await bad('inline', { ink: 'VAR x = true\n#scene:a\nСлово {x: да|нет}. #id:r1\n-> END\n' }), /условие внутри реплики/);
+  assert.equal(await bad('start', { ink: 'VAR x = true\n#scene:a\n{x: Слово. #id:r1}\nДва. #id:r2\n-> END\n' }), '');
+  assert.match(await bad('font', { ink: '#scene:a\nСлово 漢. #id:r1\n-> END\n' }), /нет букв 漢/);
+  assert.match(await bad('pale', { theme: { colors: { paper: '#ffffff', ink: '#bbbbbb', accent: '#b3361f', mark: '#d98a1f' } } }), /контраст/);
+  assert.match(await bad('dusty', { scenes: { a: { bg: 'bg/a', fx: ['snow', 'rain'] } } }), /частицами больше одного/);
+  assert.match(await bad('movie', { files: { 'bg/a': { src: 'a.png', video: 'long.mp4' } } }), /можно до 8[\s\S]*есть звук/);
+  assert.match(await bad('stub', { ink: '#scene:a\n#about: море\n… #stub #id:r1\n-> END\n' }), /заглушка/);
+});
+
+test('ядро играет историю с пустой библиотекой', async () => {
+  const dir = story('bare', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+  execFileSync('node', [join(ROOT, 'tools/sm.mjs'), 'build', dir, `${dir}-web`], { env: { ...process.env, SM_LIB: join(BOX, 'nolib') } });
+  const site = await serve(`${dir}-web`), { browser, page, errors } = await open(site.url, { pixels: 1e5 });
+  await page.evaluate(() => window.__sm.open([], 0, 1)); await until(page, () => window.__sm.state().settled);
+  await page.keyboard.press('ArrowDown'); await until(page, () => window.__sm.state().beat === 'r2' && window.__sm.state().settled);
+  assert.deepEqual(errors, []);
+  await browser.close(); site.close();
+});
+
+test('один свайп листает ровно один слайд и идёт за пальцем', async () => {
+  const ids = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
+  for (const driver of ['scroll', 'swipe']) {
+    const dir = story(`flick-${driver}`, { ink: `${ids.map((r, i) => `#scene:s${i}\nКадр ${i + 1}. #id:${r}`).join('\n')}\n-> END\n`, scenes: Object.fromEntries(ids.map((_, i) => [`s${i}`, { bg: `bg/${'abc'[i % 3]}` }])), files: { 'bg/a': 'a.png', 'bg/b': 'b.png', 'bg/c': 'c.png' }, more: { driver } });
+    const p = await page(dir, { tall: true }), cdp = await p.page.context().newCDPSession(p.page), W = 390, H = 844;
+    const at = async beat => { await until(p.page, b => window.__sm.state().settled && window.__sm.state().beat === b, beat); await p.page.waitForTimeout(250); assert.equal((await state(p.page)).beat, beat) };
+    const swipe = async (dx, dy, ms = 120, hold) => {
+      const x = W / 2 - dx * W / 2, y = H / 2 - dy * H / 2, put = (type, k) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx * W * k, y: y + dy * H * k }] });
+      await put('touchStart', 0);
+      for (let i = 1; i <= 8; i++) { await p.page.waitForTimeout(ms / 8); await put('touchMove', i / 8); if (i === 4) await hold?.() }
+      await put('touchEnd', 1);
+    };
+    await p.page.evaluate(() => window.__sm.open([], 0, 1)); await at('r1');
+    await swipe(-.6, 0); await at('r2');
+    await swipe(0, -.6); await at('r3');
+    await swipe(.6, 0); await at('r2');
+    await swipe(0, .6); await at('r1');
+    await swipe(0, -.95, 1600); await at('r2');
+    await swipe(-.8, 0, 1200, async () => { await p.page.waitForTimeout(300); const { u } = await state(p.page); assert.ok(u > 1.2 && u < 1.8, `переход идёт за пальцем: ${u}`) }); await at('r3');
+    await swipe(-.05, 0, 500); await at('r3');
+    await p.page.mouse.move(W / 2, H / 2);
+    await p.page.mouse.wheel(0, 100); await at('r4');
+    const roll = list => p.page.evaluate(list => { for (const [deltaX, deltaY] of list) document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel', { deltaX, deltaY, bubbles: true })) }, list);
+    await roll(Array.from({ length: 40 }, (_, i) => [0, 60 * .92 ** i])); await at('r5');
+    await roll(Array(12).fill([-40, 0])); await at('r4');
+    assert.deepEqual(p.errors, []);
+    await p.close();
+  }
+});
+
+test('поворот, возврат пальца и меню не ломают слайд', async () => {
+  const dir = story('hold', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n#scene:c\nКуда? #id:r3\n+ [Туда #id:q1] Там. #id:r4\n+ [Сюда #id:q2] Тут. #id:r5\n-\n-> END\n', scenes: Object.fromEntries(['a', 'b', 'c'].map(x => [x, { bg: `bg/${x}` }])), files: { 'bg/a': 'a.png', 'bg/b': 'b.png', 'bg/c': 'c.png' }, more: { driver: 'scroll' } });
+  const p = await page(dir), settled = beat => until(p.page, b => window.__sm.state().settled && window.__sm.state().beat === b, beat), text = () => p.page.$eval('.sm-card:not(.off)', e => e.textContent);
+  await p.page.evaluate(() => window.__sm.open([], 0, 1)); await settled('r1');
+  await p.page.setViewportSize({ width: 420, height: 800 }); await until(p.page, () => window.__sm.state().screen.shape === 'tall');
+  assert.match(await text(), /Раз/);
+  await p.page.mouse.move(300, 300); await p.page.mouse.down(); await p.page.mouse.move(180, 300, { steps: 4 });
+  await until(p.page, () => window.__sm.state().u > .15);
+  await p.page.mouse.move(300, 300, { steps: 4 }); await until(p.page, () => window.__sm.state().u === 0);
+  await p.page.mouse.move(180, 300, { steps: 4 }); await until(p.page, () => window.__sm.state().u > .15);
+  await p.page.evaluate(() => { window.__sm.game.pause(true) }); await p.page.mouse.up(); await p.page.waitForTimeout(500);
+  assert.ok((await state(p.page)).ride, 'под меню переход стоит');
+  await p.page.evaluate(() => { window.__sm.game.pause(false) }); await settled('r1');
+  await p.page.keyboard.press('ArrowDown'); await settled('r2'); await p.page.keyboard.press('ArrowDown'); await settled('r3');
+  await p.page.setViewportSize({ width: 900, height: 600 }); await until(p.page, () => window.__sm.state().screen.shape === 'wide');
+  assert.equal(await p.page.locator('.sm-card:not(.off) .opt').count(), 2);
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('поиск проходится с клавиатуры, фонарик включается сам', async () => {
+  const dir = story('seek', { ink: '#scene:a\nИщи. #id:r1\n>>> game search #id:g\n+ [да #out:win]\n- Всё. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a', driver: 'click', play: { search: { items: [[.03, .5, .06, 'x']], sec: 300, dark: true } } } }, files: { 'bg/a': 'a.png' }, strings: { x: 'Вещь' } });
+  const p = await page(dir, { tall: true });
+  await p.page.evaluate(() => window.__sm.open([], 'r1', 1)); await until(p.page, () => window.__sm.state().settled); await p.page.keyboard.press('Enter'); await until(p.page, () => document.querySelector('.search'));
+  await p.page.mouse.click(195, await p.page.$eval('.search', e => e.getBoundingClientRect().top + 12)); assert.equal(await p.page.locator('.miss').count(), 0);
+  await p.page.keyboard.down('ArrowLeft');
+  await until(p.page, () => { const r = document.querySelector('.cross').getBoundingClientRect(); return r.left + r.width / 2 < 40 });
+  await p.page.keyboard.up('ArrowLeft'); await p.page.keyboard.press('Enter');
+  await until(p.page, () => window.__sm.state().beat === 'r2');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});

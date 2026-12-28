@@ -1,0 +1,14 @@
+{
+  "id": "clockhand",
+  "kind": "transition",
+  "api": 1,
+  "about": "Стрелка часов стирает кадр. Прошли часы",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#d8b765"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

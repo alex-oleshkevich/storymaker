@@ -1,0 +1,59 @@
+{
+  "id": "drag",
+  "kind": "play",
+  "api": 1,
+  "about": "Протащить вещь с одного места на другое по прямой",
+  "params": {
+    "from": {
+      "type": "point",
+      "default": [
+        0.3,
+        0.6
+      ]
+    },
+    "to": {
+      "type": "point",
+      "default": [
+        0.7,
+        0.6
+      ]
+    },
+    "pic": {
+      "type": "asset",
+      "optional": true
+    },
+    "size": {
+      "type": "number",
+      "min": 0.04,
+      "max": 0.5,
+      "default": 0.12,
+      "slider": "play.size"
+    },
+    "turn": {
+      "type": "number",
+      "min": -720,
+      "max": 720,
+      "default": 0
+    },
+    "sound": {
+      "type": "text",
+      "default": "creak"
+    },
+    "hit": {
+      "type": "text",
+      "default": "thud"
+    }
+  },
+  "example": {
+    "from": [
+      0.3,
+      0.6
+    ],
+    "to": [
+      0.7,
+      0.6
+    ]
+  },
+  "still": "same",
+  "ghost": true
+}

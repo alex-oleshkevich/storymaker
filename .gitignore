@@ -1,0 +1,7 @@
+reference/stories/
+reference/stoubcy/
+reference/*.missed
+reference/want*.txt
+node_modules/
+dist/
+engine/stories/showcase/

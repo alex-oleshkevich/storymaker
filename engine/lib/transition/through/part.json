@@ -1,0 +1,14 @@
+{
+  "id": "through",
+  "kind": "transition",
+  "api": 1,
+  "about": "Через сплошной цвет. Сон, пауза, прошло время",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#000000"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}

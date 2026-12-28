@@ -1,0 +1,9 @@
+{
+  "id": "bricks",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр рассыпается по кирпичам. Замок, стена, подземелье",
+  "params": {},
+  "example": {},
+  "still": "fade"
+}

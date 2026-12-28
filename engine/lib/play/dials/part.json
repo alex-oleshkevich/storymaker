@@ -1,0 +1,25 @@
+{
+  "id": "dials",
+  "kind": "play",
+  "api": 1,
+  "about": "Буквенный замок: крутить кольца, пока не сложится слово",
+  "params": {
+    "word": {
+      "type": "text",
+      "default": "dials.word"
+    },
+    "abc": {
+      "type": "text",
+      "default": "dials.abc"
+    },
+    "sound": {
+      "type": "text",
+      "default": "keys"
+    }
+  },
+  "example": {
+    "word": "dials.word",
+    "abc": "dials.abc"
+  },
+  "still": "same"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "bog",
+  "kind": "transition",
+  "api": 1,
+  "about": "Кадр уходит в трясину. Болото, утонуть, засыпание",
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#2b3322"
+    }
+  },
+  "example": {},
+  "still": "fade"
+}
