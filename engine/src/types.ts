@@ -121,6 +121,8 @@ export interface HeroCard { name: string; color: string; moods: Record<string, s
 export interface Asset { src: string; depth?: string; alpha?: boolean; video?: string }
 export interface Mood { var: string; from: [number, number]; frame?: string; fx?: Record<string, number>; sound?: Record<string, number> }
 
+export interface MenuLook { cursor?: string; tick?: 'bar' | 'flame' | 'star' | 'drop'; slot?: 'photo' | 'frame' | 'nest'; sound?: { move?: string; pick?: string } }
+
 export interface Theme {
   colors: Record<string, string>;
   fonts: Record<string, string>;
@@ -131,9 +133,10 @@ export interface Theme {
   burst?: string;
   css?: string;
   moods?: Record<string, Mood>;
+  menu?: MenuLook;
 }
 
-export interface PanelUse { id: string; icon?: string; [key: string]: unknown }
+export interface PanelUse { id: string; [key: string]: unknown }
 
 export interface Bundle {
   id: string;

@@ -45,7 +45,7 @@ export function perform(world: World, job: Job): Run {
   const { passport } = job.part, wide = job.game || !!passport.wide;
   const box = el('div', world.root, `sm-play p-${passport.id}${job.game ? ' game' : ''}${wide ? ' wide' : ''}`), canvas = el('canvas', box), field = el('div', box, 'field');
   const c = canvas.getContext('2d') as CanvasRenderingContext2D, bar = job.game ? el('i', box, 'progress') : null, finger = el('i', box, 'finger');
-  const skip = el('button', box, 'btn skip', world.t('pass'));
+  const skip = el('button', box, 'word skip', world.t('pass'));
   skip.hidden = true;
   const P: Aim = { x: 0, y: 0, down: false }, keys: Record<string, boolean> = {};
   let time = 0, idle = 0, demo = false, tries = 0, over = false, held = false, framed = false, wasTouched = false, look: Point[] = [], timers: Array<{ at: number; f: () => void }> = [], random = randomFrom(job.seed), play: Play;
@@ -96,11 +96,11 @@ export function perform(world: World, job: Job): Run {
       if (over || held) return;
       held = true; tries++; P.down = false;
       world.sound('thud', .7);
-      const f = el('div', box, 'again');
+      const f = el('div', box, 'again words');
       el('p', f, '', world.t('failed'));
-      const again = el('button', f, 'btn main', world.t('again'));
+      const again = el('button', f, 'word', world.t('again'));
       again.onclick = () => { f.remove(); make() };
-      const pass = el('button', f, 'btn', world.t('pass'));
+      const pass = el('button', f, 'word', world.t('pass'));
       pass.onclick = () => finish();
       again.focus({ preventScroll: true });
     },
@@ -126,7 +126,7 @@ export function perform(world: World, job: Job): Run {
     const k = world.still() ? 1 : .07;
     world.eye({ x: clamp(l.left + l.width / 2 + dx * k, l.width / 2, 1 - l.width / 2), y: clamp(l.top + l.height / 2 + dy * k, l.height / 2, 1 - l.height / 2) });
   }
-  const want = (goal: string): Aim => over ? UP : held ? { ...button(box.querySelector('.again .main')), down: time % .36 < .13 } : guard(() => play.want(goal), UP);
+  const want = (goal: string): Aim => over ? UP : held ? { ...button(box.querySelector('.again .word')), down: time % .36 < .13 } : guard(() => play.want(goal), UP);
   const button = (e: Element | null): { x: number; y: number } => { const r = e?.getBoundingClientRect(), o = world.root.getBoundingClientRect(); return r ? { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top } : { x: 0, y: 0 } };
 
   return {

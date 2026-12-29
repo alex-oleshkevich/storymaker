@@ -8,9 +8,9 @@ export default (h: PanelHost): void => {
     if (n > h.now) return;
     if (b.scene !== key) {
       key = b.scene;
-      const s = h.bundle.scenes[b.scene], stop = el('button', el('li', list), 'stop'), pic = el('i', stop, 'pic');
+      const s = h.bundle.scenes[b.scene], stop = el('button', el('li', list), 'word stop'), pic = el('i', stop, 'pic');
       if (s?.bg) pic.style.backgroundImage = `url("${h.src(s.bg)}")`;
-      el('b', stop, '', h.t(`scene.${b.scene}`));
+      el('span', stop, 'label', h.t(`scene.${b.scene}`));
       stop.onclick = () => h.go(n);
     }
     if (b.gate?.kind === 'choice' && b.gate.done) {

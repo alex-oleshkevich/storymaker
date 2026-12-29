@@ -2,10 +2,10 @@ import { tapOn, UP, type Host, type Play } from '../../../src/api.ts';
 
 type Answer = [text: string, reply: string, right: boolean, sound?: string];
 export default (h: Host, o: { q?: string; answers: Answer[] }): Play => {
-  const box = h.el('div', 'pick');
+  const box = h.el('div', 'pick words');
   if (o.q) h.el('p', 'q', h.t(o.q), box);
   const buttons = o.answers.map(([text, reply, right, sound]) => {
-    const b = h.el('button', 'opt', h.t(text), box);
+    const b = h.el('button', 'word opt', h.t(text), box);
     b.onclick = () => {
       say.textContent = reply ? h.t(reply) : ''; b.classList.add(right ? 'taken' : 'bad'); h.sound(sound ?? (right ? 'chime' : 'thud'), .7);
       if (!right) { b.disabled = true; return }

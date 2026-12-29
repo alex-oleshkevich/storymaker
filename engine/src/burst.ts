@@ -14,6 +14,12 @@ const HUES: Record<string, string[]> = { petal: ['#e8432e', '#f26d85', '#f7c64b'
 const FALL: Record<string, number> = { feather: 60, spark: -40, star: 140, note: -120, ink: 700 };
 interface Bit { kind: string; x: number; y: number; vx: number; vy: number; r: number; w: number; s: number; t: number; life: number; hue: string }
 
+export function glyph(kind: string, size: number): HTMLCanvasElement {
+  const e = document.createElement('canvas'), c = e.getContext('2d');
+  e.width = e.height = size * 2;
+  if (c) { c.translate(size, size); SHAPE[kind]?.(c, size * .8, HUES[kind]?.[0] ?? '#fff') }
+  return e;
+}
 export const BURSTS = Object.keys(SHAPE);
 export function bursts(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d'), bits: Bit[] = [];

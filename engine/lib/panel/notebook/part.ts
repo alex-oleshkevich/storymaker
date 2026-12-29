@@ -16,6 +16,6 @@ export default (h: PanelHost, o: { clues: string[]; people: string[]; sums: stri
     }
     if (!list.children.length) el('p', list, 'none', h.t('notebook.none'));
   };
-  for (const kind of ['clues', 'people', 'sums'] as const) { if (!o[kind].length) continue; const b = el('button', tabs, 'chip', h.t(`notebook.${kind}`)); b.dataset['kind'] = kind; b.onclick = () => show(kind) }
+  for (const kind of ['clues', 'people', 'sums'] as const) { if (!o[kind].length) continue; const b = el('button', tabs, 'word', h.t(`notebook.${kind}`)); b.dataset['kind'] = kind; b.onclick = () => show(kind) }
   show('clues');
 };

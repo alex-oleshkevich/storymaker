@@ -67,5 +67,5 @@ export function showcase(dir, parts, museum, only) {
   for (const [id, s] of Object.entries(scenes)) { write(`scenes/${id}.json`, { format: 1, id, ...s }); for (const a of [s.bg, s.act?.pic]) if (a && !files[a]) files[a] = art[a] }
   write('strings/ru.json', strings); write('heroes.json', {}); write('theme.json', { use: 'dusk', fonts: { hand: "'Bad Script', cursive" } });
   write('assets.json', { ...from('assets.json'), files });
-  write('story.json', { id: 'showcase', language: 'ru', languages: ['ru'], title: { scene: only ? 'from' : 'hub', look: { x: .3, z: 1.25 } }, chapters: [], endings: [], credits: ['credit.engine', 'credit.art'], panels: only?.[0] === 'panel' ? [{ id: only[1] }] : only ? [] : [{ id: 'tuner', icon: 'tune' }] });
+  write('story.json', { id: 'showcase', language: 'ru', languages: ['ru'], title: { scene: only ? 'from' : 'hub', look: { x: .3, z: 1.25 } }, chapters: [], endings: [], credits: ['credit.engine', 'credit.art'], panels: only?.[0] === 'panel' ? [{ id: only[1] }] : only ? [] : [{ id: 'tuner' }] });
 }

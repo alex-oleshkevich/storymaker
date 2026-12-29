@@ -1,7 +1,7 @@
 import { clamp } from './math.ts';
 import type { Bundle, Look, SoundSpec } from './types.ts';
 
-type Pan = { pan?: number; rate?: number; cut?: number };
+type Pan = { pan?: number; rate?: number; cut?: number; ui?: boolean };
 interface Layer { e: number; top: number }
 interface Mix { bed: Record<string, Layer>; pulse: Record<string, Layer>; spots: Record<string, number>; rate: number }
 interface Bed { g: GainNode; f: BiquadFilterNode; next: number; till: number; live?: AudioBufferSourceNode | undefined; t0?: number | undefined }
@@ -38,11 +38,11 @@ export function mixAt(looks: Look[], v: number, base: SoundSpec = {}): Mix {
 }
 
 export function sound(catalog: Bundle['sounds'], state: SoundState, events: { live(on: boolean): void; hit(name: string): void }) {
-  let ctx: AudioContext | undefined, master: GainNode, dry: GainNode, wet: GainNode, noise: AudioBuffer, winds: Wind[] = [], roar: { g: GainNode; next: number; k: number }, sweep: { g: GainNode; f: BiquadFilterNode };
+  let ctx: AudioContext | undefined, master: GainNode, world: GainNode, veil: BiquadFilterNode, dry: GainNode, wet: GainNode, noise: AudioBuffer, winds: Wind[] = [], roar: { g: GainNode; next: number; k: number }, sweep: { g: GainNode; f: BiquadFilterNode };
   let on = true, step = 0, next = 0, seen: { enter: string; n: number } | undefined, slideWas = -1, last: { u?: number; now?: number } = {}, timer: ReturnType<typeof setInterval> | undefined;
   let due: Array<{ k: string; g: number; till: number; o?: Pan | undefined }> = [];
   const beds: Record<string, Bed> = {}, buf: Record<string, { x?: AudioBuffer; used: number }> = {}, strings: Record<number, AudioBuffer> = {};
-  let quiet = false, said: { s: AudioBufferSourceNode; g: GainNode } | undefined, sayId = 0, speaking = false;
+  let quiet = false, muffled = false, said: { s: AudioBufferSourceNode; g: GainNode } | undefined, sayId = 0, speaking = false;
   const loud = (k: string): number => catalog[k]?.music ? state.volumes.music * (said ? .4 : 1) : state.volumes.sfx;
   const amp = (e: Layer | undefined): number => e ? Math.sqrt(e.e) : 0;
 
@@ -54,14 +54,14 @@ export function sound(catalog: Bundle['sounds'], state: SoundState, events: { li
     if (session) session.type = 'playback';
     const sr = c.sampleRate, lim = new DynamicsCompressorNode(c, { threshold: -10, knee: 8, ratio: 8, attack: .004, release: .25 });
     lim.connect(c.destination);
-    master = gain(0, lim); dry = gain(1, master); wet = gain(1);
+    master = gain(0, lim); world = gain(muffled ? .4 : 1, master); veil = filter('lowpass', muffled ? 340 : 20000, .4, world); dry = gain(1, veil); wet = gain(1);
     noise = c.createBuffer(1, sr * 7, sr);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const room = c.createBuffer(2, sr * 2.6, sr);
     for (const ch of [0, 1]) { const r = room.getChannelData(ch); let y = 0; for (let i = 0; i < r.length; i++) { const t = i / r.length; y += (Math.random() * 2 - 1 - y) * (.5 - .4 * t); r[i] = y * (1 - t) ** 3.2 } }
     const conv = new ConvolverNode(c, { buffer: room });
-    wet.connect(conv); conv.connect(gain(1.1, master));
+    wet.connect(conv); conv.connect(gain(1.1, veil));
     const hiss = (rate: number, to: AudioNode): void => { const s = new AudioBufferSourceNode(c, { buffer: noise, loop: true, playbackRate: rate }); s.connect(to); s.start(0, rnd(0, 6)) };
     winds = ([[380, .9, -.5], [620, 1.3, .5]] as const).map(([f, q, pan]) => {
       const p = new StereoPannerNode(c, { pan }); p.connect(dry); p.connect(gain(.2, wet));
@@ -89,11 +89,11 @@ export function sound(catalog: Bundle['sounds'], state: SoundState, events: { li
     fetch(`snd/${k}.mp3`).then(r => { if (!r.ok) throw Error(k); return r.arrayBuffer() }).then(b => new OfflineAudioContext(1, 1, 32000).decodeAudioData(b)).then(x => { e.x = x }).catch(() => { setTimeout(() => { delete buf[k] }, 5000) });
     return;
   }
-  function hit(k: string, t: number, g: number, { pan = 0, rate = 1, cut = 16000 }: Pan = {}): void {
+  function hit(k: string, t: number, g: number, { pan = 0, rate = 1, cut = 16000, ui = false }: Pan = {}): void {
     const b = need(k), c = catalog[k];
     if (!ctx || !b || !c?.slot) return;
     const p = new StereoPannerNode(ctx, { pan }), send = gain(c.send ?? .35, wet), out = gain(g * state.volumes.sfx, p), s = new AudioBufferSourceNode(ctx, { buffer: b, playbackRate: rate });
-    p.connect(dry); p.connect(send);
+    p.connect(ui ? master : dry); if (!ui) p.connect(send);
     s.connect(filter('lowpass', cut, .4, out));
     s.start(t, c.slot * Math.floor(Math.random() * (c.n ?? 1)), c.slot);
     s.onended = () => { out.disconnect(); p.disconnect(); send.disconnect() };
@@ -225,6 +225,12 @@ export function sound(catalog: Bundle['sounds'], state: SoundState, events: { li
       if (!value) void ctx.resume();
       glide(master.gain, value ? 0 : 1.25, .08);
       if (value) setTimeout(() => { if (quiet) void ctx?.suspend() }, 350);
+    },
+    muffle(value: boolean): void {
+      muffled = value;
+      if (!ctx) return;
+      glide(veil.frequency, value ? 340 : 20000, .12); glide(world.gain, value ? .4 : 1, .12);
+      if (said) said.s.playbackRate.value = value ? 0 : 1;
     },
     reset(): void { slideWas = -1; last = {}; due = []; speak(undefined) },
     pluck(f: number, g = .5): void {

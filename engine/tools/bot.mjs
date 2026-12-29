@@ -51,7 +51,7 @@ export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {
     if (s.w.kind === 'choice') {
       const [id] = plan.shift() ?? [s.gate.options[0].id];
       if (shot && shotAt !== s.cur) { await wait(page, 900); shotAt = s.cur; await shot(s) }
-      await page.click(`.sm-card:not(.off) .opt[data-id="${id}"]`, { timeout: 8000 });
+      await page.click(`.sm-choice:not(.off) .opt[data-id="${id}"]`, { timeout: 8000 });
     } else if (s.w.kind === 'next' || s.w.kind === 'ending' || s.w.kind === 'end') { if (!shot || shotAt === s.cur || !s.picture) await page.keyboard.press('ArrowDown') }
     await wait(page, 60);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -91,19 +91,19 @@ export const SCREENS = { 'phone-tall': [390, 844, true], 'phone-wide': [844, 390
 const faults = () => {
   const out = [], W = innerWidth, H = innerHeight, s = window.__sm.state(), at = `${s.beat} (${s.scene})`, box = e => e.getBoundingClientRect(), shown = e => { const r = box(e); return r.width && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.off, [hidden]') };
   const name = e => `${e.className || e.tagName}`.split(' ').slice(0, 2).join('.');
-  for (const e of document.querySelectorAll('.sm-card, .opt, .sm-play .field > *, .sm-play .field button, .note.on, .big.on, .comic figure.in figcaption, .sm-hint.on, .sm-bar, .sm-next')) {
+  for (const e of document.querySelectorAll('.sm-card, .opt, .sm-play .field > *, .sm-play .field button, .note.on, .big.on, .comic figure.in figcaption, .sm-hint.on')) {
     if (!shown(e) || e.matches('.third, .hums, .letter, .stash, .cross, .miss')) continue;
     let r = box(e);
     if (e.matches('.spot, .step')) r = new DOMRect((r.left + r.right) / 2 - 22, (r.top + r.bottom) / 2 - 22, 44, 44);
-    if (e.matches('.clue, .board .btn')) continue;
+    if (e.matches('.clue, .board *')) continue;
     if (r.left < -3 || r.top < -3 || r.right > W + 3 || r.bottom > H + 3) out.push(`${at}: ${name(e)} за краем экрана (${[r.left, r.top, r.right, r.bottom].map(Math.round)})`);
     if (e.matches('button') && Math.min(r.width, r.height) < 43) out.push(`${at}: ${name(e)} мельче 44 точек`);
   }
   for (const e of document.querySelectorAll('.sm-card:not(.off), .board')) if (e.scrollHeight > e.clientHeight + 4 && e.matches('.sm-card')) out.push(`${at}: текст не помещается`);
-  const text = [...document.querySelectorAll('.sm-card:not(.off) .text, .sm-card:not(.off) .opts')].map(box);
+  const text = [...document.querySelectorAll('.sm-card:not(.off) .text, .sm-choice:not(.off) .opt')].map(box);
   for (const e of document.querySelectorAll('.sm-play .field > :is(.ring, .thing, .step, .spot, .goal, .pick, .dials, .rod, .slide)')) { const r = box(e), pad = e.matches('.step, .spot') ? 22 : 6; for (const t of text) if (r.left + pad < t.right && r.right - pad > t.left && r.top + pad < t.bottom && r.bottom - pad > t.top) out.push(`${at}: ${name(e)} под текстом`) }
-  const menu = document.querySelector('.sm-bar .round'), m = menu && box(menu), seen = menu && getComputedStyle(menu);
-  if (!menu || Math.min(m.width, m.height) < 43 || seen.visibility === 'hidden' || Number(seen.opacity) < .5 || m.left < 0 || m.top < 0 || m.right > W || !menu.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2))) out.push(`${at}: кнопка меню спрятана или мельче 44 точек`);
+  const menu = document.querySelector('.sm-pause'), m = menu && box(menu), seen = menu && getComputedStyle(menu);
+  if (!menu || Math.min(m.width, m.height) < 43 || seen.visibility === 'hidden' || m.left < 0 || m.top < 0 || m.right > W || !menu.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2))) out.push(`${at}: знак паузы перекрыт или мельче 44 точек`);
   return [...new Set(out)];
 };
 async function changed(pairs) {

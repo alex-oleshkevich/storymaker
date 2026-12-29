@@ -43,12 +43,13 @@ test('сборник открывает сказку с карты и возвр
   await p.page.evaluate(() => window.__sm.open([], 0, 1));
   for (const [pick, text] of [['t1', 'Сказка one.'], ['t2', 'Сказка two.']]) {
     await until(p.page, () => window.__sm.state().settled && window.__sm.state().beat === 'm');
-    await p.page.click(`.sm-card:not(.off) [data-id=${pick}]`);
+    await p.page.click(`.sm-choice:not(.off) [data-id=${pick}]`);
     await until(p.page, () => document.querySelector('iframe.tale')?.contentWindow?.__sm);
     const tale = p.page.frames()[1];
-    await tale.click('.sm-title .btn.main'); await tale.waitForFunction(() => window.__sm.state().settled);
+    await tale.click('.sm-title nav .word'); await tale.waitForFunction(() => window.__sm.state().settled);
     assert.equal((await tale.textContent('.sm-card:not(.off)')).trim(), text);
-      await tale.click('.sm-bar .round'); await tale.click('.sm-sheet >> text=Закрыть историю');
+    await tale.click('.sm-pause'); if (await tale.locator('.sm-sheet').isHidden()) await tale.click('.sm-pause');
+    await tale.click('.sm-sheet >> text=Закрыть историю');
     await until(p.page, () => !document.querySelector('iframe') && window.__sm.state().beat === 'm' && !window.__sm.state().ride);
     assert.equal((await state(p.page)).scene, 'map');
   }
@@ -91,7 +92,7 @@ test('настроение, видео и голос', async () => {
   const dir = story('mood', { ink: 'VAR dread = 0\n#scene:a\nТихо. #id:r1\n~ dread = 10\nСтрашно. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/v' } }, files: { 'bg/v': { src: 'a.png', video: 'v.mp4' } }, theme: { moods: { dread: { var: 'dread', from: [0, 10], frame: '#500000', fx: { fog: .8 }, sound: { heart: .4 } } } } });
   mkdirSync(join(dir, 'voice/ru'), { recursive: true }); ff('-f', 'lavfi', '-i', 'sine=d=1.2', join(dir, 'voice/ru/r1.mp3'));
   const p = await page(dir), pixel = () => p.page.evaluate(() => new Promise(r => requestAnimationFrame(() => { const c = document.createElement('canvas'), s = document.querySelector('.sm-stage canvas, canvas.sm-stage'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(s, 0, 0, 40, 40); r(new Set([...x.getImageData(0, 0, 40, 40).data].map(v => v >> 5)).size) })));
-  await p.page.click('.sm-title .btn.main');
+  await p.page.click('.sm-title nav .word');
   await until(p.page, () => window.__sm.game.sound.speaking);
   await until(p.page, () => !window.__sm.game.sound.speaking);
   assert.equal(await p.page.evaluate(() => Number(document.querySelector('.sm-mood').style.opacity)), 0);
@@ -188,7 +189,7 @@ test('поворот, возврат пальца и меню не ломают 
   await p.page.evaluate(() => { window.__sm.game.pause(false) }); await settled('r1');
   await p.page.keyboard.press('ArrowDown'); await settled('r2'); await p.page.keyboard.press('ArrowDown'); await settled('r3');
   await p.page.setViewportSize({ width: 900, height: 600 }); await until(p.page, () => window.__sm.state().screen.shape === 'wide');
-  assert.equal(await p.page.locator('.sm-card:not(.off) .opt').count(), 2);
+  assert.equal(await p.page.locator('.sm-choice:not(.off) .opt').count(), 2);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -202,6 +203,39 @@ test('поиск проходится с клавиатуры, фонарик в
   await until(p.page, () => { const r = document.querySelector('.cross').getBoundingClientRect(); return r.left + r.width / 2 < 40 });
   await p.page.keyboard.up('ArrowLeft'); await p.page.keyboard.press('Enter');
   await until(p.page, () => window.__sm.state().beat === 'r2');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('меню проходится стрелками, пальцем и геймпадом, значков при чтении нет', async () => {
+  const dir = story('ui', { ink: '#scene:a\nРаз. #id:r1\nКуда? #id:r2\n+ [Туда #id:q1] Там. #id:r3\n+ [Сюда #id:q2] Тут. #id:r4\nТам и остались. #id:r6 #ending:far.good\n-> END\n- Конец. #id:r5 #ending:fin.good\n-> END\n', scenes: { a: { bg: 'bg/a', driver: 'click' } }, files: { 'bg/a': 'a.png' }, strings: { 'ending.fin': 'Финал', 'ending.far': 'Далеко' }, more: { endings: [{ id: 'fin', mood: 'good' }, { id: 'far', mood: 'good' }] } });
+  const p = await page(dir, { tall: true }), { page: q } = p, press = async k => { await q.keyboard.press(k); await q.waitForTimeout(60) };
+  const lit = () => q.evaluate(() => document.querySelector('.word.lit')?.textContent ?? ''), beat = b => until(q, b => window.__sm.state().settled && window.__sm.state().beat === b, b), open = () => q.evaluate(() => window.__sm.screens.open), read = async b => { await beat(b); await until(q, () => document.querySelector('.sm-card.done:not(.off)')) };
+  const small = () => q.evaluate(() => [...document.querySelectorAll('.word')].filter(e => e.offsetParent && !e.closest('.off')).filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 43.5 }).map(e => e.textContent));
+  assert.equal(await lit(), 'Начать'); await press('ArrowDown'); assert.equal(await lit(), 'Концовки'); await press('ArrowUp'); await press('ArrowUp'); assert.equal(await lit(), 'Настройки');
+  assert.deepEqual(await small(), []);
+  await press('Enter'); assert.equal(await open(), 'settings'); assert.deepEqual(await small(), []);
+  await press('ArrowDown'); assert.match(await lit(), /Музыка/); await press('ArrowLeft'); await press('ArrowLeft');
+  assert.equal(await q.locator('.row.lit').getAttribute('aria-valuenow'), '6'); assert.equal(await q.evaluate(() => JSON.parse(localStorage.getItem('sm.ui.settings')).music), .6);
+  await press('Escape'); assert.equal(await open(), ''); assert.equal(await lit(), 'Настройки');
+  await press('ArrowDown'); await press('Enter'); await read('r1');
+  await until(q, () => !document.querySelector('.awake'));
+  await until(q, () => getComputedStyle(document.querySelector('.sm-pause')).opacity === '0' && !document.querySelector('.sm svg'));
+  await q.touchscreen.tap(200, 20); await q.waitForTimeout(150); assert.equal(await open(), ''); await q.touchscreen.tap(200, 20); await q.waitForTimeout(150); assert.equal(await open(), 'pause');
+  await q.locator('.word', { hasText: 'Сохранения' }).tap(); await q.locator('.tile').nth(1).tap(); assert.equal(await q.evaluate(() => JSON.parse(localStorage.getItem('sm.ui.save.1')).beat), 'r1');
+  await press('Escape'); await press('Escape'); assert.equal(await open(), '');
+  await press('Enter'); await beat('r2'); await until(q, () => document.querySelector('.sm-choice:not(.off) .lit'));
+  await press('ArrowDown'); assert.equal(await lit(), 'Сюда'); await press('Enter'); await beat('r4');
+  await q.goBack().catch(() => undefined); await q.waitForTimeout(200); assert.equal(await open(), 'pause');
+  await q.evaluate(() => {
+    const down = globalThis.__down = new Set(); Object.defineProperty(navigator, 'getGamepads', { value: () => [{ buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: down.has(i) })), axes: [0, 0] }] });
+    dispatchEvent(new Event('gamepadconnected'));
+  });
+  const button = i => q.evaluate(async i => { const heard = new Promise(go => { for (const type of ['keydown', 'click']) addEventListener(type, go, { capture: true, once: true }) }); globalThis.__down.add(i); await heard; globalThis.__down.clear(); for (let k = 0; k < 3; k++) await new Promise(requestAnimationFrame) }, i);
+  await button(13); assert.equal(await lit(), 'Сохранения'); await button(0); assert.equal(await open(), 'saves'); await button(15); await button(0); assert.equal(await lit(), 'Вернуться сюда'); await button(0); await read('r1');
+  await button(9); assert.equal(await open(), 'pause'); await button(1); assert.equal(await open(), ''); await button(0); await beat('r2');
+  await until(q, () => document.querySelector('.sm-choice:not(.off) .lit')); await button(0); await read('r3'); await button(0); await read('r5'); await button(0); await until(q, () => window.__sm.screens.open.startsWith('ending'));
+  await button(0); assert.equal(await open(), 'endings'); await button(1); assert.match(await open(), /^ending /);
   assert.deepEqual(p.errors, []);
   await p.close();
 });

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BURSTS } from '../src/burst.ts';
 import { contrast, glyphs } from './glyphs.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), LIB = resolve(process.env.SM_LIB ?? join(ROOT, 'lib'));
@@ -33,7 +34,7 @@ const CHECK = {
   number: v => typeof v === 'number' || v && typeof v === 'object' && 'var' in v, bool: v => typeof v === 'boolean', text: v => typeof v === 'string', asset: v => typeof v === 'string',
   color: v => /^#([\da-f]{3}|[\da-f]{6})$/i.test(v), point: v => Array.isArray(v) && v.length === 2, points: v => Array.isArray(v), list: v => Array.isArray(v), enum: (v, p) => p.options?.includes(v),
 };
-const LOOSE = new Set(['id', 'sec', 'wait', 'stay', 'hint', 'power', 'icon', 'tint']);
+const LOOSE = new Set(['id', 'sec', 'wait', 'stay', 'hint', 'power', 'tint']);
 function checkUse(use, kind, parts, where, bad) {
   const u = typeof use === 'string' ? { id: use } : use, part = parts[kind]?.[u.id];
   if (!part) { const near = Object.keys(parts[kind] ?? {}).filter(k => k[0] === String(u.id)[0]); bad.push(`${where}: нет детали ${kind}/${u.id}${near.length ? `, может, ${near.join(', ')}?` : ''}`); return }
@@ -96,9 +97,9 @@ function inkLines(dir, bad) {
 }
 const family = css => css.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
 function checkFonts(dir, r, bad, warn) {
-  const from = resolve(dir, r.art.fonts ?? '.'), css = readFileSync(join(from, 'fonts.css'), 'utf8').split('\n'), title = /^(story\.title|chapter\.|ending\.)/, all = { text: new Set(), title: new Set() };
+  const from = resolve(dir, r.art.fonts ?? '.'), css = readFileSync(join(from, 'fonts.css'), 'utf8').split('\n'), title = /^(story\.title|chapter\.|ending\.|scene\.|panel\.|hero\.|clue\.\w+$|thing\.)/, all = { text: new Set(), title: new Set() };
   const add = (kind, s) => { for (const c of String(s)) if (c.codePointAt(0) > 32) all[kind].add(c) };
-  for (const b of r.walked?.beats ?? []) { add('text', b.text); for (const o of b.gate?.options ?? []) add('text', o.text) }
+  for (const b of r.walked?.beats ?? []) { add('text', b.text); for (const o of b.gate?.options ?? []) add('title', o.text) }
   for (const lines of Object.values(r.lines)) for (const s of Object.values(lines)) add('text', s);
   for (const strings of Object.values(r.strings)) for (const [k, s] of Object.entries(strings)) add(title.test(k) ? 'title' : 'text', s);
   for (const kind of ['text', 'title']) {
@@ -173,6 +174,12 @@ export async function read(dir, strict = true) {
   if (parts.transition?.fade) used.transition.add('fade');
   for (const [k, m] of Object.entries(theme.moods ?? {})) { for (const id of Object.keys(m.fx ?? {})) note(id, 'fx', `theme.json moods.${k}`); if (!m.var || !Array.isArray(m.from)) bad.push(`theme.json moods.${k}: нужны var и from`) }
   for (const [a, b] of [['ink', 'paper'], ['paper', 'accent']]) { const c = contrast(theme.colors[a], theme.colors[b]); if (c < 4.5) bad.push(`theme.json: ${a} на ${b}, контраст ${c.toFixed(1)}, нужно от 4,5`) }
+  { const rgb = c => c.length === 4 ? [...c.slice(1)].map(x => parseInt(x + x, 16)) : c.slice(1).match(/../g).map(x => parseInt(x, 16)), { ink, paper } = theme.colors, P = rgb(paper), dim = `#${rgb(ink).map((v, i) => Math.round(v * .68 + P[i] * .32).toString(16).padStart(2, '0')).join('')}`, c = contrast(dim, paper); if (c < 4.5) bad.push(`theme.json: невыбранный пункт меню на paper, контраст ${c.toFixed(1)}, нужно от 4,5`) }
+  const { cursor, tick, slot, sound: heard = {} } = theme.menu ?? {};
+  if (cursor && !['glow', 'lamp', ...BURSTS].includes(cursor)) pics.add(cursor);
+  for (const [k, v, all] of [['tick', tick, ['bar', 'flame', 'star', 'drop']], ['slot', slot, ['photo', 'frame', 'nest']]]) if (v && !all.includes(v)) bad.push(`theme.json menu.${k}: нет ${v}, есть ${all.join(', ')}`);
+  const catalog = Object.keys(json(join(resolve(dir, art.sounds ?? '.'), 'index.json')));
+  for (const [k, v] of Object.entries(heard)) if (!catalog.includes(v)) bad.push(`theme.json menu.sound.${k}: нет звука ${v}`);
   for (const p of story.panels ?? []) note(p, 'panel', 'story.json');
   for (const [id, h] of Object.entries(heroes)) for (const [mood, file] of Object.entries(h.moods)) { art.files[`hero/${id}.${mood}`] = { src: file, alpha: true }; pics.add(`hero/${id}.${mood}`) }
   for (const p of pics) if (!art.files[p]) bad.push(`assets.json: нет картинки ${p}`);
@@ -271,7 +278,7 @@ mount(document.querySelector('#story'), ${JSON.stringify(bundle)}, { ${Object.ke
   return { out, files: count(out), bytes: size(out), app, core, first, heavy, read: r };
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
 export function serve(dir, port = 0) {
   const server = createServer((q, s) => {
     const path = resolve(dir, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname)), file = existsSync(path) && statSync(path).isDirectory() ? join(path, 'index.html') : path;
