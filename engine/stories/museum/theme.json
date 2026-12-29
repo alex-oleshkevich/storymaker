@@ -2,5 +2,14 @@
   "use": "dusk",
   "fonts": {
     "hand": "'Bad Script', cursive"
+  },
+  "menu": {
+    "cursor": "lamp",
+    "tick": "flame",
+    "slot": "frame",
+    "sound": {
+      "move": "tick",
+      "pick": "press"
+    }
   }
 }

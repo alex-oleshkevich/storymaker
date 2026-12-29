@@ -19,6 +19,7 @@
   "it/scrap": "art/stach/scrap.webp",
   "it/cap": "art/stach/cap.webp",
   "it/tassel": "art/stach/tassel.webp",
-  "it/case": "art/stach/case.webp"
+  "it/case": "art/stach/case.webp",
+  "it/magpie": "../../engine/stories/seek/magpie.svg"
  }
 }

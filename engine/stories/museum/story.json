@@ -20,14 +20,12 @@
   "panels": [
     {
       "id": "notebook",
-      "icon": "book",
       "clues": ["wax", "note", "photo", "order"],
       "people": ["met_dub", "met_svet", "met_var"],
       "sums": ["keeper"]
     },
     {
-      "id": "river",
-      "icon": "map"
+      "id": "river"
     }
   ],
   "chapters": [

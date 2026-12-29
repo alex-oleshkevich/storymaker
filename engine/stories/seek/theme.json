@@ -1,3 +1,22 @@
 {
- "use": "dusk"
+  "use": "dusk",
+  "colors": {
+    "paper": "#0f1b1a",
+    "ink": "#f2efe2",
+    "accent": "#6fd0c4",
+    "mark": "#ffe08a"
+  },
+  "fonts": {
+    "title": "'Underdog', Georgia, serif",
+    "text": "'Alice', Georgia, serif"
+  },
+  "menu": {
+    "cursor": "it/magpie",
+    "tick": "star",
+    "slot": "nest",
+    "sound": {
+      "move": "rustle",
+      "pick": "coins"
+    }
+  }
 }
