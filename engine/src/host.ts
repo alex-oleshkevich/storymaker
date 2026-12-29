@@ -117,13 +117,13 @@ export function perform(world: World, job: Job): Run {
   skip.onclick = () => finish();
   make();
 
-  function pan(): void {
+  function pan(dt: number): void {
     if (!look.length) return;
     const l = world.lens(), out = (v: number, a: number, s: number, lo: number, hi: number): number => Math.min(0, v - a - s * lo) + Math.max(0, v - a - s * hi);
     let dx = 0, dy = 0;
     for (const [x, y] of look) { dx += out(x, l.left, l.width, .16, .84); dy += out(y, l.top, l.height, .14, .7) }
     if (Math.abs(dx) + Math.abs(dy) < .002) return;
-    const k = world.still() ? 1 : .07;
+    const k = world.still() ? 1 : 1 - .93 ** (dt * 60);
     world.eye({ x: clamp(l.left + l.width / 2 + dx * k, l.width / 2, 1 - l.width / 2), y: clamp(l.top + l.height / 2 + dy * k, l.height / 2, 1 - l.height / 2) });
   }
   const want = (goal: string): Aim => over ? UP : held ? { ...button(box.querySelector('.again .word')), down: time % .36 < .13 } : guard(() => play.want(goal), UP);
@@ -141,7 +141,7 @@ export function perform(world: World, job: Job): Run {
       const [w, h] = world.size(), q = Math.min(devicePixelRatio, 1.5), W = Math.floor(w * q), H = Math.floor(h * q);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H }
       c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, w, h);
-      pan();
+      pan(dt);
       for (const t of timers.filter(t => t.at <= time)) { timers.splice(timers.indexOf(t), 1); if (!over && !held) guard(t.f, undefined) }
       if (!over && !held) guard(() => play.tick(dt, c), undefined);
       const ghost = (demo || !!passport.ghost && !wasTouched && idle > 10) && !over && !held;

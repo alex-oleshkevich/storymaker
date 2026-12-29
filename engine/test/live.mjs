@@ -195,6 +195,36 @@ test('медиа черновика подключается ссылкой то
   assert.match(sm('lint', store), /Всё сходится/);
 });
 
+test('движок бережёт устройство: качество, пауза, обрыв сети', async () => {
+  const dir = story('lean', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+  const p = await page(dir), { page: q } = p;
+  await until(q, () => window.__sm.state().picture);
+  await q.evaluate(() => { const g = window.__sm; g.open([], 0, 1); window.draws = 0; const was = WebGL2RenderingContext.prototype.drawArrays; WebGL2RenderingContext.prototype.drawArrays = function (...a) { window.draws++; return was.apply(this, a) } });
+  await until(q, () => window.__sm.state().settled);
+  const rate = ms => q.evaluate(async ms => { let n = 0, on = true; const f = () => { n++; if (on) requestAnimationFrame(f) }; requestAnimationFrame(f); const d = window.draws, t = performance.now(); await new Promise(r => setTimeout(r, ms)); on = false; return { draws: window.draws - d, frames: n, sec: (performance.now() - t) / 1000 } }, ms);
+  const run = await rate(1000); assert.ok(run.draws >= run.frames, JSON.stringify(run));
+  await q.evaluate(() => window.__sm.game.pause(true)); await q.waitForTimeout(2500);
+  const calm = await rate(2000); assert.ok(calm.draws <= 4 * calm.sec + 4, JSON.stringify(calm));
+  await q.evaluate(() => { window.draws = 0; window.__sm.game.seek(.4) }); await until(q, () => window.draws > 0);
+  await q.evaluate(() => window.__sm.game.pause(false));
+
+  let off = true; const tried = {}; await q.route('**/a/*', r => { const u = r.request().url(); tried[u] = (tried[u] ?? 0) + 1; return off ? r.abort() : r.continue() });
+  await q.reload(); await until(q, () => window.__sm); await q.waitForTimeout(12000);
+  assert.ok(Math.max(...Object.values(tried)) >= 4); off = false;
+  await until(q, () => window.__sm.state().picture);
+  await p.close();
+
+  const big = await open((await serve(`${dir}-web`)).url, { size: { width: 1600, height: 1200 } }); opened.push(big.browser);
+  await until(big.page, () => window.__sm.state().picture);
+  const sizes = await big.page.evaluate(() => {
+    window.requestAnimationFrame = () => 0; WebGL2RenderingContext.prototype.drawArrays = () => {};
+    const { gl, looks } = window.__sm.game, side = { look: looks[0], cam: [1, .5, .5], win: [.5, .5, .5, .5, 0, 0, 0, 0], fx: [], heroes: [], scroll: 0 }, f = { a: side, b: null, t: 0, enter: null, slide: 0, touch: null };
+    return [1 / 60, 1 / 30].map((real, k) => { for (let i = 0; i < 600; i++) gl.draw(f, 100 + k * 100 + i * real, real / 4, real, [1600, 1200], '#000'); return gl.size[0] * gl.size[1] });
+  });
+  assert.ok(sizes[1] < 1.4e6, String(sizes));
+  await big.browser.close();
+});
+
 test('ядро играет историю с пустой библиотекой', async () => {
   const dir = story('bare', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
   execFileSync('node', [join(ROOT, 'tools/sm.mjs'), 'build', dir, `${dir}-web`], { env: { ...process.env, SM_LIB: join(BOX, 'nolib') } });

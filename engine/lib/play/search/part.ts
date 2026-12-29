@@ -8,7 +8,7 @@ export default (h: Host, given: { items: Item[]; sec: number; zoom: number; miss
   const things = o.items.map(([, , , , pic, turn = 0]) => { if (!pic) return null; const i = h.img(pic, 'stash'); i.style.setProperty('--turn', `${turn}deg`); return i });
   const chips = o.items.map(([, , , name, pic]) => { const c = h.el('span', `lost${pic ? ' drawn' : ''}`, undefined, hud); if (pic) h.img(pic, '', c); h.el('span', '', h.t(name), c); return c });
   hud.setAttribute('role', 'status'); if (o.dark) h.touch('light');
-  let grip: { x: number; y: number; cx: number; cy: number; t: number; far: boolean } | null = null, cx = -1, cy = .5, vx = 0, vy = 0, wx = .5, wy = .5, left = o.sec, quiet = 0, lastTick = 0, end = false, from: [number, number, number, number] | null = null, turnAt = 0;
+  let grip: { x: number; y: number; cx: number; cy: number; t: number; at: number; far: boolean } | null = null, cx = -1, cy = .5, vx = 0, vy = 0, wx = .5, wy = .5, left = o.sec, quiet = 0, lastTick = 0, end = false, from: [number, number, number, number] | null = null, turnAt = 0;
   const zoom = (): number => h.W > h.H ? o.zoom : 1 + (o.zoom - 1) * .35;
   const size = (r: number): number => Math.max(20, r * h.W / h.lens().width);
   const keepIn = (): void => { const { width, height } = h.lens(); cx = clamp(cx, width / 2, 1 - width / 2); cy = clamp(cy, height / 2, 1 - height / 2) };
@@ -22,14 +22,15 @@ export default (h: Host, given: { items: Item[]; sec: number; zoom: number; miss
     if (thing && chip) { const a = thing.getBoundingClientRect(), b = chip.getBoundingClientRect(); thing.classList.add('got'); if (h.still) thing.hidden = true; else thing.animate([{}, { scale: 1.5, offset: .3 }, { translate: `calc(-50% + ${b.left + b.width / 2 - a.left - a.width / 2}px) calc(-50% + ${b.top + b.height / 2 - a.top - a.height / 2}px)`, scale: .2, opacity: 0 }], { duration: 850, easing: 'ease-in-out', fill: 'forwards' }) }
     if (found.size === o.items.length) { end = true; h.after(1.6, () => h.done('win')) }
   }
-  pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); vx = vy = 0; cross.classList.remove('on'); grip = { x: e.clientX, y: e.clientY, cx, cy, t: h.time, far: false } };
+  pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); vx = vy = 0; cross.classList.remove('on'); grip = { x: e.clientX, y: e.clientY, cx, cy, t: h.time, at: e.timeStamp, far: false } };
   pad.onpointermove = e => {
     if (!grip || o.dark) return;
     const { width, height } = h.lens(), dx = e.clientX - grip.x, dy = e.clientY - grip.y;
     if (Math.hypot(dx, dy) > 12) grip.far = true;
     if (!grip.far) return;
-    const was = [cx, cy] as const;
-    cx = grip.cx - dx / h.W * width; cy = grip.cy - dy / h.H * height; keepIn(); vx = mix(vx, cx - was[0], .5); vy = mix(vy, cy - was[1], .5);
+    const was = [cx, cy] as const, sec = Math.max(.004, (e.timeStamp - grip.at) / 1000);
+    grip.at = e.timeStamp;
+    cx = grip.cx - dx / h.W * width; cy = grip.cy - dy / h.H * height; keepIn(); vx = mix(vx, (cx - was[0]) / sec, .5); vy = mix(vy, (cy - was[1]) / sec, .5);
   };
   pad.onpointerup = e => { const g = grip; grip = null; if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 14 && h.time - g.t < .7) { vx = vy = 0; look(h.P.x, h.P.y) } };
   pad.onpointercancel = () => { grip = null };
@@ -50,7 +51,7 @@ export default (h: Host, given: { items: Item[]; sec: number; zoom: number; miss
       } else if (o.dark && (h.P.x || h.P.y)) {
         const edge = (v: number): number => Math.max(0, v - .8) * 5 - Math.max(0, .2 - v) * 5;
         cx += edge(h.P.x / h.W) * dt * .3; cy += edge(h.P.y / h.H) * dt * .3;
-      } else if (!grip) { cx += vx; cy += vy; vx *= .9; vy *= .9 }
+      } else if (!grip) { const drag = .9 ** (dt * 60); cx += vx * dt; cy += vy * dt; vx *= drag; vy *= drag }
       keepIn(); h.camera({ x: cx, y: cy, zoom: zoom() });
       if (cy + l.height / 2 > .99 && l.top > .01) hud.classList.add('up'); else if (cy - l.height / 2 < .01) hud.classList.remove('up');
       o.items.forEach(([x, y, r], i) => {

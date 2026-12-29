@@ -31,7 +31,9 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
   const plain = el('div', root, 'sm-plain'), stage = el('canvas', root, 'sm-stage'), bits = el('canvas', root, 'sm-bits');
   const shade = el('div', root, 'sm-mood'), formsBox = el('div', root, 'sm-forms'), cardsBox = el('div', root, 'sm-cards'), acts = el('div', root, 'sm-acts'), hintBox = el('div', root, 'sm-hint'), captionBox = el('div', root, 'sm-caption'), live = el('div', root, 'sm-live');
   live.setAttribute('aria-live', 'polite'); hintBox.setAttribute('role', 'status'); stage.setAttribute('aria-hidden', 'true');
-  const size = (): [number, number] => [root.clientWidth || 1, root.clientHeight || 1], tall = (): boolean => { const [w, h] = size(); return w <= h };
+  const measure = (): [number, number] => [root.clientWidth || 1, root.clientHeight || 1];
+  let area = measure();
+  const size = (): [number, number] => area, tall = (): boolean => { const [w, h] = size(); return w <= h };
   const still = (): boolean => settings.still;
   const gl = renderer(stage, parts, bundle.assets, still, on.warn), fx = bursts(bits);
   root.classList.toggle('nogl', !gl);
@@ -50,8 +52,8 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
   });
 
   let tape: Tape | null = null, scene: Scene = { ...EMPTY, size: size(), ratio, local }, groups: Group[] = [], pos = 0, u = 0, cur = -1, ride: Ride | null = null, down: Down | null = null, paused = false, wasTall = tall();
-  let run: Run | null = null, runGame = false, settled = false, clock = 0, entered = 0, first = true, tilt = 0, asleep = false, shown = '', lastWheel = 0, autoAt = 0, typedUntil = 0, keyboard = false, voiceAt = 0, lag = 0, axis: 'x' | 'y' = 'y', wheel = { at: 0, began: 0, last: 0, sum: 0, n: 0, done: true };
-  let veil: { side: Side; t0: number; late: number } | null = null, shownSide: Side | null = null, frozen = false, age = 0, flow = 1, picking = false, turned = store.get('turned', false);
+  let run: Run | null = null, runGame = false, settled = false, clock = 0, played = 0, entered = 0, first = true, tilt = 0, asleep = false, shown = '', lastWheel = 0, autoAt = 0, typedUntil = 0, keyboard = false, voiceAt = 0, lag = 0, axis: 'x' | 'y' = 'y', wheel = { at: 0, began: 0, last: 0, sum: 0, n: 0, done: true };
+  let veil: { side: Side; t0: number; late: number } | null = null, shownSide: Side | null = null, frozen = false, age = 0, flow = 1, drawn = false, painted = { at: 0, key: '', looks: scene.looks }, picking = false, turned = store.get('turned', false);
   const cards = new Map<number, HTMLElement>(), picks = new Map<number, HTMLElement>(), held = new Map<number, number>(), cleared = new Set<string>(), found = new Set<Toy>(), fired = new Set<number>(), read = new Set(store.get<string[]>('read', []));
 
   function local(n: number): number {
@@ -158,8 +160,7 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
 
   const forks = new Map<Gate, Look[]>();
   function preload(n: number): void {
-    const near = scene.looks.slice(Math.max(0, n - 1), n + 4), gate = tape?.gate;
-    if (veil) near.push(veil.side.look);
+    const near = [look(n), veil?.side.look, look(n - 1), look(n + 1), look(n + 2), look(n + 3)].filter(l => l !== undefined), gate = tape?.gate;
     if (tape && gate && n + 3 > last()) { let next = forks.get(gate); if (!next) forks.set(gate, next = looksOf(bundle, tape.peek(), tall())); near.push(...next) }
     gl?.warm(near);
     gl?.keep([...new Set(near.flatMap(l => [l.bg, ...Object.entries(l.cast).map(([id, h]) => `hero/${id}.${h.mood}`)]))].filter(Boolean));
@@ -357,7 +358,7 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
   addEventListener('keyup', e => run?.key(e.key, false));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { autosave(); store.set('read', [...read]) } });
   new ResizeObserver(() => {
-    scene.size = size(); dress();
+    area = measure(); scene.size = size(); dress();
     if (tall() !== wasTall) { wasTall = tall(); if (tape) rebuild(); else if (scene.looks.length) title() }
   }).observe(root);
 
@@ -411,7 +412,7 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
     was = ms;
     requestAnimationFrame(frame);
     if (!scene.looks.length || asleep) return;
-    if (!paused) clock += dt;
+    if (!paused) { clock += dt; played += Math.min(dt, .05) }
     const asking = !!tape && !!asks(cur) && !asks(cur)?.done && !ride;
     flow = mix(flow, frozen ? 0 : asking ? .25 : 1, 1 - Math.exp(-dt * 6)); age += dt * flow;
     root.classList.toggle('choosing', asking && !look()?.on);
@@ -446,7 +447,11 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
     scene.lift = mix(scene.lift, room, 1 - Math.exp(-dt * 7));
     scene.crowd = mix(scene.crowd, runGame && !run?.crowd ? 0 : 1, 1 - Math.exp(-dt * 6));
     heard.u = u; heard.t = f.t; heard.enter = f.enter?.id ?? '';
-    const drawn = gl?.draw(f, age, dt * flow, bundle.theme.colors['paper'] ?? '#000') ?? false;
+    const key = [u, ...size(), scene.lift.toFixed(3), scene.crowd.toFixed(2)].join();
+    if (!frozen || flow > .01 || ms - painted.at > 500 || key !== painted.key || scene.looks !== painted.looks) {
+      drawn = gl?.draw(f, age, dt * flow, dt, size(), bundle.theme.colors['paper'] ?? '#000') ?? false;
+      painted = { at: ms, key, looks: scene.looks };
+    }
     shownSide = f.b && f.t > .5 ? f.b : f.a;
     const pic = drawn ? '' : src(look(n)?.bg ?? '');
     if (pic !== shown) { shown = pic; stage.classList.toggle('out', !!pic); plain.style.backgroundImage = pic ? `url("${pic}")` : ''; plain.style.backgroundPosition = `${(look(n)?.x ?? .5) * 100}% 50%` }
@@ -515,7 +520,7 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
       if (run && (runGame || !cleared.has(beat()?.id ?? ''))) return { ...run.want(goal), kind: runGame ? 'game' : 'act' };
       return { ...UP, kind: ride || veil || picking || !settled || Math.round(pos) !== cur ? 'wait' : beat()?.gate && !('done' in (beat()?.gate ?? {})) ? beat()?.gate?.kind ?? '' : 'next' };
     },
-    debug: () => ({ u, pos, cur, last: last(), beat: beat()?.id, scene: look()?.key, driver: look()?.driver, gate: beat()?.gate, run: run ? { game: runGame, tries: run.tries } : null, ride: !!ride, settled, picture: gl ? gl.ready(look()?.bg ?? '') : false, size: size(), screen: { ...root.dataset }, memory: gl?.memory }),
+    debug: () => ({ u, pos, cur, played, last: last(), beat: beat()?.id, scene: look()?.key, driver: look()?.driver, gate: beat()?.gate, run: run ? { game: runGame, tries: run.tries } : null, ride: !!ride, settled, picture: gl ? gl.ready(look()?.bg ?? '') : false, size: size(), screen: { ...root.dataset }, memory: gl?.memory }),
     gl,
   };
 }

@@ -33,10 +33,10 @@ export function renderer(canvas: HTMLCanvasElement, parts: Shaders, assets: Reco
   let lost = false, dirty = true, toyAt = 0, poke = 0, slideWas = -1, aim: [number, number] | null = null, budget = MAX_PIXELS, slow = 0;
   let parallel: { COMPLETION_STATUS_KHR: number } | null = null, blank: WebGLTexture, maskTex: WebGLTexture, buffers: Buffer[] = [];
 
-  const texture = (source: TexImageSource | null, w = 1, h = 1): WebGLTexture => {
+  const texture = (source: TexImageSource | null, w = 1, h = 1, grey = false): WebGLTexture => {
     const x = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, x);
-    if (source) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); gl.generateMipmap(gl.TEXTURE_2D) }
+    if (source) { gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGBA, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, source); gl.generateMipmap(gl.TEXTURE_2D) }
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, source ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
@@ -125,25 +125,26 @@ export function renderer(canvas: HTMLCanvasElement, parts: Shaders, assets: Reco
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!asset.alpha);
         item.ratio = im.width / im.height; item.x = texture(im); item.bytes = im.width * im.height * 5.3;
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        if (depth) { item.d = texture(depth); item.bytes += depth.width * depth.height * 5.3; depth.close() }
+        if (depth) { item.d = texture(depth, 1, 1, true); item.bytes += depth.width * depth.height * 1.33; depth.close() }
         im.close();
       } catch (error) {
         warn(String(error));
-        if (++item.fails < 4) setTimeout(() => { if (pictures.get(id) === item) void get() }, 1500 * item.fails);
+        setTimeout(() => { if (pictures.get(id) === item) void get() }, 1500 * Math.min(4, ++item.fails));
       }
     };
     void get();
     return item;
   }
+  const weight = (id: string): number => pictures.get(id)?.bytes || (assets[id]?.alpha ? 6e6 : 15e6);
   function trim(keep: Set<string>): void {
     let total = 0;
-    for (const p of pictures.values()) total += p.bytes;
-    const old = [...pictures].filter(([id, p]) => !keep.has(id) && p.x).sort((a, b) => a[1].used - b[1].used);
+    for (const id of pictures.keys()) total += weight(id);
+    const old = [...pictures].filter(([id, p]) => !keep.has(id) && (p.x || p.fails)).sort((a, b) => a[1].used - b[1].used);
     for (const [id, p] of old) {
       if (total < MEMORY * .75 && performance.now() - p.used < 30000) break;
       if (film?.id === id) continue;
       gl.deleteTexture(p.x ?? null); gl.deleteTexture(p.d ?? null);
-      pictures.delete(id); total -= p.bytes;
+      total -= weight(id); pictures.delete(id);
     }
   }
   const paint = (x: number, y: number, r: number): void => {
@@ -211,7 +212,13 @@ export function renderer(canvas: HTMLCanvasElement, parts: Shaders, assets: Reco
     ready: (id: string): boolean => !!pictures.get(id)?.x,
     ratio: (id: string): number => pictures.get(id)?.ratio ?? 1.41,
     warm(looks: Look[]): void { if (!lost) for (const l of looks) { sceneProgram(l.fx, l.touch); finalProgram(null, l.touch); finalProgram(l.enter, l.touch) } },
-    keep(ids: string[]): void { if (lost) return; for (const id of ids) load(id); trim(new Set(ids)) },
+    keep(ids: string[]): void {
+      if (lost) return;
+      let sum = 0;
+      const near = ids.filter(id => (sum += weight(id)) <= MEMORY);
+      for (const id of near) load(id);
+      trim(new Set(near));
+    },
     clear: (x: number, y: number): number => mc ? (mc.getImageData(clamp(Math.floor(x * 192), 0, 191), clamp(Math.floor(y * 144), 0, 143), 1, 1).data[0] ?? 0) / 255 : 1,
     wipe,
     toy(x: number, y: number, r: number, kind: string): void { toyAt = (toyAt + 1) % 4; toys[toyAt] = [x, y, r, TOY[kind] ?? 1]; ages[toyAt] = 0 },
@@ -221,13 +228,13 @@ export function renderer(canvas: HTMLCanvasElement, parts: Shaders, assets: Reco
       if (start || !last || Math.hypot(x - (last[0] || 9), y - (last[1] ?? 0)) > .07) { poke = (poke + 1) % 6; pokes[poke] = [x, y, 0, start ? 1 : .55] }
       paint(x, y, 34);
     },
-    draw(frame: Frame, time: number, dt: number, paper: string): boolean {
+    draw(frame: Frame, time: number, dt: number, real: number, [cw, ch]: readonly [number, number], paper: string): boolean {
       if (lost || !linked(sceneProgram([], null), true)) return false;
       const pic = pictures.get(frame.a.look.bg);
       if (frame.a.look.bg && !pic?.x && !frame.b) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return false }
-      const cw = canvas.clientWidth || 1, ch = canvas.clientHeight || 1, q = Math.min(devicePixelRatio, 2, Math.sqrt(budget / (cw * ch)));
-      slow = mix(slow, dt, .04);
-      if (slow > .034 && budget > MIN_PIXELS && time > 6) { budget = Math.max(MIN_PIXELS, budget * .75); slow = .016 }
+      const q = Math.min(devicePixelRatio, 2, Math.sqrt(budget / (cw * ch)));
+      slow = mix(slow, Math.min(real, .05), .02);
+      if (slow > .024 && budget > MIN_PIXELS && time > 6) { budget = Math.max(MIN_PIXELS, budget * .75); slow = .016 }
       resize(Math.round(cw * q), Math.round(ch * q));
       gl.viewport(0, 0, canvas.width, canvas.height);
       if (frame.slide !== slideWas) { slideWas = frame.slide; ages.fill(9); wipe(); aim = null }
