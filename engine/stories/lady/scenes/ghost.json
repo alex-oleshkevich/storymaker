@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": "ghost",
+  "bg": "bg/ghost",
+  "x": 0.55,
+  "y": 0.42,
+  "z": 1,
+  "tall": {
+    "x": 0.78
+  },
+  "fx": [
+    {
+      "id": "fog",
+      "power": 0.35,
+      "alpha": 0.6,
+      "tint": "#8d98a8"
+    }
+  ],
+  "enter": {
+    "id": "clockhand",
+    "tint": "#d9cbbb"
+  },
+  "sound": {
+    "wind": 0.35,
+    "music": [
+      "choir",
+      0.2
+    ],
+    "pulse": [
+      "step",
+      44,
+      0.22
+    ],
+    "hit": [
+      "clockbell",
+      0.4
+    ]
+  }
+}

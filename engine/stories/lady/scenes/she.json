@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "she",
+  "bg": "bg/she",
+  "x": 0.52,
+  "y": 0.38,
+  "z": 1,
+  "tall": {
+    "x": 0.51
+  },
+  "fx": [
+    {
+      "id": "fog",
+      "power": 0.35,
+      "alpha": 0.6,
+      "tint": "#a8a29a"
+    }
+  ],
+  "enter": {
+    "id": "mist",
+    "tint": "#3a3430"
+  },
+  "sound": {
+    "music": [
+      "choir",
+      0.18
+    ],
+    "pulse": [
+      "heart",
+      74,
+      0.4
+    ],
+    "hit": [
+      "whisper",
+      0.5
+    ]
+  }
+}

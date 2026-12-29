@@ -1,0 +1,10 @@
+{
+  "colors": { "paper": "#0b0807", "ink": "#f1e9df", "accent": "#d9574b", "mark": "#f6e3d4" },
+  "fonts": { "text": "'Alegreya', Georgia, serif", "title": "'Forum', Georgia, serif" },
+  "edge": "",
+  "enter": { "id": "candle", "tint": "#0b0807" },
+  "sound": { "wind": 0.1, "music": ["lute", 0.3] },
+  "burst": "spark",
+  "tap": "clink",
+  "menu": { "cursor": "it/pearl", "tick": "drop", "slot": "frame", "sound": { "move": "clink", "pick": "glass" } }
+}

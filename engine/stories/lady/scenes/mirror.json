@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "mirror",
+  "bg": "bg/mirror",
+  "x": 0.5,
+  "y": 0.46,
+  "z": 1,
+  "tall": {
+    "x": 0.5
+  },
+  "touch": "ripple",
+  "enter": {
+    "id": "through",
+    "tint": "#050303"
+  },
+  "sound": {
+    "music": null,
+    "wind": 0.2,
+    "pulse": [
+      "heart",
+      60,
+      0.35
+    ]
+  }
+}

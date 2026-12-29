@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "procession",
+  "bg": "bg/procession",
+  "x": 0.55,
+  "y": 0.42,
+  "z": 1,
+  "tall": {
+    "x": 0.74
+  },
+  "fx": [
+    {
+      "id": "fog",
+      "power": 0.35,
+      "alpha": 0.6
+    }
+  ],
+  "sound": {
+    "bellfar": 0.3,
+    "pulse": [
+      "step",
+      48,
+      0.3
+    ]
+  }
+}

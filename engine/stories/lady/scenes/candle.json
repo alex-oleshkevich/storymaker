@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "candle",
+  "bg": "bg/wedding",
+  "x": 0.5,
+  "y": 0.38,
+  "z": 1.25,
+  "tall": {
+    "keep": [
+      0.2,
+      0.14,
+      0.78,
+      0.72
+    ],
+    "z": 1
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": "soft",
+  "sound": {
+    "music": [
+      "lute",
+      0.3
+    ]
+  }
+}

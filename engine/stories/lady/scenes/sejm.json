@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "sejm",
+  "bg": "bg/sejm",
+  "x": 0.5,
+  "y": 0.4,
+  "z": 1.05,
+  "tall": {
+    "x": 0.52
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": {
+    "id": "ink",
+    "tint": "#1a0f0a"
+  },
+  "sound": {
+    "music": null,
+    "crowd": 0.35
+  }
+}

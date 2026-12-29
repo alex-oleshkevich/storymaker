@@ -1,0 +1,26 @@
+{
+  "from": "../../../reference/stories",
+  "sounds": "../../../reference/stories/snd",
+  "fonts": "../../../reference/stories/fonts",
+  "files": {
+    "bg/double": "art/nesvizh/double.webp",
+    "bg/vilnia": "art/nesvizh/vilnia.webp",
+    "bg/wedding": "art/nesvizh/wedding.webp",
+    "bg/ill": "art/nesvizh/ill.webp",
+    "bg/gates": "art/nesvizh/gates.webp",
+    "bg/sejm": "art/nesvizh/sejm.webp",
+    "bg/crown": "art/nesvizh/crown.webp",
+    "bg/procession": "art/nesvizh/procession.webp",
+    "bg/mage": "art/nesvizh/mage.webp",
+    "bg/chair": "art/nesvizh/chair.webp",
+    "bg/mirror": "art/nesvizh/mirror.webp",
+    "bg/she": "art/nesvizh/she.webp",
+    "bg/black": "art/nesvizh/black.webp",
+    "bg/touch": "art/nesvizh/touch.webp",
+    "bg/broken": "art/nesvizh/broken.webp",
+    "bg/ghost": "art/nesvizh/ghost.webp",
+    "bg/castle": "art/nesvizh/castle.webp",
+    "bg/cover": "art/nesvizh/cover.webp",
+    "it/pearl": "../../engine/stories/lady/pearl.svg"
+  }
+}

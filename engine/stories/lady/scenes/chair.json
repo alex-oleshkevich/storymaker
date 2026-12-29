@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "chair",
+  "bg": "bg/chair",
+  "x": 0.48,
+  "y": 0.38,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.1,
+      0.08,
+      0.8,
+      0.78
+    ]
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": "soft",
+  "sound": {
+    "music": null,
+    "pulse": [
+      "clock",
+      50,
+      0.3
+    ],
+    "hit": [
+      "creak",
+      0.4
+    ]
+  }
+}

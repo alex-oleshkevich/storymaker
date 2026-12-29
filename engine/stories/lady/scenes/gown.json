@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "gown",
+  "bg": "bg/double",
+  "x": 0.52,
+  "y": 0.4,
+  "z": 1.05,
+  "tall": {
+    "x": 0.57,
+    "z": 1
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": "fade",
+  "sound": {
+    "hit": [
+      "clink",
+      0.5
+    ]
+  }
+}

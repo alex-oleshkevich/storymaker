@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "wedding",
+  "bg": "bg/wedding",
+  "x": 0.5,
+  "y": 0.4,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.18,
+      0.12,
+      0.78,
+      0.85
+    ]
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "sound": {
+    "music": [
+      "choir",
+      0.26
+    ],
+    "hit": [
+      "chime",
+      0.35
+    ]
+  }
+}

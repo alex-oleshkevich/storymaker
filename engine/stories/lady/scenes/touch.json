@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "touch",
+  "bg": "bg/touch",
+  "x": 0.52,
+  "y": 0.38,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.24,
+      0.06,
+      0.8,
+      0.74
+    ]
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": "cut",
+  "sound": {
+    "music": null,
+    "pulse": [
+      "heart",
+      112,
+      0.5
+    ],
+    "hit": [
+      "stinger",
+      0.5
+    ]
+  },
+  "beats": {
+    "t1": {
+      "form": {
+        "id": "big",
+        "p": [
+          0.5,
+          0.7
+        ],
+        "size": 11,
+        "anim": "ink",
+        "color": "#ffe9dc"
+      }
+    }
+  }
+}

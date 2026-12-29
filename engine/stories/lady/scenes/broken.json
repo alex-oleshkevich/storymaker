@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "broken",
+  "bg": "bg/broken",
+  "x": 0.45,
+  "y": 0.5,
+  "z": 1,
+  "tall": {
+    "x": 0.4
+  },
+  "enter": {
+    "id": "shatter",
+    "tint": "#f1e9df"
+  },
+  "sound": {
+    "music": null,
+    "wind": 0.3,
+    "hit": [
+      "mirror",
+      0.9
+    ]
+  }
+}

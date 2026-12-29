@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "castle",
+  "bg": "bg/castle",
+  "x": 0.5,
+  "y": 0.42,
+  "z": 1,
+  "tall": {
+    "x": 0.5
+  },
+  "enter": {
+    "id": "through",
+    "tint": "#0b0807"
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "sound": {
+    "wind": 0.35
+  }
+}

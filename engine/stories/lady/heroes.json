@@ -1,0 +1,6 @@
+{
+  "me": { "name": "Бася", "color": "#f3dcd2", "mood": "", "moods": {} },
+  "lord": { "name": "Придворный", "color": "#c9a24e", "mood": "", "moods": {} },
+  "king": { "name": "Король", "color": "#a9b6cf", "mood": "", "moods": {} },
+  "tw": { "name": "Твардовский", "color": "#e0604f", "mood": "", "moods": {} }
+}

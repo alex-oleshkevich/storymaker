@@ -1,0 +1,17 @@
+{
+  "id": "retreat",
+  "kind": "play",
+  "api": 1,
+  "about": "Отступать от того, кто идёт к тебе: держишь палец — пятишься, но звенит жемчуг. Подпустить тоже можно",
+  "params": {
+    "face": { "type": "point", "default": [0.5, 0.4] },
+    "flame": { "type": "point", "default": [0.6, 0.4] },
+    "sec": { "type": "number", "min": 6, "max": 40, "default": 15, "slider": "play.sec" },
+    "pace": { "type": "number", "min": 0.04, "max": 0.3, "default": 0.13, "slider": "play.pace" },
+    "noise": { "type": "number", "min": 0.05, "max": 1, "default": 0.4, "slider": "play.noise" }
+  },
+  "example": { "sec": 12 },
+  "still": "same",
+  "ghost": true,
+  "wide": true
+}

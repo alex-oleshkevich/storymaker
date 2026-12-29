@@ -1,0 +1,6 @@
+.sm-title h1 { letter-spacing: .02em }
+[data-slot=frame] .tile .pic { width: 74%; aspect-ratio: 3/4; overflow: hidden; border: .55em solid #1d1513; border-image: none; border-radius: 50%; box-shadow: 0 0 0 2px #8d6a35, inset 0 0 0 2px #8d6a35, 0 1em 1.8em #000 }
+[data-slot=frame] .tile.lit .pic { box-shadow: 0 0 0 3px #f6e3d4, 0 0 3em .3em #d9574b88 }
+[data-slot=frame] .plate, [data-slot=frame] .tile:not(.lit) .plate { background: none; color: var(--ink); box-shadow: none; text-shadow: var(--halo) }
+[data-tick=drop] .ticks i { border-radius: 50%; rotate: none }
+[data-tick=drop] .ticks i.on { background: radial-gradient(circle at 36% 32%, #fff, #ecd9cd 45%, #7a625a) }

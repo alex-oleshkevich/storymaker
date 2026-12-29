@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "gates",
+  "bg": "bg/gates",
+  "x": 0.55,
+  "y": 0.4,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.28,
+      0.06,
+      0.8,
+      0.95
+    ]
+  },
+  "fx": [
+    {
+      "id": "dust",
+      "power": 0.4
+    }
+  ],
+  "enter": {
+    "id": "gate",
+    "tint": "#1c1410"
+  },
+  "sound": {
+    "music": null,
+    "pulse": [
+      "axe",
+      84,
+      0.3
+    ],
+    "hit": [
+      "thud",
+      0.6
+    ]
+  },
+  "beats": {
+    "h7": {
+      "sound": {
+        "pulse": null,
+        "hit": [
+          "bell",
+          0.5
+        ]
+      }
+    }
+  }
+}

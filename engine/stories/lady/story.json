@@ -1,0 +1,25 @@
+{
+  "id": "lady",
+  "language": "ru",
+  "languages": ["ru", "en"],
+  "shell": "menu",
+  "driver": "click",
+  "search": "Король просит чернокнижника вызвать дух жены. В зеркале стоит живая девушка. Новелла с выборами по преданию о Чёрной даме Несвижа.",
+  "title": {
+    "scene": "cover",
+    "look": { "x": 0.6, "y": 0.45, "z": 1.12 },
+    "tall": { "x": 0.76, "y": 0.5, "z": 1 }
+  },
+  "panels": [],
+  "chapters": [
+    { "id": "pearls", "scene": "gown" },
+    { "id": "curtain", "scene": "mage" },
+    { "id": "frame", "scene": "mirror" }
+  ],
+  "endings": [
+    { "id": "ghost", "mood": "bad" },
+    { "id": "free", "mood": "good" },
+    { "id": "alive", "mood": "good" }
+  ],
+  "credits": ["credit.truth", "credit.fiction", "credit.mirror", "credit.art"]
+}

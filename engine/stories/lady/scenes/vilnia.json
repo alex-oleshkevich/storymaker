@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "vilnia",
+  "bg": "bg/vilnia",
+  "x": 0.5,
+  "y": 0.4,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.24,
+      0.08,
+      0.76,
+      0.8
+    ]
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": {
+    "id": "ink",
+    "tint": "#1a0f0a"
+  },
+  "sound": {
+    "pulse": [
+      "step",
+      60,
+      0.18
+    ]
+  }
+}

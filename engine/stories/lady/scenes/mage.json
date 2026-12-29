@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "mage",
+  "bg": "bg/mage",
+  "x": 0.55,
+  "y": 0.38,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.24,
+      0.1,
+      0.86,
+      0.76
+    ]
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": {
+    "id": "shut",
+    "tint": "#1a0808"
+  },
+  "sound": {
+    "fire": 0.15,
+    "music": [
+      "lira",
+      0.24
+    ]
+  }
+}

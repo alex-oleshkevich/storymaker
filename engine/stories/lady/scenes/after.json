@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "after",
+  "bg": "bg/double",
+  "x": 0.53,
+  "y": 0.3,
+  "z": 1.4,
+  "tall": {
+    "x": 0.53,
+    "y": 0.35,
+    "z": 1.15
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": "soft"
+}

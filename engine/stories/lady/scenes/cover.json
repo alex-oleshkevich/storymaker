@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "cover",
+  "bg": "bg/cover",
+  "x": 0.6,
+  "y": 0.45,
+  "z": 1.05,
+  "tall": {
+    "x": 0.76
+  },
+  "fx": [
+    {
+      "id": "flicker",
+      "power": 0.4
+    }
+  ],
+  "enter": {
+    "id": "through",
+    "tint": "#0b0807"
+  },
+  "sound": {
+    "wind": 0.3
+  }
+}

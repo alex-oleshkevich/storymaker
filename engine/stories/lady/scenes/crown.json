@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "crown",
+  "bg": "bg/crown",
+  "x": 0.5,
+  "y": 0.35,
+  "z": 1,
+  "tall": {
+    "keep": [
+      0.22,
+      0.08,
+      0.76,
+      0.72
+    ]
+  },
+  "touch": "glint",
+  "enter": {
+    "id": "gold",
+    "tint": "#d9a94e"
+  },
+  "sound": {
+    "music": [
+      "choir",
+      0.36
+    ],
+    "hit": [
+      "bell",
+      0.5
+    ]
+  }
+}
