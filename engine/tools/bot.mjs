@@ -107,6 +107,10 @@ const faults = () => {
   if (!menu || Math.min(m.width, m.height) < 43 || seen.visibility === 'hidden' || m.left < 0 || m.top < 0 || m.right > W || !menu.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2))) out.push(`${at}: знак паузы перекрыт или мельче 44 точек`);
   return [...new Set(out)];
 };
+const cover = () => {
+  const lost = [...document.querySelectorAll('.sm-title :is(h1, .sub, .word)')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -3 || r.top < -3 || r.right > innerWidth + 3 || r.bottom > innerHeight + 3) });
+  return lost.map(e => `титул: «${e.textContent.slice(0, 40)}» за краем экрана`);
+};
 async function changed(pairs) {
   const { browser, page } = await open('data:text/html,<script>window.__sm=1</script>'), out = [], url = f => `data:image/jpeg;base64,${readFileSync(f).toString('base64')}`;
   for (const [was, now] of pairs) {
@@ -133,17 +137,21 @@ export async function screens(dir, flags = {}) {
       const [name, [width, height, touch]] = job, { browser, page, errors } = await open(site.url, { size: { width, height }, touch, still: !!flags.still || !!flags.against, locale: flags.lang ?? r.read.story.language, pixels: 2e5 });
       sheet[name] = [];
       let was = '';
+      const check = async (test, id) => {
+        await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations < 1e3 && a.effect.target.closest('.sm-cards, .sm-forms')), null, { timeout: 10000 }).catch(() => {});
+        const found = await page.evaluate(test), file = join(to, `${name}-${id}.jpg`);
+        bad += found.length;
+        for (const f of found) console.log(`${name} ${f}`);
+        await page.screenshot({ path: file, type: 'jpeg', quality: 80 }); sheet[name].push(file);
+      };
+      if (!flags.only) { await wait(page, flags.still || flags.against ? 3500 : 1500); await check(cover, 'title') }
       for (const { gates, n, id } of list) {
         const key = JSON.stringify(gates);
         await page.evaluate(([g, n, same]) => { if (same) window.__sm.jump(n); else window.__sm.open(g, n, 7) }, [gates, n, key === was]);
         was = key;
         await page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && (s.picture || !s.scene) && (s.gate?.kind !== 'choice' || s.gate.done || document.querySelector('.sm-choice:not(.off)')) }, null, { timeout: 60000 }).catch(() => {});
         await wait(page, flags.still || flags.against ? 3500 : 1500);
-        const found = await page.evaluate(faults);
-        bad += found.length;
-        for (const f of found) console.log(`${name} ${f}`);
-        const file = join(to, `${name}-${id}.jpg`);
-        await page.screenshot({ path: file, type: 'jpeg', quality: 80 }); sheet[name].push(file);
+        await check(faults, id);
       }
       if (errors.length) { bad++; console.log(`${name}: ${[...new Set(errors)].slice(0, 5).join('\n').slice(0, 900)}`) }
       await browser.close();
