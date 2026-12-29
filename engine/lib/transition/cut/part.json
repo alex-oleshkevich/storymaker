@@ -2,6 +2,7 @@
   "id": "cut",
   "kind": "transition",
   "api": 1,
+  "name": "Склейка",
   "about": "Монтажная склейка. Удар, неожиданность",
   "params": {},
   "example": {},

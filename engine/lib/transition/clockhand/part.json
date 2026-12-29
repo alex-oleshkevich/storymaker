@@ -2,6 +2,7 @@
   "id": "clockhand",
   "kind": "transition",
   "api": 1,
+  "name": "Стрелка часов",
   "about": "Стрелка часов стирает кадр. Прошли часы",
   "params": {
     "tint": {

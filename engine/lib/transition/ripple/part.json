@@ -2,6 +2,7 @@
   "id": "ripple",
   "kind": "transition",
   "api": 1,
+  "name": "Круги на воде",
   "about": "Круги по воде. Река, озеро, отражение",
   "params": {},
   "example": {},

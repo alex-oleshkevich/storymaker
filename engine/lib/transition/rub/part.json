@@ -2,6 +2,7 @@
   "id": "rub",
   "kind": "transition",
   "api": 1,
+  "name": "Карандаш",
   "about": "Карандашная растирка. Эскиз, след на бумаге",
   "params": {},
   "example": {},

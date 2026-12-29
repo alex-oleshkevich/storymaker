@@ -2,6 +2,7 @@
   "id": "bolt",
   "kind": "transition",
   "api": 1,
+  "name": "Молния",
   "about": "Две вспышки молнии. Гроза, испуг",
   "params": {
     "tint": {

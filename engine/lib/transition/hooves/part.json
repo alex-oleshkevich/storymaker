@@ -2,6 +2,7 @@
   "id": "hooves",
   "kind": "transition",
   "api": 1,
+  "name": "Копыта",
   "about": "Кадр затаптывают копыта. Погоня, конница",
   "params": {
     "tint": {

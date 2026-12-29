@@ -2,6 +2,7 @@
   "id": "candle",
   "kind": "transition",
   "api": 1,
+  "name": "Свеча",
   "about": "Свет сужается до свечи и расходится. Ночь, тайный ход",
   "params": {
     "tint": {

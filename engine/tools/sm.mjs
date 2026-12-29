@@ -78,7 +78,7 @@ export function checkParts(parts, only) {
     if (only && only !== `${kind}/${id}`) continue;
     const at = `${relative(ROOT, p.dir)}/part.json`;
     if (p.id !== id || p.kind !== kind) bad.push(`${at}: id или kind не совпадает с папкой`);
-    for (const k of ['about', 'example', 'still', 'params']) if (!p[k]) bad.push(`${at}: нет ${k}`);
+    for (const k of ['about', 'example', 'still', 'params', ...kind === 'transition' && p.dir.startsWith(LIB) ? ['name'] : []]) if (!p[k]) bad.push(`${at}: нет ${k}`);
     checkUse({ id, ...p.example }, kind, parts, `${at} example`, bad);
     if (Object.values(p.params ?? {}).filter(x => x.slider && x !== FX.speed && x !== FX.alpha).length > 4) bad.push(`${at}: ползунков больше четырёх`);
     const file = join(p.dir, CODE.includes(kind) ? 'part.ts' : kind === 'theme' ? 'theme.json' : 'part.glsl');
@@ -271,6 +271,7 @@ export async function build(dir, out, mode = {}) {
   const put = file => { const data = readFileSync(join(r.from, file)), name = `a/${createHash('sha1').update(data).digest('hex').slice(0, 10)}${extname(file)}`; if (!existsSync(join(out, name))) writeFileSync(join(out, name), data); return name };
   const assets = {};
   for (const id of r.pics) { const v = r.art.files[id], a = typeof v === 'string' ? { src: v } : v, depth = a.depth ?? (a.alpha ? '' : a.src.replace(/\.webp$/, '.jpg')); assets[id] = { src: put(a.src), ...(depth && depth !== a.src && existsSync(join(r.from, depth)) ? { depth: put(depth) } : {}), ...(a.alpha ? { alpha: true } : {}), ...(a.video ? { video: put(a.video) } : {}) } }
+  if (mode.draft) for (const id of Object.keys(r.parts.transition)) r.used.transition.add(id);
   const uses = Object.entries(r.used).flatMap(([kind, ids]) => [...ids].map(id => [kind, id, r.parts[kind][id].dir]));
   const text = JSON.stringify([r.scenes, r.theme, r.story]) + uses.filter(([k]) => CODE.includes(k)).map(([, , d]) => readFileSync(join(d, 'part.ts'), 'utf8') + readFileSync(join(d, 'part.json'), 'utf8')).join('') + readFileSync(join(ROOT, 'src/sound.ts'), 'utf8') + readFileSync(join(ROOT, 'src/host.ts'), 'utf8') + readFileSync(join(ROOT, 'src/player.ts'), 'utf8');
   const from = resolve(dir, r.art.sounds ?? '.'), catalog = json(join(from, 'index.json')), sounds = {};
@@ -281,7 +282,7 @@ export async function build(dir, out, mode = {}) {
   for (const [lang, files] of Object.entries(r.voices)) { mkdirSync(join(out, 'voice', lang), { recursive: true }); voices[lang] = {}; for (const [id, file] of Object.entries(files)) { voices[lang][id] = `voice/${lang}/${id}.mp3`; cpSync(file, join(out, voices[lang][id])) } }
   const stamp = createHash('sha1').update(r.ink + JSON.stringify(r.scenes)).digest('hex').slice(0, 10);
   const bundle = { id: story.id, build: stamp, language: story.language, languages: story.languages, shell: story.shell ?? 'menu', driver: story.driver, voices, title: story.title, ink: r.ink, scenes: r.scenes, strings: r.strings, lines: r.lines, heroes: r.heroes, assets, sounds, theme: r.theme, panels: story.panels ?? [], chapters: story.chapters ?? [], endings: story.endings ?? [], credits: story.credits ?? [] };
-  const slim = ({ dir: _dir, ...p }) => JSON.stringify(p), group = kind => `${kind}: { ${uses.filter(u => u[0] === kind).map(([, id, d]) => `${JSON.stringify(id)}: ${CODE.includes(kind) ? `{ passport: ${slim(r.parts[kind][id])}, make: ${kind}_${id} }` : `{ passport: ${slim(r.parts[kind][id])}, glsl: ${JSON.stringify(readFileSync(join(d, 'part.glsl'), 'utf8'))} }`}`).join(', ')} }`;
+  const slim = ({ dir: _dir, about, example: _example, from: _from, name, ...p }) => JSON.stringify(mode.draft ? { ...p, name: name ?? about.split('.')[0] } : p), group = kind => `${kind}: { ${uses.filter(u => u[0] === kind).map(([, id, d]) => `${JSON.stringify(id)}: ${CODE.includes(kind) ? `{ passport: ${slim(r.parts[kind][id])}, make: ${kind}_${id} }` : `{ passport: ${slim(r.parts[kind][id])}, glsl: ${JSON.stringify(readFileSync(join(d, 'part.glsl'), 'utf8'))} }`}`).join(', ')} }`;
   const entry = `import { mount } from ${JSON.stringify(join(ROOT, 'src/index.ts'))};
 ${uses.filter(([k]) => CODE.includes(k)).map(([k, id, d]) => `import ${k}_${id} from ${JSON.stringify(join(d, 'part.ts'))};`).join('\n')}
 mount(document.querySelector('#story'), ${JSON.stringify(bundle)}, { ${Object.keys(r.used).map(group).join(', ')} });`;
@@ -313,7 +314,7 @@ mount(document.querySelector('#story'), ${JSON.stringify(bundle)}, { ${Object.ke
   const count = d => list(d).reduce((a, f) => a + (statSync(join(d, f)).isDirectory() ? count(join(d, f)) : 1), 0);
   for (const [id, from] of Object.entries(story.tales ?? {})) if (!mode.inner) await build(tale(dir, from), join(out, 'tales', id), { ...mode, inner: true }); else throw Error(`${relative(ROOT, dir)}: сборник внутри сборника`);
   const app = statSync(join(out, 'app.js')).size, core = app - Buffer.byteLength(JSON.stringify(bundle)), cover = assets[r.scenes[story.title.scene.split('.')[0]]?.bg] ?? {}, first = app + size(join(out, 'fonts')) + statSync(join(out, 'style.css')).size + [cover.src, cover.depth].filter(Boolean).reduce((a, f) => a + statSync(join(out, f)).size, 0), heavy = [];
-  if (core > 25e4) heavy.push(`движок ${(core / 1e3).toFixed(0)} КБ, цель до 250`);
+  if (core > 25e4 && !mode.draft) heavy.push(`движок ${(core / 1e3).toFixed(0)} КБ, цель до 250`);
   if (first > 15e5) heavy.push(`до обложки ${(first / 1e6).toFixed(1)} МБ, цель до 1,5`);
   return { out, files: count(out), bytes: size(out), app, core, first, heavy, read: r };
 }

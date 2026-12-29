@@ -1,13 +1,15 @@
 import { rise } from './frame.ts';
-import { value } from './scene.ts';
-import type { Beat, Bundle, Look, LookSpec, Num, Param, SceneFile, SoundSpec } from './types.ts';
+import { use, value } from './scene.ts';
+import type { Beat, Bundle, Look, LookSpec, Num, Param, SceneFile, SoundSpec, Use } from './types.ts';
 import type { Parts } from './api.ts';
 import type { Lens } from './view.ts';
 
 export interface Knob { path: string; name: string; label: string; min: number; max: number; value: number }
+export interface Entry { u: number; path: string; value: Use; min: number; max: number; kinds: Array<{ id: string; name: string }> }
 export interface Item { kind: 'text' | 'hero' | 'toy' | 'act' | 'fx' | 'background'; id: string; path: string; x?: number; y?: number; height?: number }
 type Tree = Record<string, unknown>;
 type Layer = [path: string, spec: LookSpec | undefined];
+const SEC = [.3, 5] as const;
 const GAIN: Record<string, number> = { music: 1, hit: 1, pulse: 2 };
 
 export function layers(scene: SceneFile, variant: string, beat: string, tall: boolean): Layer[] {
@@ -64,6 +66,20 @@ export function tuner(bundle: Bundle, parts: Parts) {
     return out;
   }
 
+  function entry(beat: Beat, tall: boolean, u: number, next: { kind?: unknown; sec?: unknown }): Entry {
+    const scene = bundle.scenes[beat.scene] ?? { format: 1, id: beat.scene }, hit = layers(scene, beat.variant, beat.id, tall).find(([, spec]) => spec?.enter !== undefined);
+    const path = `scenes/${beat.scene}.json#${hit?.[0] ?? ''}/enter`, now = use(hit?.[1]?.enter ?? bundle.theme.enter ?? 'soft');
+    let is: Use = { ...now, sec: value((now['sec'] ?? 1.5) as Num, beat.vars) };
+    if (next.kind !== undefined || next.sec !== undefined) {
+      const id = String(next.kind ?? now.id), part = parts.transition[id], sec = Number(next.sec ?? is['sec']);
+      if (!part) throw Error(`нет перехода ${id}`);
+      if (!(sec >= SEC[0] && sec <= SEC[1])) throw Error(`длительность от ${SEC[0]} до ${SEC[1]} секунд`);
+      is = { ...Object.fromEntries(Object.entries(now).filter(([k]) => id === now.id || k in part.passport.params)), id, sec };
+      set(path, is);
+    }
+    return { u, path, value: is, min: SEC[0], max: SEC[1], kinds: Object.values(parts.transition).map(({ passport: p }) => ({ id: p.id, name: p.name ?? p.id })).sort((a, b) => a.name.localeCompare(b.name, 'ru')) };
+  }
+
   function pick(beat: Beat, look: Look, lens: Lens, lift: number, ratio: (asset: string) => number, [w, h]: [number, number], [l, t, r, b]: [number, number, number, number]): Item[] {
     const scene = bundle.scenes[beat.scene];
     if (!scene) return [];
@@ -77,6 +93,6 @@ export function tuner(bundle: Bundle, parts: Parts) {
     out.push({ kind: 'background', id: look.bg, path: where(s => s.bg, '/bg') });
     return out;
   }
-  return { set, reset, knobs, pick, get touched() { return Object.fromEntries([...first.keys()].map(path => { const [box, key] = reach(path); return [path, box[key]] })) } };
+  return { set, reset, knobs, entry, pick, get touched() { return Object.fromEntries([...first.keys()].map(path => { const [box, key] = reach(path); return [path, box[key]] })) } };
 }
 export type Tuner = ReturnType<typeof tuner>;

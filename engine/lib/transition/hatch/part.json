@@ -2,6 +2,7 @@
   "id": "hatch",
   "kind": "transition",
   "api": 1,
+  "name": "Штриховка",
   "about": "Штриховка пером. Гравюра, рисунок от руки",
   "params": {},
   "example": {},

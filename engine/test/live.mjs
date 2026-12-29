@@ -58,8 +58,8 @@ test('сборник открывает сказку с карты и возвр
   await p.close();
 });
 
-async function studio(dir, w, h) {
-  const out = `${dir}-web`; await build(dir, out);
+async function studio(dir, w, h, mode) {
+  const out = `${dir}-web`; await build(dir, out, mode);
   writeFileSync(join(out, 'studio.html'), `<iframe src="index.html" style="width:${w}px;height:${h}px"></iframe><script>
     const f = document.querySelector('iframe'), wait = new Map(), events = window.events = []; let n = 0;
     f.onload = () => { const { port1, port2 } = new MessageChannel(); port1.onmessage = e => { if (e.data.event) return events.push(e.data); wait.get(e.data.id)(e.data) }; window.call = (cmd, more) => new Promise(r => { wait.set(++n, r); port1.postMessage({ id: n, cmd, ...more }) }); f.contentWindow.postMessage({ storymaker: 'connect' }, '*', [port2]) };
@@ -90,6 +90,34 @@ test('студия ведёт историю по каналу', async () => {
   await call('seek', { u: 2 }); await until(p, () => window.events.some(e => e.event === 'at' && e.data.beat === 'r3'));
   assert.ok(await p.evaluate(() => window.events.some(e => e.event === 'save')));
   assert.equal((await call('нет')).ok, false);
+  assert.deepEqual(b.errors, []);
+  await b.browser.close(); site.close();
+});
+
+test('студия видит и меняет вид перехода', async () => {
+  const dir = story('enter', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\nТри. #id:r3\n#scene:c\nЧетыре. #id:r4\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/b' }, c: { bg: 'bg/a', beats: { r4: { enter: { id: 'ink', tint: '#ff0000', sec: 2 } } } } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+  const plain = await build(dir, `${dir}-web`), lean = readFileSync(join(`${dir}-web`, 'app.js'), 'utf8');
+  assert.deepEqual([...plain.read.used.transition].sort(), ['fade', 'ink', 'soft']); assert.doesNotMatch(lean, /Тушь|Кирпичи/);
+  const { p, b, site, call } = await studio(dir, 900, 600, { draft: true }), inner = p.frames()[1];
+  const look = async () => (await inner.locator('.sm').screenshot()).toString('base64');
+  await call('open', { beat: 'r1' }); await inner.waitForFunction(() => window.__sm.state().settled); await call('freeze');
+  assert.equal((await call('enter')).result, null);
+  await call('seek', { u: .5 });
+  const got = await call('enter'); assert.equal(got.error, undefined);
+  const first = got.result, path = 'scenes/b.json#/enter';
+  assert.deepEqual([first.u, first.path, first.value], [1, path, { id: 'soft', sec: 1.5 }]);
+  assert.ok(first.kinds.length > 36 && first.kinds.some(k => k.id === 'bricks' && k.name === 'Кирпичи'));
+  await p.waitForTimeout(3000); const soft = await look();
+  assert.deepEqual((await call('enter', { kind: 'bricks', sec: 2.5 })).result.value, { id: 'bricks', sec: 2.5 });
+  const now = (await call('state')).result; assert.equal(now.u, .5); assert.deepEqual(now.tune, { [path]: { id: 'bricks', sec: 2.5 } });
+  await p.waitForTimeout(3000); assert.notEqual(await look(), soft); if (process.env.SHOTS) for (const kind of ['soft', 'bricks', 'gate', 'ink']) { await call('enter', { kind }); await p.waitForTimeout(3000); await inner.locator('.sm').screenshot({ path: `${process.env.SHOTS}/${kind}.jpg`, type: 'jpeg' }) }
+  assert.equal((await call('enter', { u: 2 })).result.u, 1);
+  await call('tune', { reset: true }); assert.deepEqual((await call('state')).result.tune, {}); assert.equal((await call('enter')).result.value.id, 'soft');
+  await call('tune', { param: path, value: { id: 'gate', sec: 1 } }); assert.deepEqual((await call('enter')).result.value, { id: 'gate', sec: 1 });
+  const last = (await call('enter', { u: 3, kind: 'gate' })).result;
+  assert.deepEqual([last.path, last.value], ['scenes/c.json#/beats/r4/enter', { id: 'gate', tint: '#ff0000', sec: 2 }]);
+  assert.equal((await call('enter', { u: 3, kind: 'cut' })).result.value.tint, undefined);
+  assert.match((await call('enter', { kind: 'нет' })).error, /нет перехода/); assert.match((await call('enter', { sec: 90 })).error, /от 0.3 до 5/);
   assert.deepEqual(b.errors, []);
   await b.browser.close(); site.close();
 });

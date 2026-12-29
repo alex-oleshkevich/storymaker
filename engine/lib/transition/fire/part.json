@@ -2,6 +2,7 @@
   "id": "fire",
   "kind": "transition",
   "api": 1,
+  "name": "Огонь",
   "about": "Огонь идёт от середины. Битва, дракон, пожар",
   "params": {},
   "example": {},

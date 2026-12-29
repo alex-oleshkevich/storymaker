@@ -2,6 +2,7 @@
   "id": "diag",
   "kind": "transition",
   "api": 1,
+  "name": "Срез",
   "about": "Быстрый диагональный срез. Погоня, комикс",
   "params": {
     "tint": {

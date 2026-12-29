@@ -2,6 +2,7 @@
   "id": "branches",
   "kind": "transition",
   "api": 1,
+  "name": "Ветви",
   "about": "Чёрные ветви сходятся и расходятся. Лес, страх",
   "params": {
     "tint": {

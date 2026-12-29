@@ -2,6 +2,7 @@
   "id": "press",
   "kind": "transition",
   "api": 1,
+  "name": "Печать",
   "about": "Печатный растр. Газета, плакат, станок",
   "params": {},
   "example": {},

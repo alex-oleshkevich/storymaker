@@ -2,6 +2,7 @@
   "id": "claw",
   "kind": "transition",
   "api": 1,
+  "name": "Когти",
   "about": "Кадр вспарывают когти. Зверь, нападение",
   "params": {},
   "example": {},

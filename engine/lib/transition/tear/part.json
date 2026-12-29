@@ -2,6 +2,7 @@
   "id": "tear",
   "kind": "transition",
   "api": 1,
+  "name": "Разрыв",
   "about": "Кадр рвётся пополам, как бумага. Разрыв, ссора",
   "params": {},
   "example": {},

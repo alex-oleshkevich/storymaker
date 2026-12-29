@@ -2,6 +2,7 @@
   "id": "cipher",
   "kind": "transition",
   "api": 1,
+  "name": "Шифр",
   "about": "Бегущие знаки шифра. Код, загадка",
   "params": {
     "tint": {

@@ -2,6 +2,7 @@
   "id": "through",
   "kind": "transition",
   "api": 1,
+  "name": "Через цвет",
   "about": "Через сплошной цвет. Сон, пауза, прошло время",
   "params": {
     "tint": {

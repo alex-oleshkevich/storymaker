@@ -34,6 +34,15 @@ export function channel({ game, screens, tune, open, change, settings }: Links) 
     },
     pick,
     knobs() { const b = beat(); return b ? tune.knobs(b, game.tall) : [] },
+    enter(c) {
+      let n = Math.min(Math.ceil(Number(c['u'] ?? game.debug().u) - 1e-6), game.looks.length - 1);
+      while (n > 0 && game.looks[n - 1]?.key === game.looks[n]?.key) n--;
+      const b = game.beats[n];
+      if (n < 1 || !b) return null;
+      const entry = tune.entry(b, game.tall, n, { kind: c['kind'], sec: c['sec'] });
+      if (c['kind'] !== undefined || c['sec'] !== undefined) game.refresh();
+      return entry;
+    },
     tune(c) { if (c['reset']) tune.reset(); else tune.set(String(c['param']), c['value']); game.refresh(); return tune.touched },
     state,
   };

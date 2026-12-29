@@ -14,6 +14,7 @@ export interface Param {
 export interface Passport {
   id: string;
   kind: Kind;
+  name?: string;
   api: 1;
   about: string;
   params: Record<string, Param>;

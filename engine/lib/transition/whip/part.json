@@ -2,6 +2,7 @@
   "id": "whip",
   "kind": "transition",
   "api": 1,
+  "name": "Рывок камеры",
   "about": "Смаз камеры вбок. Резко перевести взгляд",
   "params": {},
   "example": {},
