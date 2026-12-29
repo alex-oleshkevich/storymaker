@@ -147,12 +147,14 @@ function checkVideo(file, at, bad, warn) {
   if (info.streams.some(s => s.codec_type === 'audio')) bad.push(`${at}: у видео есть звук, уберите дорожку`);
 }
 
-export async function routes(ink, limit = 400) {
-  const { Tape } = await import('../src/tape.ts'), seen = new Map(), all = [], beats = new Map(), queue = [[]];
-  while (queue.length && all.length < limit) {
-    const gates = queue.shift(), tape = new Tape(ink, 1);
-    for (const [id, out] of gates) if (out ? !tape.finish(out) : !tape.choose(id)) break;
+export async function routes(ink, ids = [], limit = 400) {
+  const { Tape } = await import('../src/tape.ts'), seen = new Map(), all = [], beats = new Map(), left = new Set(ids);
+  const play = gates => { const tape = new Tape(ink, 1); for (const [id, out] of gates) if (out ? !tape.finish(out) : !tape.choose(id)) break; return tape };
+  const told = tape => tape.beats.flatMap(b => [b.id, ...(b.gate?.options ?? []).map(o => o.id)]);
+  const run = queue => { while (queue.length && all.length < limit) {
+    const gates = queue.shift(), tape = play(gates);
     for (const b of tape.beats) beats.set(b.id, b);
+    for (const id of told(tape)) left.delete(id);
     const g = tape.gate;
     if (g?.kind === 'choice' || g?.kind === 'game') {
       const next = (g.kind === 'choice' ? g.options : g.outs).map(o => g.kind === 'choice' ? [o.id] : [g.id, o.id]), key = o => `${g.id}/${o.join('/')}`;
@@ -160,8 +162,16 @@ export async function routes(ink, limit = 400) {
       const used = o => seen.get(key(o)) ?? 0, fresh = next.filter(o => !used(o));
       for (const o of fresh.length ? fresh : next.sort((a, b) => used(a) - used(b)).slice(0, 1)) { seen.set(key(o), used(o) + 1); queue.push([...gates, o]) }
     } else all.push({ gates, tape });
+  } };
+  run([[]]);
+  const states = new Set(), ways = [[]];
+  for (let n = 0; left.size && ways.length && n < limit; n++) {
+    const gates = ways.shift(), tape = play(gates), g = tape.gate, vars = JSON.stringify(tape.beats.at(-1)?.vars);
+    if (told(tape).some(id => left.has(id))) run([gates]);
+    if (g?.kind !== 'choice' && g?.kind !== 'game') continue;
+    for (const o of g.options ?? g.outs) { const key = `${g.id}/${o.id}/${vars}`; if (!states.has(key)) { states.add(key); ways.push([...gates, g.kind === 'choice' ? [o.id] : [g.id, o.id]]) } }
   }
-  return { all, beats: [...beats.values()] };
+  return { all, beats: [...beats.values()], unseen: [...left] };
 }
 
 const tale = (dir, from) => existsSync(resolve(dir, from)) ? resolve(dir, from) : join(STORIES, from);
@@ -212,9 +222,10 @@ export async function read(dir, strict = true) {
   for (const [k, v] of Object.entries(art.files)) for (const f of [typeof v === 'string' ? v : v.src, v.depth, v.video].filter(Boolean)) if (!existsSync(join(from, f))) bad.push(`assets.json: ${k} не найден, ${f}`); else if (f === v.video) checkVideo(join(from, f), `assets.json ${k}`, bad, warn);
   let walked = null;
   if (ink) {
-    walked = await routes(ink);
     const ids = new Map();
     for (const [, id] of readFileSync(join(dir, 'main.ink'), 'utf8').matchAll(/#id:([\w-]+)/g)) ids.set(id, (ids.get(id) ?? 0) + 1);
+    walked = await routes(ink, ids.keys());
+    if (walked.unseen.length) warn.push(`main.ink: не нашёл пути к репликам ${walked.unseen.join(' ')}`);
     for (const [id, n] of ids) if (n > 1) bad.push(`main.ink: номер ${id} встречается ${n} раза`);
     for (const r of walked.all) if (r.broken) bad.push(`main.ink: ${r.broken}`);
     const known = new Set(walked.beats.map(b => b.id));
@@ -329,10 +340,10 @@ const HELP = `sm: движок историй
   sm bot <история> [--tall] [--fast] [--shots папка]  пройти все ветки в браузере
   sm screens <история> [--on phone-tall,ultra] [--only сцена,реплика] [--shots папка]  снять сцены на шести экранах и найти обрезанное
   sm screens <история> --still --shots a, потом --against a --shots b  какие кадры изменились больше чем на 2%`;
-const STORIES = join(ROOT, 'stories'), where = name => existsSync(resolve(name)) ? resolve(name) : join(STORIES, name);
+const STORIES = join(ROOT, 'stories'), where = name => { const dir = [resolve(name), join(STORIES, name)].find(d => existsSync(d)); if (!dir) throw Error(`нет истории ${name}, создайте папку stories/${name}`); return dir };
 
 async function main([cmd, ...rest]) {
-  const flags = Object.fromEntries(rest.flatMap((x, i) => x.startsWith('--') ? [[x.slice(2), rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[i + 1] : true]] : [])), args = rest.filter((x, i) => !x.startsWith('--') && !['--shots', '--on', '--only', '--against'].includes(rest[i - 1]));
+  const flags = Object.fromEntries(rest.flatMap((x, i) => x.startsWith('--') ? [[x.slice(2), rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[i + 1] : true]] : [])), args = rest.filter((x, i) => !x.startsWith('--') && !['--shots', '--on', '--only', '--against', '--lang'].includes(rest[i - 1]));
   if (cmd === 'parts') { for (const [kind, all] of Object.entries(passports())) if (!args[0] || args[0] === kind) for (const [id, p] of Object.entries(all)) console.log(`${kind}/${id}`.padEnd(24), p.about) }
   else if (cmd === 'part' && args[0] === 'copy') {
     const [, kind, id, name, story] = args, own = story && where(story), part = passports(own)[kind]?.[id], to = join(own ? join(own, 'lib') : LIB, kind, name ?? '');

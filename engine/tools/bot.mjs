@@ -11,9 +11,9 @@ export function browserPath() {
   return '/usr/bin/chromium';
 }
 
-export async function open(url, { tall = false, still = false, headed = false, pixels = 0, size, touch = tall } = {}) {
+export async function open(url, { tall = false, still = false, headed = false, pixels = 0, size, touch = tall, locale } = {}) {
   const browser = await chromium.launch({ executablePath: browserPath(), headless: !headed, args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
-  const context = await browser.newContext({ viewport: size ?? (tall ? { width: 390, height: 844 } : { width: 1180, height: 760 }), deviceScaleFactor: 1, hasTouch: touch, reducedMotion: still ? 'reduce' : 'no-preference' });
+  const context = await browser.newContext({ viewport: size ?? (tall ? { width: 390, height: 844 } : { width: 1180, height: 760 }), deviceScaleFactor: 1, hasTouch: touch, locale, reducedMotion: still ? 'reduce' : 'no-preference' });
   if (pixels) await context.addInitScript(n => { globalThis.__smPixels = n }, pixels);
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.stack ?? e.message));
@@ -69,7 +69,7 @@ export async function bot(dir, flags = {}) {
   await Promise.all(Array.from({ length: Math.min(4, routes.length) }, async (_, lane) => {
     for (let i = lane; i < routes.length; i += 4) {
       if (flags.only && String(flags.only) !== String(i)) continue;
-      const { gates } = routes[i], { browser, page, errors } = await open(site.url, { tall: !!flags.tall, still: !!flags.still, pixels: shots ? 4e5 : 6e4 }), name = gates.map(g => g.at(-1)).join(' › ') || 'прямо';
+      const { gates } = routes[i], { browser, page, errors } = await open(site.url, { tall: !!flags.tall, still: !!flags.still, locale: flags.lang ?? r.read.story.language, pixels: shots ? 4e5 : 6e4 }), name = gates.map(g => g.at(-1)).join(' › ') || 'прямо';
       try {
         const done = await walk(page, gates, { shot: shots && (async s => { await page.screenshot({ path: join(shots, `${i}-${String(s.cur).padStart(2, '0')}-${s.beat}.png`) }) }) });
         for (const b of done.seen) beats.add(b);
@@ -83,7 +83,7 @@ export async function bot(dir, flags = {}) {
   site.close();
   const { rmSync } = await import('node:fs');
   rmSync(out, { recursive: true, force: true });
-  const missed = r.read.walked.beats.filter(b => !beats.has(b.id)).map(b => b.id);
+  const missed = [...r.read.walked.beats.filter(b => !beats.has(b.id)).map(b => b.id), ...r.read.walked.unseen];
   if (!flags.only) console.log(missed.length ? `Не показаны: ${missed.join(' ')}` : `Показаны все ${beats.size} реплик`);
   if (bad || !flags.only && missed.length) process.exitCode = 1;
 }
@@ -130,14 +130,14 @@ export async function screens(dir, flags = {}) {
   let bad = 0;
   const jobs = Object.entries(SCREENS).filter(([k]) => !flags.on || String(flags.on).split(',').includes(k)), work = async () => {
     for (let job; (job = jobs.shift());) {
-      const [name, [width, height, touch]] = job, { browser, page, errors } = await open(site.url, { size: { width, height }, touch, still: !!flags.still || !!flags.against, pixels: 2e5 });
+      const [name, [width, height, touch]] = job, { browser, page, errors } = await open(site.url, { size: { width, height }, touch, still: !!flags.still || !!flags.against, locale: flags.lang ?? r.read.story.language, pixels: 2e5 });
       sheet[name] = [];
       let was = '';
       for (const { gates, n, id } of list) {
         const key = JSON.stringify(gates);
         await page.evaluate(([g, n, same]) => { if (same) window.__sm.jump(n); else window.__sm.open(g, n, 7) }, [gates, n, key === was]);
         was = key;
-        await page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && (s.picture || !s.scene) }, null, { timeout: 20000 }).catch(() => {});
+        await page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && (s.picture || !s.scene) && (s.gate?.kind !== 'choice' || s.gate.done || document.querySelector('.sm-choice:not(.off)')) }, null, { timeout: 60000 }).catch(() => {});
         await wait(page, flags.still || flags.against ? 3500 : 1500);
         const found = await page.evaluate(faults);
         bad += found.length;

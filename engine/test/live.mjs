@@ -159,6 +159,17 @@ test('линтер ловит то, что ломает историю', async (
   assert.match(await bad('stub', { ink: '#scene:a\n#about: море\n… #stub #id:r1\n-> END\n' }), /заглушка/);
 });
 
+test('проверка находит реплики, которые зависят от двух выборов сразу', async () => {
+  const dir = story('pair', {
+    ink: 'VAR x = false\n#scene:a\nРаз. #id:r1\n+ [Да #id:c1]\n  ~ x = true\n+ [Нет #id:c2]\n- Два. #id:r2\n+ [Молчать #id:c3]\n+ [Сказать #id:c4]\n  { x:\n    Знаю. #id:r3\n  - else:\n    Не знаю. #id:r4\n  }\n- { false: Никогда. #id:r5 }\nКонец. #id:r6\n-> END\n',
+    scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' },
+  });
+  const { walked, warn, bad } = await read(dir);
+  assert.deepEqual(bad, []);
+  for (const id of ['r3', 'r4']) assert.ok(walked.all.some(r => r.tape.beats.some(b => b.id === id)), id);
+  assert.deepEqual(walked.unseen, ['r5']); assert.match(warn.join(), /не нашёл пути к репликам r5/);
+});
+
 test('история не читает и не трогает чужие файлы', async () => {
   const base = { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }, prey = join(BOX, 'prey');
   mkdirSync(prey, { recursive: true }); writeFileSync(join(prey, 'secret.json'), '{"key":"тайна"}'); writeFileSync(join(prey, 'main.ink'), 'Чужая строка\n»: да\n«Нет»\n');
