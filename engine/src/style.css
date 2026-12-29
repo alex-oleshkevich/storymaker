@@ -218,3 +218,6 @@
 .sm-mood { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 22vmin 4vmin var(--mood, #000) }
 .sm-title.cover { align-content: safe center; justify-items: center; text-align: center; padding-inline: 1.2em; touch-action: none; background: radial-gradient(ellipse 60% 52% at 50% 50%, color-mix(in srgb, var(--paper) 88%, transparent), color-mix(in srgb, var(--paper) 50%, transparent) 60%, transparent) } .cover nav { padding: 0 !important; justify-items: center !important }
 @media (max-aspect-ratio: 1/1) { .sm-title.cover { align-content: end; background: linear-gradient(transparent 46%, color-mix(in srgb, var(--paper) 90%, transparent) 68%, var(--paper)) } }
+@media (max-aspect-ratio: 1/1) and (max-height: 640px) {
+  .sm-choice:not(.pins, .many) { gap: .5em; padding-bottom: 0 } .sm-choice:not(.pins, .many) .opt { font-size: 1.3em !important }
+}
