@@ -14,12 +14,17 @@ const json = file => { try { return JSON.parse(readFileSync(file, 'utf8')) } cat
 const list = dir => existsSync(dir) ? readdirSync(dir).filter(x => !x.startsWith('.')).sort() : [];
 
 const ART = resolve(ROOT, '../reference/stories'), NAME = /^[\w-]+$/;
-const inside = (path, roots) => { const real = realpathSync(path); return roots.some(r => { if (!existsSync(r)) return false; const root = realpathSync(r); return real === root || real.startsWith(root + sep) }) };
+const inside = (path, roots) => { const real = realpathSync(path); return roots.some(r => { if (!r || !existsSync(r)) return false; const root = realpathSync(r); return real === root || real.startsWith(root + sep) }) };
+const media = () => { const path = process.env.SM_MEDIA; return path && existsSync(path) ? realpathSync(path) : '' };
 function noEscape(dir) {
-  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) { const path = join(e.parentPath, e.name); if (e.isSymbolicLink() && existsSync(path) && !inside(path, [dir])) throw Error(`${relative(ROOT, path)}: ссылка ведёт за пределы истории`) }
+  const shared = media(), link = resolve(dir, 'media');
+  for (const root of [dir, shared].filter(Boolean)) for (const e of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    const path = resolve(e.parentPath, e.name);
+    if (e.isSymbolicLink() && existsSync(path) && !inside(path, [root]) && !(shared && path === link && realpathSync(path) === shared)) throw Error(`${relative(ROOT, path)}: ссылка ведёт за пределы истории`);
+  }
 }
 function outsiders(dir, { story, art, heroes }) {
-  const bad = [], from = resolve(dir, art.from ?? '.'), away = (path, where) => { const out = existsSync(path) && !inside(path, [dir, ART]); if (out) bad.push(`${where}: путь ведёт за пределы истории`); return out };
+  const bad = [], from = resolve(dir, art.from ?? '.'), away = (path, where) => { const out = existsSync(path) && !inside(path, [dir, ART, media()]); if (out) bad.push(`${where}: путь ведёт за пределы истории`); return out };
   for (const lang of [story.language, ...story.languages]) if (!NAME.test(lang)) bad.push(`story.json: язык ${lang}, можно латиницу, цифры, _ и -`);
   for (const [id, to] of Object.entries(story.tales ?? {})) {
     if (!NAME.test(id)) bad.push(`story.json: сказка ${id}, в имени можно латиницу, цифры, _ и -`);

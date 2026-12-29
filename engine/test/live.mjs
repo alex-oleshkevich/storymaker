@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -180,6 +180,19 @@ test('история не читает и не трогает чужие фай�
   });
   assert.equal(readFileSync(join(prey, 'main.ink'), 'utf8'), 'Чужая строка\n»: да\n«Нет»\n');
   assert.ok(existsSync(join(prey, 'secret.json')));
+});
+
+test('медиа черновика подключается ссылкой только через SM_MEDIA', async () => {
+  const dir = story('draft', { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }), store = join(BOX, 'draft-media'), third = join(BOX, 'third'), link = join(dir, 'media');
+  const sm = (cmd, media, ...more) => { try { return execFileSync(process.execPath, [join(ROOT, 'tools/sm.mjs'), cmd, dir, ...more], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, SM_MEDIA: media } }) } catch (e) { return `отказ ${e.stderr}` } };
+  const aim = to => { rmSync(link); symlinkSync(to, link) }, no = /отказ [\s\S]*ссылка ведёт за пределы/;
+  renameSync(link, store); symlinkSync(store, link); cpSync(store, third, { recursive: true });
+  assert.match(sm('lint', store), /Всё сходится/); assert.match(sm('build', store, join(BOX, 'draft-out')), /файлов/); assert.ok(existsSync(join(BOX, 'draft-out/index.html')));
+  assert.match(sm('lint', ''), no); assert.match(sm('build', '', join(BOX, 'draft-no')), no); assert.ok(!existsSync(join(BOX, 'draft-no')));
+  aim(third); assert.match(sm('lint', store), no);
+  aim(store); symlinkSync(store, join(dir, 'other')); assert.match(sm('lint', store), no); rmSync(join(dir, 'other'));
+  symlinkSync(third, join(store, 'out')); assert.match(sm('lint', store), no); rmSync(join(store, 'out'));
+  assert.match(sm('lint', store), /Всё сходится/);
 });
 
 test('ядро играет историю с пустой библиотекой', async () => {
