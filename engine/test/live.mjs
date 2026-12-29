@@ -201,6 +201,22 @@ test('быстрые касания не выбирают ответ, котор
   await close();
 });
 
+test('длинное имя не выталкивает меню с титула', async () => {
+  const name = 'Девочка находит дверь в подвале библиотеки, за ней тот же подвал', sub = 'Короткая история о том, что бывает, если открыть не ту дверь и не вернуться к ужину.';
+  const more = { credits: ['credit.engine'], endings: [{ id: 'far', mood: 'good' }, { id: 'near', mood: 'good' }] };
+  const dir = story('long', { ink: '#scene:a\nРаз. #id:r1\n+ [Да #id:c1] Да. #id:r2 #ending:far.good\n-> END\n+ [Нет #id:c2] Нет. #id:r3 #ending:near.good\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' }, more, strings: { 'story.title': name, 'story.sub': sub, 'ending.far': 'Там', 'ending.near': 'Тут', 'credit.engine': 'Движок' } });
+  const { page: p, close } = await page(dir);
+  await p.evaluate(() => { window.__sm.open([], 0, 7); window.__sm.game.sound.start() });
+  await p.reload();
+  for (const [width, height] of [[1440, 900], [1408, 792], [390, 844], [844, 390], [320, 568]]) {
+    await p.setViewportSize({ width, height }); await p.waitForTimeout(400);
+    const [lost, size] = await p.evaluate(() => [[...document.querySelectorAll('.sm-title :is(h1, .word)')].filter(e => { const r = e.getBoundingClientRect(); return r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight }).map(e => e.textContent), parseFloat(getComputedStyle(document.querySelector('.sm-title h1')).fontSize)]);
+    assert.deepEqual(lost, [], `${width}×${height}`); assert.ok(size >= 16, `${width}×${height}: буквы ${size}`);
+    if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${width}.jpg`, type: 'jpeg' });
+  }
+  await close();
+});
+
 test('история не читает и не трогает чужие файлы', async () => {
   const base = { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }, prey = join(BOX, 'prey');
   mkdirSync(prey, { recursive: true }); writeFileSync(join(prey, 'secret.json'), '{"key":"тайна"}'); writeFileSync(join(prey, 'main.ink'), 'Чужая строка\n»: да\n«Нет»\n');

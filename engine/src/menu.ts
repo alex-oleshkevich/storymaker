@@ -86,12 +86,24 @@ export function menu(root: HTMLElement, bundle: Bundle, parts: Parts, words: I18
   const full = (): void => { if (document.fullscreenElement) { store.set('full', false); void document.exitFullscreen() } else { store.set('full', true); wantFull() } };
   const wide = (): number => Object.keys(store.get<Record<string, Slot>>('chapters', {})).length;
 
+  function fit(): void {
+    const h = home.querySelector('h1'), nav = home.querySelector('nav'), box = home.getBoundingClientRect();
+    if (!h || !nav || !box.height) return;
+    const fits = (): boolean => h.getBoundingClientRect().top >= box.top + 8 && nav.getBoundingClientRect().bottom <= box.bottom - 8 && h.scrollWidth <= h.clientWidth + 1;
+    for (const tight of [false, true]) {
+      home.classList.toggle('tight', tight);
+      for (let k = 1; k > .36; k *= .92) { home.style.setProperty('--fit', k.toFixed(3)); if (fits()) return mark.place() }
+    }
+    mark.place();
+  }
+  const sized = new ResizeObserver(fit);
   function title(): void {
     hide(); game.title();
     home.hidden = false; stop.hidden = true; home.replaceChildren(); home.classList.toggle('cover', cover); homeAt = '';
     el('h1', home, '', t('story.title'));
     if (has('story.sub')) el('p', home, 'sub', t('story.sub'));
     const nav = el('nav', home), saved = store.get<Slot | null>('auto', null);
+    sized.disconnect(); for (const e of [home, ...home.children]) sized.observe(e);
     if (cover) {
       const go = (sound: boolean) => (): void => {
         if (settings.sound !== sound) change('sound');
