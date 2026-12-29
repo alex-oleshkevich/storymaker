@@ -28,12 +28,12 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {}) {
   await page.evaluate(() => window.__sm.open([], 0, 7));
   const plan = [...gates], seen = [];
-  let down = false, stuck = Date.now(), was = '', shotAt = -1;
+  let down = false, stuck = Date.now(), since = 0, was = '', shotAt = -1;
   for (;;) {
     const s = await page.evaluate(goal => { const s = window.__sm.state(), w = window.__sm.want(goal ?? ''); return { ...s, w, open: window.__sm.screens.open } }, plan[0]?.[1]);
     const key = `${s.beat}/${s.run?.game}/${s.gate?.done}/${s.open}`;
-    if (key !== was) { was = key; stuck = Date.now() }
-    if (Date.now() - stuck > limit * (s.run ? 5000 : 1000)) throw Error(`застрял на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);
+    if (key !== was) { was = key; stuck = Date.now(); since = s.played }
+    if (s.played - since > limit * (s.run ? 5 : 1) || Date.now() - stuck > 15e5) throw Error(`застрял на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);
     if (shot && s.settled && shotAt !== s.cur && s.picture && Date.now() - stuck > 900) { shotAt = s.cur; await shot(s) }
     if (s.beat && seen.at(-1) !== s.beat) { seen.push(s.beat); log(s.beat) }
     if (s.open?.startsWith('ending')) return { ending: s.gate, seen }
@@ -52,7 +52,7 @@ export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {
     if (s.w.kind === 'choice') {
       const [id] = plan.shift() ?? [s.gate.options[0].id];
       if (shot && shotAt !== s.cur) { await wait(page, 900); shotAt = s.cur; await shot(s) }
-      await page.click(`.sm-choice:not(.off) .opt[data-id="${id}"]`, { timeout: 8000 });
+      await page.click(`.sm-choice:not(.off) .opt[data-id="${id}"]`, { timeout: 60000 });
     } else if (s.w.kind === 'next' || s.w.kind === 'ending' || s.w.kind === 'end') { if (!shot || shotAt === s.cur || !s.picture) await page.keyboard.press('ArrowDown') }
     await wait(page, 60);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));

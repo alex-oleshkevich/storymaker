@@ -7,7 +7,7 @@ import { gameOuts, showcase } from './showcase.mjs';
 
 const SEED = 7, wait = (page, ms) => page.waitForTimeout(ms);
 const ready = page => page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && s.picture }, null, { timeout: 60000 });
-const state = (page, goal) => page.evaluate(goal => { const s = window.__sm.state(), w = window.__sm.want(goal); return { x: w.x, y: w.y, down: w.down, kind: w.kind, beat: s.beat, tries: s.run?.tries ?? 0, end: window.__sm.game.tape.decisions.at(-1)?.[1] } }, goal);
+const state = (page, goal) => page.evaluate(goal => { const s = window.__sm.state(), w = window.__sm.want(goal); return { played: s.played, x: w.x, y: w.y, down: w.down, kind: w.kind, beat: s.beat, tries: s.run?.tries ?? 0, end: window.__sm.game.tape.decisions.at(-1)?.[1] } }, goal);
 
 function report(trail, frames, to, name, why) {
   const files = frames.map((f, i) => { const file = join(to, `${name}-${i + 1}.jpg`); writeFileSync(file, f); return relative(process.cwd(), file) });
@@ -18,9 +18,10 @@ async function outcome(site, n, goal, game, to) {
   const { browser, page, errors } = await open(site.url, { pixels: 6e4 }), trail = [], frames = [];
   try {
     await page.evaluate(([n, seed]) => window.__sm.open([], n, seed), [n, SEED]); await ready(page);
-    let down = false, shot = 0, was = {};
-    for (const stop = Date.now() + 6e4; Date.now() < stop && !errors.length;) {
+    let down = false, shot = 0, was = {}, first;
+    for (const stop = Date.now() + 9e5; Date.now() < stop && !errors.length;) {
       const s = await state(page, goal);
+      if (s.played - (first ??= s.played) > 60) break;
       if (game ? s.end === goal || goal === 'lose' && s.tries > 0 : s.kind !== 'act' && s.kind !== 'wait') return [];
       const turned = s.down !== down; down = s.down;
       if (turned) trail.push(`${down ? '↓' : '↑'}${Math.round(s.x)},${Math.round(s.y)}`);
@@ -30,7 +31,7 @@ async function outcome(site, n, goal, game, to) {
       if (Date.now() - shot > 1500) { shot = Date.now(); frames.push(await page.screenshot({ type: 'jpeg', quality: 70 })); if (frames.length > 3) frames.shift() }
       was = s; await wait(page, 16);
     }
-    return [report(trail, frames, to, `исход-${goal}`, errors[0] ?? `за минуту не дошёл, ${JSON.stringify(was)}`)];
+    return [report(trail, frames, to, `исход-${goal}`, errors[0] ?? `за минуту игры не дошёл, ${JSON.stringify(was)}`)];
   } finally { await browser.close() }
 }
 
