@@ -28,7 +28,7 @@ export function mount(root: HTMLElement, bundle: Bundle, parts: Parts) {
   let screens: Menu, link: Channel | undefined;
   const mark = cursor(root, bundle, (name, gain) => game.sound.play(name, gain, { ui: true }));
   const game: Player = player(root, bundle, parts, words, settings, keep, mark, {
-    ending: gate => { screens.ending(gate); link?.send('ended', gate) }, at: (beat, u) => link?.send('at', { scene: beat.variant ? `${beat.scene}.${beat.variant}` : beat.scene, beat: beat.id, u }), save: slot => link?.send('save', slot), slow: fps => link?.send('slow', fps), back: () => { const now = shared.get('lang', words.lang); Object.assign(settings, shared.get<Partial<Settings>>('settings', {})); game.sound.set(settings.sound); apply(); if (now !== words.lang) setTimeout(() => change(`lang:${now}`), 600) }, stalled: ms => link?.send('stalled', ms),
+    ending: gate => { screens.ending(gate); link?.send('ended', gate) }, at: (beat, u) => link?.send('at', { scene: beat.variant ? `${beat.scene}.${beat.variant}` : beat.scene, beat: beat.id, u, language: words.lang }), save: slot => link?.send('save', slot), slow: fps => link?.send('slow', fps), back: () => { const now = shared.get('lang', words.lang); Object.assign(settings, shared.get<Partial<Settings>>('settings', {})); game.sound.set(settings.sound); apply(); if (now !== words.lang) setTimeout(() => change(`lang:${now}`), 600) }, stalled: ms => link?.send('stalled', ms),
     menu: () => screens.pause(), edge: () => screens.edge(), live: on => root.classList.toggle('sounding', on),
     warn(text) { if (warnings.includes(text)) return; warnings.push(text); console.warn(text) },
   });

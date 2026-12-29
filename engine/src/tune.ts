@@ -1,12 +1,14 @@
+import { rise } from './frame.ts';
 import { value } from './scene.ts';
-import type { Beat, Bundle, Look, LookSpec, Num, Param, SceneFile } from './types.ts';
+import type { Beat, Bundle, Look, LookSpec, Num, Param, SceneFile, SoundSpec } from './types.ts';
 import type { Parts } from './api.ts';
 import type { Lens } from './view.ts';
 
 export interface Knob { path: string; name: string; label: string; min: number; max: number; value: number }
-export interface Item { kind: 'text' | 'hero' | 'toy' | 'act' | 'fx' | 'background'; id: string; path: string }
+export interface Item { kind: 'text' | 'hero' | 'toy' | 'act' | 'fx' | 'background'; id: string; path: string; x?: number; y?: number; height?: number }
 type Tree = Record<string, unknown>;
 type Layer = [path: string, spec: LookSpec | undefined];
+const GAIN: Record<string, number> = { music: 1, hit: 1, pulse: 2 };
 
 export function layers(scene: SceneFile, variant: string, beat: string, tall: boolean): Layer[] {
   const v = scene.variants?.[variant], b = scene.beats?.[beat], out: Layer[] = [];
@@ -52,10 +54,17 @@ export function tuner(bundle: Bundle, parts: Parts) {
     fx?.[1]?.fx?.forEach((use, i) => { if (typeof use === 'object') { const part = parts.fx[use.id]; if (part) add(`scenes/${beat.scene}.json#${fx[0]}/fx/${i}`, use.id, part.passport.params, use) } });
     const game = beat.gate?.kind === 'game' ? beat.gate.game : '', play = game && all.find(([, spec]) => spec?.play?.[game]), part = parts.play[game];
     if (play && part) add(`scenes/${beat.scene}.json#${play[0]}/play/${game}`, game, part.passport.params, play[1]?.play?.[game] as Tree);
+    const sounds: Array<[string, SoundSpec | undefined]> = [...all.map(([at, spec]): [string, SoundSpec | undefined] => [`scenes/${beat.scene}.json#${at}/sound`, spec?.sound]), ['theme.json#/sound', bundle.theme.sound]];
+    for (const key of new Set(sounds.flatMap(([, s]) => Object.keys(s ?? {})))) {
+      const [path, spec] = sounds.find(([, s]) => s?.[key] !== undefined) ?? [], v = spec?.[key], i = GAIN[key];
+      if (key === 'spots' || v === null || v === undefined) continue;
+      const [name, gain, at] = i && Array.isArray(v) ? [String(v[0]), v[i], `/${i}`] : [key, v, ''];
+      out.push({ path: `${path}/${key}${at}`, name: `${name}.power`, label: 'sound.power', min: 0, max: 1, value: Number(value(gain as Num, beat.vars)) });
+    }
     return out;
   }
 
-  function pick(beat: Beat, look: Look, lens: Lens, ratio: (asset: string) => number, [w, h]: [number, number], [l, t, r, b]: [number, number, number, number]): Item[] {
+  function pick(beat: Beat, look: Look, lens: Lens, lift: number, ratio: (asset: string) => number, [w, h]: [number, number], [l, t, r, b]: [number, number, number, number]): Item[] {
     const scene = bundle.scenes[beat.scene];
     if (!scene) return [];
     const all = layers(scene, beat.variant, beat.id, w <= h), out: Item[] = [], where = (test: (spec: LookSpec) => unknown, tail: string): string => `scenes/${beat.scene}.json#${all.find(([, s]) => s && test(s) !== undefined)?.[0] ?? ''}${tail}`;
@@ -63,7 +72,7 @@ export function tuner(bundle: Bundle, parts: Parts) {
     for (const [i, toy] of (look.toys ?? []).entries()) { const [x, y] = lens.out([toy[0], toy[1]]), q = toy[2] / lens.height; if (meets(x - q * h / w, y - q, x + q * h / w, y + q)) out.push({ kind: 'toy', id: toy[3], path: where(s => s.toys, `/toys/${i}`) }) }
     const at = look.act?.['p'];
     if (look.act && (!Array.isArray(at) || (([x, y]) => meets(x - .06, y - .08, x + .06, y + .08))(lens.out(at as [number, number])))) out.push({ kind: 'act', id: look.act.id, path: where(s => s.act, '/act') });
-    for (const [id, hero] of Object.entries(look.cast).reverse()) { const half = hero.height * ratio(`hero/${id}.${hero.mood}`) * h / w / 2; if (meets(hero.x - half, 1 + hero.y - hero.height, hero.x + half, 1 + hero.y)) out.push({ kind: 'hero', id, path: where(s => s.cast?.[id], `/cast/${id}`) }) }
+    for (const [id, hero] of Object.entries(look.cast).reverse()) { const half = hero.height * ratio(`hero/${id}.${hero.mood}`) * h / w / 2, foot = 1 + hero.y - rise(hero, lift); if (meets(hero.x - half, foot - hero.height, hero.x + half, foot)) out.push({ kind: 'hero', id, path: where(s => s.cast?.[id], `/cast/${id}`), x: hero.x, y: hero.y, height: hero.height }) }
     for (const [i, fx] of look.fx.entries()) out.push({ kind: 'fx', id: fx.id, path: where(s => s.fx, `/fx/${i}`) });
     out.push({ kind: 'background', id: look.bg, path: where(s => s.bg, '/bg') });
     return out;

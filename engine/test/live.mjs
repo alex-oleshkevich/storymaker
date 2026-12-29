@@ -10,9 +10,9 @@ import { build, read, serve } from '../tools/sm.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), BOX = join(ROOT, 'dist/.live'), MEDIA = join(BOX, 'media');
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a]);
 const LOOK = { id: 'x', languages: ['ru'], language: 'ru', chapters: [], endings: [], credits: [], panels: [] };
-function story(name, { ink, scenes, files, theme = {}, strings = {}, more = {} }) {
+function story(name, { ink, scenes, files, theme = {}, strings = {}, heroes = {}, more = {} }) {
   const dir = join(BOX, 'stories', name), put = (f, v) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), typeof v === 'string' ? v : JSON.stringify(v)) };
-  put('main.ink', ink); put('strings/ru.json', { 'story.title': `Проба ${name}`, ...strings }); put('heroes.json', {}); put('story.json', { ...LOOK, id: name, title: { scene: Object.keys(scenes)[0] }, ...more });
+  put('main.ink', ink); put('strings/ru.json', { 'story.title': `Проба ${name}`, ...strings }); put('heroes.json', heroes); put('story.json', { ...LOOK, id: name, title: { scene: Object.keys(scenes)[0] }, ...more });
   put('assets.json', { from: '../../media', sounds: '../../../../../reference/stories/snd', fonts: '../../../../../reference/stories/fonts', files });
   put('theme.json', { colors: { paper: '#f6eedc', ink: '#2a2119', accent: '#b3361f', mark: '#d98a1f' }, fonts: { text: 'Literata, serif', title: 'Oranienbaum, serif' }, ...theme });
   for (const [id, s] of Object.entries(scenes)) put(`scenes/${id}.json`, { format: 1, id, ...s });
@@ -57,16 +57,21 @@ test('сборник открывает сказку с карты и возвр
   await p.close();
 });
 
-test('студия ведёт историю по каналу', async () => {
-  const dir = story('studio', { ink: '#scene:a\nРаз. #id:r1\nДва. #id:r2\n#scene:b\nТри. #id:r3\n-> END\n', scenes: { a: { bg: 'bg/a', fx: [{ id: 'rain', power: .3 }], toys: [[.5, .5, .2, 'glow']] }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+async function studio(dir, w, h) {
   const out = `${dir}-web`; await build(dir, out);
-  writeFileSync(join(out, 'studio.html'), `<iframe src="index.html" style="width:900px;height:600px"></iframe><script>
+  writeFileSync(join(out, 'studio.html'), `<iframe src="index.html" style="width:${w}px;height:${h}px"></iframe><script>
     const f = document.querySelector('iframe'), wait = new Map(), events = window.events = []; let n = 0;
     f.onload = () => { const { port1, port2 } = new MessageChannel(); port1.onmessage = e => { if (e.data.event) return events.push(e.data); wait.get(e.data.id)(e.data) }; window.call = (cmd, more) => new Promise(r => { wait.set(++n, r); port1.postMessage({ id: n, cmd, ...more }) }); f.contentWindow.postMessage({ storymaker: 'connect' }, '*', [port2]) };
   </script>`);
   const site = await serve(out), b = await open(site.url, {}).catch(e => { throw e }), p = b.page;
   await p.goto(`${site.url}studio.html`); await until(p, () => window.events.some(e => e.event === 'ready'));
   const call = (cmd, more) => p.evaluate(([c, m]) => window.call(c, m), [cmd, more]);
+  return { p, b, site, call };
+}
+
+test('студия ведёт историю по каналу', async () => {
+  const dir = story('studio', { ink: '#scene:a\nРаз. #id:r1\nДва. #id:r2\n#scene:b\nТри. #id:r3\n-> END\n', scenes: { a: { bg: 'bg/a', fx: [{ id: 'rain', power: .3 }], toys: [[.5, .5, .2, 'glow']] }, b: { bg: 'bg/b' } }, files: { 'bg/a': 'a.png', 'bg/b': 'b.png' } });
+  const { p, b, site, call } = await studio(dir, 900, 600);
   assert.equal((await call('open', { beat: 'r2', seed: 3 })).ok, true);
   await until(p, () => window.events.some(e => e.event === 'at' && e.data.beat === 'r2'));
   await p.waitForTimeout(800);
@@ -84,6 +89,25 @@ test('студия ведёт историю по каналу', async () => {
   await call('seek', { u: 2 }); await until(p, () => window.events.some(e => e.event === 'at' && e.data.beat === 'r3'));
   assert.ok(await p.evaluate(() => window.events.some(e => e.event === 'save')));
   assert.equal((await call('нет')).ok, false);
+  assert.deepEqual(b.errors, []);
+  await b.browser.close(); site.close();
+});
+
+test('«Указать» на узком экране находит лицо, варианты и громкость', async () => {
+  const dir = story('point', { ink: '#scene:a\nanna: Раз. #id:r1\nКуда? #id:r2\n+ [Туда #id:q1] Там. #id:r3\n+ [Сюда #id:q2] Тут. #id:r4\n- -> END\n', scenes: { a: { bg: 'bg/a', driver: 'click', cast: { anna: { x: .4, height: .6 } }, sound: { rain: .3, music: ['mbox', .2] }, tall: { sound: { rain: .1 } } } }, files: { 'bg/a': 'a.png' }, theme: { sound: { wind: .4 } }, heroes: { anna: { name: 'Анна', color: '#b3361f', mood: 'calm', moods: { calm: 'b.png' } } } });
+  const { p, b, site, call } = await studio(dir, 358, 472), inner = p.frames()[1], pick = async (x, y) => (await call('pick', { x, y })).result;
+  await call('open', { beat: 'r1' }); await inner.waitForFunction(() => window.__sm.state().settled && window.__sm.game.lift > .15); await p.waitForTimeout(1500);
+  const top = 1 - .6 - await inner.evaluate(() => window.__sm.game.lift);
+  assert.deepEqual((await pick(.4 * 358, (top + .03) * 472))[0], { kind: 'hero', id: 'anna', path: 'scenes/a.json#/cast/anna', x: .4, y: 0, height: .6 });
+  assert.ok(!(await pick(.4 * 358, (top - .03) * 472)).some(i => i.kind === 'hero'));
+  const text = await inner.evaluate(() => { const r = document.querySelector('.sm-card:not(.off) .text p').getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2] });
+  assert.equal((await pick(...text))[0].kind, 'text');
+  assert.deepEqual((await call('knobs')).result.map(k => [k.name, k.path, k.value]), [['rain.power', 'scenes/a.json#/tall/sound/rain', .1], ['mbox.power', 'scenes/a.json#/sound/music/1', .2], ['wind.power', 'theme.json#/sound/wind', .4]]);
+  await call('tune', { param: 'scenes/a.json#/sound/music/1', value: .7 }); assert.equal((await call('knobs')).result[1].value, .7);
+  await call('open', { beat: 'r2' }); await inner.waitForSelector('.sm-choice:not(.off) .opt');
+  const last = await inner.evaluate(() => { const r = [...document.querySelectorAll('.sm-choice:not(.off) .opt')].at(-1).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] });
+  const [item] = await pick(...last); assert.deepEqual([item.kind, item.id], ['text', 'r2']);
+  assert.equal((await call('state')).result.language, 'ru'); assert.ok(await p.evaluate(() => window.events.some(e => e.event === 'at' && e.data.language === 'ru')));
   assert.deepEqual(b.errors, []);
   await b.browser.close(); site.close();
 });

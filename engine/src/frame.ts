@@ -35,13 +35,15 @@ function blendFx(a: Use[], b: Use[], t: number): Use[] {
   });
 }
 
+export const rise = (hero: Hero, lift: number): number => Math.min(lift, Math.max(0, .97 - hero.height));
+
 function heroes(a: Look, b: Look, t: number, whoA: string, whoB: string, lift: number): HeroState[] {
   const lit = (look: Look, who: string, id: string): number => !who || !look.cast[who] || who === id ? 1 : .7;
   return [...new Set([...Object.keys(a.cast), ...Object.keys(b.cast)])].slice(0, 3).map(id => {
     const x = a.cast[id], y = b.cast[id], from = (x ?? y) as Hero, to = (y ?? x) as Hero;
     return {
       id, from: `hero/${id}.${from.mood}`, to: `hero/${id}.${to.mood}`, t: from.mood === to.mood ? 1 : smooth(t * 1.6 - .3),
-      hero: { x: mix(from.x, to.x, t), y: mix(from.y, to.y, t) - Math.min(lift, Math.max(0, .97 - to.height)), height: mix(from.height, to.height, t), mood: to.mood },
+      hero: { x: mix(from.x, to.x, t), y: mix(from.y, to.y, t) - rise(to, lift), height: mix(from.height, to.height, t), mood: to.mood },
       alpha: x && y ? 1 : x ? 1 - smooth(t * 2) : smooth(t * 2 - 1), light: mix(lit(a, whoA, id), lit(b, whoB, id), t),
     };
   });

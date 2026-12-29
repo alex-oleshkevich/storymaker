@@ -507,7 +507,7 @@ export function player(root: HTMLElement, bundle: Bundle, parts: Parts, words: I
     seek(to: number): void { if (tape) seek(to) },
     get ahead() { return tape ? ahead() - cur : 0 },
     skip(): void { if (tape) seek(ahead()) },
-    lens: () => lensAt(cur), get tall() { return tall() },
+    lens: () => lensAt(cur), get lift() { return scene.lift }, get tall() { return tall() },
     refresh(): void { if (tape) { const n = Math.round(ride?.n ?? cur); rebuild(); ride = null; cur = -1; pos = u = n } else title() },
     stop(): void { stopRun() }, demo(): void { run?.demo() }, get acting() { return !!run && (runGame || !cleared.has(beat()?.id ?? '')) },
     want(goal: string): Aim & { kind: string } {

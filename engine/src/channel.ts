@@ -16,11 +16,12 @@ export function channel({ game, screens, tune, open, change, settings }: Links) 
     const b = beat(), look = game.looks[game.at], root = document.querySelector('.sm')?.getBoundingClientRect();
     if (!b || !look || !root) return [];
     const [x0, y0, x1, y1] = Array.isArray(c['rect']) ? c['rect'].map(Number) as [number, number, number, number] : [Number(c['x']), Number(c['y']), Number(c['x']), Number(c['y'])];
-    const cards = [...document.querySelectorAll<HTMLElement>('.sm-card:not(.off), .sm-form:not(.off) > *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.left <= x1 + root.left && r.right >= x0 + root.left && r.top <= y1 + root.top && r.bottom >= y0 + root.top });
+    const box = (e: HTMLElement): DOMRect => { if (!e.matches('.sm-card')) return e.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect() };
+    const cards = [...document.querySelectorAll<HTMLElement>('.sm-card:not(.off), .sm-choice:not(.off) .opt, .sm-form:not(.off) > *')].filter(e => { const r = box(e); return r.width && r.left <= x1 + root.left && r.right >= x0 + root.left && r.top <= y1 + root.top && r.bottom >= y0 + root.top });
     const text: Item[] = cards.length ? [{ kind: 'text', id: b.id, path: `main.ink#${b.id}` }] : [];
-    return [...text, ...tune.pick(b, look, game.lens(), a => game.gl?.ratio(a) ?? .74, [root.width, root.height], [x0 / root.width, y0 / root.height, x1 / root.width, y1 / root.height])];
+    return [...text, ...tune.pick(b, look, game.lens(), game.lift, a => game.gl?.ratio(a) ?? .74, [root.width, root.height], [x0 / root.width, y0 / root.height, x1 / root.width, y1 / root.height])];
   }
-  const state = (): Record<string, unknown> => { const b = beat(), s = game.debug(); return { scene: s.scene, beat: b?.id, u: s.u, gate: b?.gate, gates: game.tape?.decisions ?? [], seed: game.tape?.seed, vars: b?.vars, sounds: game.sound.playing(), screen: s.screen, paused: game.paused, tune: tune.touched } };
+  const state = (): Record<string, unknown> => { const b = beat(), s = game.debug(); return { scene: s.scene, beat: b?.id, u: s.u, gate: b?.gate, gates: game.tape?.decisions ?? [], seed: game.tape?.seed, vars: b?.vars, sounds: game.sound.playing(), screen: s.screen, language: document.documentElement.lang, paused: game.paused, tune: tune.touched } };
 
   const COMMANDS: Record<string, (c: Call) => unknown> = {
     open(c) { open((c['gates'] ?? []) as Decision[], c['beat'] as string | number | undefined, Number(c['seed'] ?? 1)); return state() },
