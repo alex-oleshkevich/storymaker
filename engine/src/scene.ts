@@ -73,7 +73,7 @@ export function looksOf(bundle: Bundle, beats: Beat[], tall: boolean, from = 0, 
     const key = beat.variant ? `${beat.scene}.${beat.variant}` : beat.scene, prev = out[i - 1], same = prev?.key === key;
     const listed: Record<string, CastSpec | null> = { ...spec.cast };
     if (same) for (const id of Object.keys(prev.cast)) listed[id] ??= id in listed ? null : {};
-    if (beat.who && !beat.off && heroes[beat.who] && listed[beat.who] === undefined) listed[beat.who] = {};
+    if (beat.who && !beat.off && Object.keys(heroes[beat.who]?.moods ?? {}).length && listed[beat.who] === undefined) listed[beat.who] = {};
     const here = Object.entries(listed).filter((e): e is [string, CastSpec] => e[1] !== null).slice(-3);
     const slots = (tall ? TALL_SLOTS : SLOTS)[here.length] ?? [];
     const cast: Record<string, Hero> = {};

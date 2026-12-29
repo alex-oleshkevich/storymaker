@@ -90,7 +90,7 @@ test('вид: вариант, реплика, высокий экран, при�
   const tape = new Tape(ink, 1);
   tape.choose('c3fa');
   const bundle = {
-    theme: { colors: {}, fonts: {}, sound: { wind: .2 } }, heroes: { vera: { name: 'v', color: '', moods: {}, mood: 'calm' }, conductor: { name: 'c', color: '', moods: {}, mood: 'calm' } },
+    theme: { colors: {}, fonts: {}, sound: { wind: .2 } }, heroes: { vera: { name: 'v', color: '', moods: { calm: 'v.webp' }, mood: 'calm' }, conductor: { name: 'c', color: '', moods: { calm: 'c.webp' }, mood: 'calm' } },
     scenes: {
       stop: { format: 1, id: 'stop', x: .3, tall: { x: .6 }, sound: { wind: null, rain: .4 } },
       tram: { format: 1, id: 'tram', cast: { vera: { x: .2 } }, beats: { r9d4: { z: 1.2 } } },
@@ -100,6 +100,8 @@ test('вид: вариант, реплика, высокий экран, при�
   const wide = looksOf(bundle, tape.beats, false), tall = looksOf(bundle, tape.beats, true);
   assert.deepEqual([wide[0]?.x, tall[0]?.x, wide[0]?.sound], [.3, .6, { wind: null, rain: .4 }]);
   assert.deepEqual([wide[1]?.z, Object.keys(wide[1]?.cast ?? {})], [1.2, ['vera', 'conductor']]);
+  const voice = { ...bundle, heroes: { ...bundle.heroes, conductor: { name: 'c', color: '', moods: {}, mood: '' } } };
+  assert.deepEqual(Object.keys(looksOf(voice, tape.beats, false)[1]?.cast ?? {}), ['vera'], 'без портрета герой только говорит');
   assert.equal(wide[2]?.fx[0]?.['power'], .5);
   assert.equal(wide[2]?.cast['vera']?.mood, 'sad');
   assert.equal(segmentsOf(wide).length, 3);
