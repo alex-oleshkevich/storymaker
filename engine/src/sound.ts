@@ -18,7 +18,6 @@ const RESERVED = new Set(['music', 'spots', 'pulse', 'hit']);
 const WINDOW = Array.from({ length: 9 }, (_, i) => ({ d: -.4 + .8 * i / 8, w: Math.sin(Math.PI * (i + 1) / 10) ** 2 }));
 const ROOM = 64e6;
 const TOTAL = WINDOW.reduce((a, k) => a + k.w, 0);
-const UP = Float32Array.from({ length: 65 }, (_, i) => Math.sin(i / 64 * Math.PI / 2)), DOWN = UP.slice().reverse();
 
 export function mixAt(looks: Look[], v: number, base: SoundSpec = {}): Mix {
   const M: Mix = { bed: {}, pulse: {}, spots: {}, rate: 0 };
@@ -111,7 +110,9 @@ export function sound(catalog: Bundle['sounds'], state: SoundState, events: { li
       return;
     }
     const l = Math.min(len * rnd(.8, 1.2), b.duration - .1), x = Math.min(3.2, l / 3);
-    g.gain.setValueCurveAtTime(UP, t, d.next < now - 1 ? Math.min(.8, x) : x); g.gain.setValueCurveAtTime(DOWN, t + l - x, x);
+    const up = d.next < now - 1 ? Math.min(.8, x) : x, n = Math.ceil(l / up * 32);
+    // Two curves would overlap and throw when t is already past: the browser moves the first one to the present.
+    g.gain.setValueCurveAtTime(Float32Array.from({ length: n + 1 }, (_, i) => Math.sin(Math.min(1, i / n * l / up, (1 - i / n) * l / x) * Math.PI / 2)), t, l);
     s.start(t, rnd(0, b.duration - l), l); d.next = t + l - x;
   }
   function ahead(u: number): void {

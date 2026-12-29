@@ -245,6 +245,22 @@ test('длинное имя не выталкивает меню с титула
   await close();
 });
 
+test('звук не ломается, когда страница проспала', async () => {
+  const dir = story('late', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/a', sound: { fire: .5 } } }, files: { 'bg/a': 'a.png' } });
+  mkdirSync(join(dir, 'snd')); cpSync(join(ROOT, '../reference/stories/snd/fire.mp3'), join(dir, 'snd/fire.mp3')); writeFileSync(join(dir, 'snd/index.json'), '{"fire":{"bed":3}}');
+  writeFileSync(join(dir, 'assets.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'assets.json'), 'utf8')), sounds: 'snd' }));
+  const { page: p, errors, close } = await page(dir);
+  await p.evaluate(() => {
+    const real = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime').get, start = AudioBufferSourceNode.prototype.start;
+    Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get() { return Math.max(0, real.call(this) - 4) } });
+    window.long = 0; AudioBufferSourceNode.prototype.start = function (...a) { if (a[2] > 1) window.long++; return start.apply(this, a) };
+    window.__sm.open([], 0, 7); window.__sm.game.sound.start();
+  });
+  await p.waitForTimeout(5000); await p.evaluate(() => window.__sm.jump(1)); await p.waitForTimeout(4000);
+  assert.deepEqual([...new Set(errors)].map(e => e.slice(0, 200)), []); assert.ok(await p.evaluate(() => window.long) > 0, 'звук не начался');
+  await close();
+});
+
 test('история не читает и не трогает чужие файлы', async () => {
   const base = { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }, prey = join(BOX, 'prey');
   mkdirSync(prey, { recursive: true }); writeFileSync(join(prey, 'secret.json'), '{"key":"тайна"}'); writeFileSync(join(prey, 'main.ink'), 'Чужая строка\n»: да\n«Нет»\n');
