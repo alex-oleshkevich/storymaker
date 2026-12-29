@@ -40,8 +40,9 @@ export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {
     if (s.w.kind === 'game' || s.w.kind === 'act') {
       const tale = page.frames().find(f => f !== page.mainFrame());
       if (tale) { await tale.waitForFunction(() => window.__sm); await tale.evaluate(() => parent.postMessage({ storymaker: 'back' }, '*')); await wait(page, 300); continue }
+      if (down && !s.w.down) { down = false; await page.mouse.up() }
       if (s.w.x || s.w.y) await page.mouse.move(s.w.x, s.w.y);
-      if (s.w.down !== down) { down = s.w.down; await (down ? page.mouse.down() : page.mouse.up()) }
+      if (!down && s.w.down) { down = true; await page.mouse.down() }
       if (s.run?.game && plan.length && s.gate?.done) plan.shift();
       await wait(page, 16);
       continue;

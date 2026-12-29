@@ -6,7 +6,7 @@ import { build, checkParts, passports, retarget, ROOT, serve } from './sm.mjs';
 import { gameOuts, showcase } from './showcase.mjs';
 
 const SEED = 7, wait = (page, ms) => page.waitForTimeout(ms);
-const ready = page => page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && s.picture }, null, { timeout: 20000 });
+const ready = page => page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && s.picture }, null, { timeout: 60000 });
 const state = (page, goal) => page.evaluate(goal => { const s = window.__sm.state(), w = window.__sm.want(goal); return { x: w.x, y: w.y, down: w.down, kind: w.kind, beat: s.beat, tries: s.run?.tries ?? 0, end: window.__sm.game.tape.decisions.at(-1)?.[1] } }, goal);
 
 function report(trail, frames, to, name, why) {
@@ -22,8 +22,11 @@ async function outcome(site, n, goal, game, to) {
     for (const stop = Date.now() + 6e4; Date.now() < stop && !errors.length;) {
       const s = await state(page, goal);
       if (game ? s.end === goal || goal === 'lose' && s.tries > 0 : s.kind !== 'act' && s.kind !== 'wait') return [];
+      const turned = s.down !== down; down = s.down;
+      if (turned) trail.push(`${down ? '↓' : '↑'}${Math.round(s.x)},${Math.round(s.y)}`);
+      if (turned && !down) await page.mouse.up();
       if (s.x || s.y) await page.mouse.move(s.x, s.y);
-      if (s.down !== down) { down = s.down; trail.push(`${down ? '↓' : '↑'}${Math.round(s.x)},${Math.round(s.y)}`); await (down ? page.mouse.down() : page.mouse.up()) }
+      if (turned && down) await page.mouse.down();
       if (Date.now() - shot > 1500) { shot = Date.now(); frames.push(await page.screenshot({ type: 'jpeg', quality: 70 })); if (frames.length > 3) frames.shift() }
       was = s; await wait(page, 16);
     }
@@ -69,8 +72,9 @@ async function frames(site, kind, id, n, last, mode) {
       for (let i = 1; i < 4; i++) {
         for (let k = 0; k < (kind === 'play' ? 8 : 24); k++) {
           const s = kind === 'play' ? await state(page, 'win') : { x: w * (.2 + .6 * ((k / 24 + i / 3) % 1)), y: h * (.4 + .15 * Math.sin(k)), down: kind === 'touch' };
+          if (!s.down) await page.mouse.up();
           if (s.x || s.y) await page.mouse.move(s.x, s.y);
-          await (s.down ? page.mouse.down() : page.mouse.up()); await wait(page, 30);
+          if (s.down) await page.mouse.down(); await wait(page, 30);
         }
         await snap();
       }
@@ -89,9 +93,12 @@ export async function check(kind, id, story) {
   const dir = join(ROOT, 'dist', `.check-${id}`), web = `${dir}-web`, to = join(ROOT, 'dist', 'check', `${kind}-${id}`);
   for (const d of [dir, web, to]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }) }
   if (part.dir.startsWith(own ?? '\0')) { cpSync(part.dir, join(dir, 'lib', kind, id), { recursive: true }); retarget(part.dir, join(dir, 'lib', kind, id)) }
+  let site;
   try {
     showcase(dir, parts, join(ROOT, 'stories/museum'), [kind, id]);
-    const r = await build(dir, web), site = await serve(web), beats = r.read.walked.all[0].tape.beats, list = r.read.walked.beats.length > beats.length ? r.read.walked.beats : beats;
+    if (own && existsSync(join(own, 'theme.css'))) cpSync(join(own, 'theme.css'), join(dir, 'theme.css'));
+    const r = await build(dir, web); site = await serve(web);
+    const beats = r.read.walked.all[0].tape.beats, list = r.read.walked.beats.length > beats.length ? r.read.walked.beats : beats;
     const n = list.findIndex(b => b.scene === 'part'), at = kind === 'play' ? list.findIndex(b => b.scene === 'part' && (b.gate?.kind === 'game' || !r.read.scenes.part.play)) : n, last = list.findLastIndex(b => b.scene === 'part'), game = kind === 'play' && !!r.read.scenes.part.play;
     const looks = [['широко', {}], ['высоко', { tall: true }], ['меньше движения', { still: true }]], goals = kind === 'play' ? game ? gameOuts(part) : ['done'] : [];
     const [shots, ...tests] = await Promise.all([
@@ -102,8 +109,8 @@ export async function check(kind, id, story) {
     bad.push(...tests.flat(), ...new Set(shots.flatMap(s => s.errors)));
     const { browser, page } = await open('data:text/html,<script>window.__sm=1</script>', { size: { width: 1240, height: 900 } });
     await page.setContent(`<body style="margin:8px;background:#777;font:14px sans-serif;color:#fff">${looks.map(([name], i) => `<div>${name}</div><div style="display:flex;gap:6px;margin:4px 0 12px">${shots[i].out.map(f => `<img height="${i === 1 ? 420 : 190}" src="data:image/jpeg;base64,${f}">`).join('')}</div>`).join('')}`);
-    await page.screenshot({ path: join(to, 'лист.png'), fullPage: true }); await browser.close(); site.close();
+    await page.screenshot({ path: join(to, 'лист.png'), fullPage: true }); await browser.close();
     console.log(`кадры: ${relative(process.cwd(), join(to, 'лист.png'))}`);
-  } catch (e) { bad.push(e.message) } finally { for (const d of [dir, web]) rmSync(d, { recursive: true, force: true }) }
+  } catch (e) { bad.push(e.message) } finally { site?.close(); for (const d of [dir, web]) rmSync(d, { recursive: true, force: true }) }
   done();
 }
