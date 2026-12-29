@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { open } from './bot.mjs';
 import { build, checkParts, passports, retarget, ROOT, serve } from './sm.mjs';
-import { gameOuts, showcase } from './showcase.mjs';
+import { gameOuts, showcase, trial } from './showcase.mjs';
 
 const SEED = 7, wait = (page, ms) => page.waitForTimeout(ms);
 const ready = page => page.waitForFunction(() => { const s = window.__sm.state(); return s.settled && s.picture }, null, { timeout: 60000 });
@@ -93,11 +93,9 @@ export async function check(kind, id, story) {
   if (bad.length || kind === 'theme' || part.nested) return done();
   const dir = join(ROOT, 'dist', `.check-${id}`), web = `${dir}-web`, to = join(ROOT, 'dist', 'check', `${kind}-${id}`);
   for (const d of [dir, web, to]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }) }
-  if (part.dir.startsWith(own ?? '\0')) { cpSync(part.dir, join(dir, 'lib', kind, id), { recursive: true }); retarget(part.dir, join(dir, 'lib', kind, id)) }
   let site;
   try {
-    showcase(dir, parts, join(ROOT, 'stories/museum'), [kind, id]);
-    if (own && existsSync(join(own, 'theme.css'))) cpSync(join(own, 'theme.css'), join(dir, 'theme.css'));
+    if (own) { trial(dir, parts, [kind, id], own); if (part.dir.startsWith(own)) retarget(part.dir, join(dir, 'lib', kind, id)) } else showcase(dir, parts, join(ROOT, 'stories/museum'), [kind, id]);
     const r = await build(dir, web); site = await serve(web);
     const beats = r.read.walked.all[0].tape.beats, list = r.read.walked.beats.length > beats.length ? r.read.walked.beats : beats;
     const n = list.findIndex(b => b.scene === 'part'), at = kind === 'play' ? list.findIndex(b => b.scene === 'part' && (b.gate?.kind === 'game' || !r.read.scenes.part.play)) : n, last = list.findLastIndex(b => b.scene === 'part'), game = kind === 'play' && !!r.read.scenes.part.play;

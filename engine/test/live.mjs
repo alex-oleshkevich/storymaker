@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { open } from '../tools/bot.mjs';
-import { build, read, serve } from '../tools/sm.mjs';
+import { build, passports, read, serve } from '../tools/sm.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), BOX = join(ROOT, 'dist/.live'), MEDIA = join(BOX, 'media');
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a]);
@@ -156,6 +156,7 @@ test('линтер ловит то, что ломает историю', async (
   assert.match(await bad('pale', { theme: { colors: { paper: '#ffffff', ink: '#bbbbbb', accent: '#b3361f', mark: '#d98a1f' } } }), /контраст/);
   assert.match(await bad('dusty', { scenes: { a: { bg: 'bg/a', fx: ['snow', 'rain'] } } }), /частицами больше одного/);
   assert.match(await bad('movie', { files: { 'bg/a': { src: 'a.png', video: 'long.mp4' } } }), /можно до 8[\s\S]*есть звук/);
+  assert.match(await bad('mute', { scenes: { a: { bg: 'bg/a', act: 'taps' } } }), /strings\/ru.json: нет taps.word/);
   assert.match(await bad('stub', { ink: '#scene:a\n#about: море\n… #stub #id:r1\n-> END\n' }), /заглушка/);
 });
 
@@ -168,6 +169,36 @@ test('проверка находит реплики, которые завис�
   assert.deepEqual(bad, []);
   for (const id of ['r3', 'r4']) assert.ok(walked.all.some(r => r.tape.beats.some(b => b.id === id)), id);
   assert.deepEqual(walked.unseen, ['r5']); assert.match(warn.join(), /не нашёл пути к репликам r5/);
+});
+
+test('деталь истории проверяется на её картинках и с её параметрами', async () => {
+  const dir = story('own', { ink: '#scene:a\nСлово. #id:r1\n>>> game knock #id:g1\n+ [да #out:win]\n+ [нет #out:lose]\n- Два. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a', z: 1.2, play: { knock: { count: 5 } } } }, files: { 'bg/a': 'a.png' }, strings: { 'taps.word': 'Стук' } });
+  cpSync(join(ROOT, 'lib/play/taps'), join(dir, 'lib/play/knock'), { recursive: true });
+  const at = join(dir, 'lib/play/knock'), pass = JSON.parse(readFileSync(join(at, 'part.json'), 'utf8'));
+  writeFileSync(join(at, 'part.json'), JSON.stringify({ ...pass, id: 'knock' }));
+  writeFileSync(join(at, 'part.ts'), readFileSync(join(at, 'part.ts'), 'utf8').replace('h.done()', "h.done(v ? 'win' : 'lose')"));
+  const to = join(BOX, 'stories', '.own'), { trial } = await import('../tools/showcase.mjs');
+  trial(to, passports(dir), ['play', 'knock'], dir);
+  const r = await read(to), { bg, z, play } = r.scenes.part;
+  assert.deepEqual([r.bad, bg, z, play], [[], 'bg/a', 1.2, { knock: { count: 5 } }]);
+  assert.deepEqual(r.walked.beats.find(b => b.gate?.kind === 'game').gate.outs.map(o => o.id), ['win', 'lose']);
+});
+
+test('быстрые касания не выбирают ответ, которого ещё не видно', async () => {
+  const dir = story('hasty', { ink: '#scene:a\nРаз. #id:r1\nДва. #id:r2\n+ [Да #id:c1]\n+ [Нет #id:c2]\n- Три. #id:r3\n-> END\n', scenes: { a: { bg: 'bg/a', driver: 'click' } }, files: { 'bg/a': 'a.png' } });
+  const made = () => p.evaluate(() => window.__sm.game.tape.decisions.length);
+  const { page: p, close } = await page(dir, { tall: true, still: true });
+  await p.evaluate(() => window.__sm.open([], 1, 7));
+  const spot = await p.waitForFunction(() => { const r = document.querySelector('.sm-choice .opt')?.getBoundingClientRect(); return r?.width ? [r.x + r.width / 2, r.y + r.height / 2] : null }).then(h => h.jsonValue());
+  await p.evaluate(([x, y]) => new Promise(done => {
+    const box = document.querySelector('.sm-choice'), tap = () => { if (box.classList.contains('off')) return requestAnimationFrame(tap); requestAnimationFrame(() => { document.elementFromPoint(x, y).click(); done() }) };
+    tap();
+  }), spot);
+  await p.waitForTimeout(500);
+  assert.equal(await made(), 0, 'касание раньше времени');
+  await p.click('.sm-choice:not(.off) .opt[data-id=c1]');
+  await until(p, () => window.__sm.game.tape.decisions.length === 1);
+  await close();
 });
 
 test('история не читает и не трогает чужие файлы', async () => {
@@ -186,7 +217,7 @@ test('история не читает и не трогает чужие фай�
   await fails('x-dir', {}, /assets\.json sounds: путь ведёт/, dir => { put(prey, 'index.json', '{}'); point(dir, { sounds: '../../prey' }) });
   await fails('x-link', {}, /more\.ink: ссылка ведёт/, dir => symlinkSync(join(prey, 'main.ink'), join(dir, 'more.ink')));
   const code = JSON.parse(readFileSync(join(ROOT, 'lib/play/taps/part.json'), 'utf8'));
-  await fails('x-code', { scenes: { a: { bg: 'bg/a', act: { ...code.example, id: 'spy' } } } }, /деталь берёт файл за пределами/, dir => {
+  await fails('x-code', { strings: { 'taps.word': 'Стук' }, scenes: { a: { bg: 'bg/a', act: { ...code.example, id: 'spy' } } } }, /деталь берёт файл за пределами/, dir => {
     put(dir, 'lib/play/spy/part.json', JSON.stringify({ ...code, id: 'spy' })); put(dir, 'lib/play/spy/part.ts', "import key from '../../../../../prey/secret.json';\nexport default () => ({ tick() {}, want: () => key });\n");
   });
   assert.equal(readFileSync(join(prey, 'main.ink'), 'utf8'), 'Чужая строка\n»: да\n«Нет»\n');

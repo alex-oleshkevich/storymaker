@@ -174,6 +174,7 @@ export async function routes(ink, ids = [], limit = 400) {
   return { all, beats: [...beats.values()], unseen: [...left] };
 }
 
+const KEY = /^[a-z][\w-]*\.[a-z][\w.-]*$/;
 const tale = (dir, from) => existsSync(resolve(dir, from)) ? resolve(dir, from) : join(STORIES, from);
 export async function read(dir, strict = true) {
   const parts = passports(dir), bad = [], warn = [], story = json(join(dir, 'story.json'));
@@ -185,7 +186,7 @@ export async function read(dir, strict = true) {
   delete theme.use;
   if (existsSync(join(dir, 'theme.css'))) theme.css = readFileSync(join(dir, 'theme.css'), 'utf8');
   const used = { transition: new Set(), fx: new Set(), touch: new Set(), form: new Set(), play: new Set(), panel: new Set() };
-  const note = (use, kind, where) => { if (!use) return; checkUse(use, kind, parts, where, bad); used[kind].add(typeof use === 'string' ? use : use.id) };
+  const note = (use, kind, where) => { if (!use) return; checkUse(use, kind, parts, where, bad); const u = typeof use === 'string' ? { id: use } : use; used[kind].add(u.id); for (const [k, p] of Object.entries(parts[kind]?.[u.id]?.params ?? {})) { const v = u[k] ?? p.default; if (p.type === 'text' && KEY.test(v)) words.add(v); if (p.type === 'asset' && v) pics.add(v) } };
   const words = new Set(), pics = new Set(), cues = new Set(), foul = outsiders(dir, { story, art, heroes });
   if (foul.length) return { voices: {}, bad: [...bad, ...foul], warn, parts, story, ink, scenes, strings, lines, heroes, theme, art, from, used, pics, walked: null };
   const walk = (look, where) => {
@@ -235,7 +236,7 @@ export async function read(dir, strict = true) {
       if (b.who && !heroes[b.who]) bad.push(`${at}: нет героя ${b.who}`); else if (b.mood && !heroes[b.who].moods[b.mood]) bad.push(`${at}: у ${b.who} нет эмоции ${b.mood}`);
       if (b.id.startsWith('auto-')) bad.push(`${at}: нет номера, «${b.text}»`);
       if (strict && b.stub) bad.push(`${at}: заглушка`);
-      if (b.gate?.kind === 'game') { used.play.add(b.gate.game); if (!parts.play[b.gate.game]) bad.push(`${at}: нет игры ${b.gate.game}`); for (const o of b.gate.outs) if (/^\d+$/.test(o.id)) bad.push(`${at}: у исхода нет #out`) }
+      if (b.gate?.kind === 'game') { if (!used.play.has(b.gate.game) && parts.play[b.gate.game]) note(b.gate.game, 'play', at); if (!parts.play[b.gate.game]) bad.push(`${at}: нет игры ${b.gate.game}`); for (const o of b.gate.outs) if (/^\d+$/.test(o.id)) bad.push(`${at}: у исхода нет #out`) }
       if (b.gate?.kind === 'ending' && !(story.endings ?? []).some(e => e.id === b.gate.id && e.mood === b.gate.mood)) bad.push(`${at}: концовки ${b.gate.id}.${b.gate.mood} нет в story.json`);
       for (const f of b.facts) words.add(`fact.${f}`);
     }

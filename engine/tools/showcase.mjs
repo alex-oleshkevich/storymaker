@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
 const ART = ['wawel/cover', 'muzyka/listen', 'svityaz/moons', 'minotaur/ship', 'katok/cover', 'grunwald/cover', 'vdova/light', 'halshany/gallery', 'shapka/path', 'kot/party', 'vseslav/hors', 'skaryna/sun', 'stach/dawn', 'wawel/pop'];
 const FX = { water: 'svityaz/moons', fire: 'muzyka/fire', sway: 'muzyka/listen', flicker: 'stach/hall', fog: 'halshany/lake', stitch: 'muzyka/road', embers: 'vdova/smith', snow: 'kot/letter', rain: 'stach/storm', fireflies: 'svityaz/today', leaves: 'katok/road', petals: 'shapka/flowers', dust: 'halshany/bookold', bubbles: 'svityaz/flowers', flame: 'stach/corridor', blizzard: 'kot/letter', storm: 'svityaz/moons', hail: 'grunwald/storm', wind: 'shapka/path' };
@@ -13,8 +13,26 @@ const FORM = {
 };
 
 const WORDS = [['fly', 'Вылетает'], ['bounce', 'Прыгает'], ['roll', 'Катится'], ['slam', 'Бух!'], ['flip', 'Табло'], ['swirl', 'Воронка'], ['shatter', 'Вдребезги'], ['burst', 'Взрыв'], ['cut', 'Разрез'], ['dust', 'В пыль'], ['melt', 'Тает'], ['float', 'Шарики'], ['neon', 'Неон'], ['cipher', 'Шифр']];
-export const gameOuts = p => { const code = readFileSync(join(p.dir, 'part.ts'), 'utf8'), outs = [...new Set([...code.matchAll(/done\('(\w+)'\)/g)].map(m => m[1]))]; return outs.length ? outs.sort((a, b) => (b === 'win') - (a === 'win')) : ['win'] };
+export const gameOuts = p => { const code = readFileSync(join(p.dir, 'part.ts'), 'utf8'), outs = [...new Set([...code.matchAll(/done\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(w => w[1])))]; return outs.length ? outs.sort((a, b) => (b === 'win') - (a === 'win')) : ['win'] };
 const KNOBS = { 'fx.power': 'Сила', 'sound.power': 'Громкость', 'fx.size': 'Размер', 'fx.line': 'Линия воды', 'fx.width': 'Ширина', 'fx.height': 'Высота', 'fx.wind': 'Куда дует', 'fx.twister': 'Смерч', 'fx.ground': 'Земля', 'form.hold': 'Держится, с', 'fx.speed': 'Скорость', 'fx.alpha': 'Заметность', 'play.limit': 'Время, с', 'play.zoom': 'Приближение', 'play.miss': 'Штраф, с', 'play.help': 'Подсказка, с', 'form.size': 'Размер букв', 'form.pace': 'Пауза между именами', 'play.air': 'Запас воздуха', 'play.count': 'Сколько ударов', 'play.force': 'Сила качки', 'play.looks': 'Сколько раз смотрит', 'play.rounds': 'Раунды', 'play.sec': 'Секунды', 'play.show': 'Время показа', 'play.size': 'Размер', 'play.slip': 'Откат', 'play.steps': 'Шаги' };
+
+export function trial(dir, parts, [kind, id], own) {
+  const from = f => JSON.parse(readFileSync(join(own, f), 'utf8')), part = parts[kind][id], story = from('story.json'), art = from('assets.json'), lang = story.language, ink = readFileSync(join(own, 'main.ink'), 'utf8');
+  cpSync(own, dir, { recursive: true, filter: f => !['scenes', 'lines', 'voice', 'main.ink'].includes(relative(own, f)) });
+  mkdirSync(join(dir, 'scenes'));
+  const write = (f, v) => writeFileSync(join(dir, f), typeof v === 'string' ? v : JSON.stringify(v)), scenes = readdirSync(join(own, 'scenes')).filter(f => f.endsWith('.json')).map(f => [f.slice(0, -5), from(`scenes/${f}`)]);
+  const looks = (l, bg = l.bg) => [{ ...l, bg: l.bg ?? bg }, ...[l.tall, ...Object.values(l.variants ?? {}), ...Object.values(l.beats ?? {})].filter(Boolean).flatMap(x => looks(x, l.bg ?? bg))];
+  const uses = l => [...(l.fx ?? []), l.enter, l.touch, l.form, l.act, ...Object.entries(l.play ?? {}).map(([id, p]) => ({ id, ...p }))].find(u => u === id || u?.id === id);
+  const all = scenes.flatMap(([, s]) => looks(s)), home = all.find(l => l.bg && uses(l)), cover = scenes.find(([k]) => k === story.title.scene.split('.')[0])?.[1].bg, bg = home?.bg ?? cover ?? all.find(l => l.bg)?.bg, found = home ? uses(home) : part.example, spec = { ...(typeof found === 'string' ? {} : found), id };
+  const { x, y, z, win, frame, keep, tall } = home ?? {}, { id: _, ...params } = spec, game = kind === 'play' && (home ? !!home.play?.[id] : new RegExp(`>>> game ${id}\\b`).test(ink) || /done\('/.test(readFileSync(join(part.dir, 'part.ts'), 'utf8')));
+  const look = { transition: { enter: { sec: 2, ...spec } }, fx: { fx: [spec] }, touch: { touch: spec }, form: { form: spec }, play: game ? { play: { [id]: params } } : { act: { ...spec, stay: true } } }[kind] ?? {}, say = from(`strings/${lang}.json`)['story.title'];
+  for (const [k, s] of Object.entries({ from: { bg: cover ?? bg }, part: { bg, x, y, z, win, frame, keep, tall, driver: game ? 'click' : 'swipe', at: 'lb', ...look }, to: { bg } })) write(`scenes/${k}.json`, { format: 1, id: k, ...s });
+  write('main.ink', [...ink.split('\n').filter(l => /^\s*VAR /.test(l)), '#scene:from', `${say} #id:a`, '#scene:part', `${say} #id:p`, ...(game ? [`>>> game ${id} #id:g`, ...gameOuts(part).map(o => `+ [${o} #out:${o}]`), '-'] : []), '#scene:to', `${say} #id:z`, '-> END', ''].join('\n'));
+  const inside = to => !relative(own, to).startsWith('..'), move = p => { const to = resolve(own, p ?? '.'); return inside(to) ? relative(own, to) || '.' : relative(dir, to) };
+  const base = move(art.from), pic = f => { const to = resolve(own, art.from ?? '.', f); return inside(to) ? relative(resolve(dir, base), join(dir, relative(own, to))) : f };
+  write('assets.json', { ...art, from: base, sounds: move(art.sounds), fonts: move(art.fonts), files: Object.fromEntries(Object.entries(art.files).map(([k, v]) => [k, typeof v === 'string' ? pic(v) : Object.fromEntries(Object.entries(v).map(([n, x]) => [n, typeof x === 'string' ? pic(x) : x]))])) });
+  write('story.json', { ...story, languages: [lang], title: { scene: 'from' }, chapters: [], endings: [], tales: {}, panels: kind === 'panel' ? [{ id }] : [] });
+}
 
 export function showcase(dir, parts, museum, only) {
   if (!only) rmSync(dir, { recursive: true, force: true });
