@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,8 @@ const LOOK = { id: 'x', languages: ['ru'], language: 'ru', chapters: [], endings
 function story(name, { ink, scenes, files, theme = {}, strings = {}, heroes = {}, more = {} }) {
   const dir = join(BOX, 'stories', name), put = (f, v) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), typeof v === 'string' ? v : JSON.stringify(v)) };
   put('main.ink', ink); put('strings/ru.json', { 'story.title': `Проба ${name}`, ...strings }); put('heroes.json', heroes); put('story.json', { ...LOOK, id: name, title: { scene: Object.keys(scenes)[0] }, ...more });
-  put('assets.json', { from: '../../media', sounds: '../../../../../reference/stories/snd', fonts: '../../../../../reference/stories/fonts', files });
+  cpSync(MEDIA, join(dir, 'media'), { recursive: true });
+  put('assets.json', { from: 'media', sounds: '../../../../../reference/stories/snd', fonts: '../../../../../reference/stories/fonts', files });
   put('theme.json', { colors: { paper: '#f6eedc', ink: '#2a2119', accent: '#b3361f', mark: '#d98a1f' }, fonts: { text: 'Literata, serif', title: 'Oranienbaum, serif' }, ...theme });
   for (const [id, s] of Object.entries(scenes)) put(`scenes/${id}.json`, { format: 1, id, ...s });
   return dir;
@@ -156,6 +157,29 @@ test('линтер ловит то, что ломает историю', async (
   assert.match(await bad('dusty', { scenes: { a: { bg: 'bg/a', fx: ['snow', 'rain'] } } }), /частицами больше одного/);
   assert.match(await bad('movie', { files: { 'bg/a': { src: 'a.png', video: 'long.mp4' } } }), /можно до 8[\s\S]*есть звук/);
   assert.match(await bad('stub', { ink: '#scene:a\n#about: море\n… #stub #id:r1\n-> END\n' }), /заглушка/);
+});
+
+test('история не читает и не трогает чужие файлы', async () => {
+  const base = { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } }, prey = join(BOX, 'prey');
+  mkdirSync(prey, { recursive: true }); writeFileSync(join(prey, 'secret.json'), '{"key":"тайна"}'); writeFileSync(join(prey, 'main.ink'), 'Чужая строка\n»: да\n«Нет»\n');
+  const put = (dir, f, v) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), v) };
+  const fails = async (name, more, why, spoil = () => {}) => { const dir = story(name, { ...base, ...more }), out = join(BOX, `${name}-out`); spoil(dir); await assert.rejects(build(dir, out), why, name); assert.ok(!existsSync(join(out, 'index.html')), name) };
+  await fails('x-pic', { files: { 'bg/a': '../../../prey/secret.json' } }, /assets\.json bg\/a: путь ведёт/);
+  await fails('x-hero', { heroes: { eva: { name: 'Ева', color: '#b3361f', mood: 'calm', moods: { calm: '../../../prey/secret.json' } } } }, /heroes\.json eva\.calm: путь ведёт/);
+  await fails('x-tale', { more: { tales: { '../../../prey': '../x-pic' } } }, /story\.json: сказка \.\.\/\.\.\/\.\.\/prey, в имени/);
+  await fails('x-lang', { more: { languages: ['ru', '../en'] } }, /язык \.\.\/en/);
+  await fails('x-ink', { ink: `INCLUDE ../../prey/main.ink\n${base.ink}` }, /INCLUDE .* ведёт за пределы/);
+  const point = (dir, more) => writeFileSync(join(dir, 'assets.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'assets.json'), 'utf8')), ...more }));
+  await fails('x-snd', {}, /index\.json: звук \.\.\/\.\.\/evil/, dir => { put(dir, 'snd/index.json', '{"../../evil":{}}'); point(dir, { sounds: 'snd' }) });
+  await fails('x-font', {}, /fonts\.css: \.\.\/\.\.\/evil\.woff2/, dir => { put(dir, 'fonts/fonts.css', "@font-face{font-family:'Literata';src:url(../../evil.woff2)}"); point(dir, { fonts: 'fonts' }) });
+  await fails('x-dir', {}, /assets\.json sounds: путь ведёт/, dir => { put(prey, 'index.json', '{}'); point(dir, { sounds: '../../prey' }) });
+  await fails('x-link', {}, /more\.ink: ссылка ведёт/, dir => symlinkSync(join(prey, 'main.ink'), join(dir, 'more.ink')));
+  const code = JSON.parse(readFileSync(join(ROOT, 'lib/play/taps/part.json'), 'utf8'));
+  await fails('x-code', { scenes: { a: { bg: 'bg/a', act: { ...code.example, id: 'spy' } } } }, /деталь берёт файл за пределами/, dir => {
+    put(dir, 'lib/play/spy/part.json', JSON.stringify({ ...code, id: 'spy' })); put(dir, 'lib/play/spy/part.ts', "import key from '../../../../../prey/secret.json';\nexport default () => ({ tick() {}, want: () => key });\n");
+  });
+  assert.equal(readFileSync(join(prey, 'main.ink'), 'utf8'), 'Чужая строка\n»: да\n«Нет»\n');
+  assert.ok(existsSync(join(prey, 'secret.json')));
 });
 
 test('ядро играет историю с пустой библиотекой', async () => {

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BURSTS } from '../src/burst.ts';
 import { contrast, glyphs } from './glyphs.mjs';
@@ -13,9 +13,29 @@ const KINDS = ['transition', 'fx', 'touch', 'form', 'play', 'panel', 'theme'], C
 const json = file => { try { return JSON.parse(readFileSync(file, 'utf8')) } catch (e) { throw Error(`${relative(ROOT, file)}: ${e.message}`) } };
 const list = dir => existsSync(dir) ? readdirSync(dir).filter(x => !x.startsWith('.')).sort() : [];
 
+const ART = resolve(ROOT, '../reference/stories'), NAME = /^[\w-]+$/;
+const inside = (path, roots) => { const real = realpathSync(path); return roots.some(r => { if (!existsSync(r)) return false; const root = realpathSync(r); return real === root || real.startsWith(root + sep) }) };
+function noEscape(dir) {
+  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) { const path = join(e.parentPath, e.name); if (e.isSymbolicLink() && existsSync(path) && !inside(path, [dir])) throw Error(`${relative(ROOT, path)}: ссылка ведёт за пределы истории`) }
+}
+function outsiders(dir, { story, art, heroes }) {
+  const bad = [], from = resolve(dir, art.from ?? '.'), away = (path, where) => { const out = existsSync(path) && !inside(path, [dir, ART]); if (out) bad.push(`${where}: путь ведёт за пределы истории`); return out };
+  for (const lang of [story.language, ...story.languages]) if (!NAME.test(lang)) bad.push(`story.json: язык ${lang}, можно латиницу, цифры, _ и -`);
+  for (const [id, to] of Object.entries(story.tales ?? {})) {
+    if (!NAME.test(id)) bad.push(`story.json: сказка ${id}, в имени можно латиницу, цифры, _ и -`);
+    if (existsSync(tale(dir, to)) && !inside(tale(dir, to), [dirname(resolve(dir)), STORIES])) bad.push(`story.json: сказка ${id} лежит не рядом с историей`);
+  }
+  for (const [k, v] of Object.entries(art.files ?? {})) for (const f of typeof v === 'string' ? [v] : [v.src, v.depth, v.video]) if (f) away(join(from, f), `assets.json ${k}`);
+  for (const [id, h] of Object.entries(heroes)) for (const [mood, f] of Object.entries(h.moods ?? {})) away(join(from, f), `heroes.json ${id}.${mood}`);
+  const sounds = resolve(dir, art.sounds ?? '.'), fonts = resolve(dir, art.fonts ?? '.');
+  if (!away(sounds, 'assets.json sounds')) for (const k of Object.keys(json(join(sounds, 'index.json')))) if (!NAME.test(k)) bad.push(`index.json: звук ${k}, в имени можно латиницу, цифры, _ и -`);
+  if (!away(fonts, 'assets.json fonts')) for (const [, f] of readFileSync(join(fonts, 'fonts.css'), 'utf8').matchAll(/url\(([^)]*)\)/g)) if (!/^[\w-][\w.-]*$/.test(f)) bad.push(`fonts.css: ${f}, нужен файл рядом с fonts.css`);
+  return bad;
+}
 const FX = { speed: { type: 'number', min: 0, max: 3, default: 1, slider: 'fx.speed' }, alpha: { type: 'number', min: 0, max: 1, default: 1, slider: 'fx.alpha' } };
 export function passports(own) {
   const out = {};
+  if (own) noEscape(own);
   for (const base of [LIB, own && join(own, 'lib')].filter(Boolean)) for (const kind of KINDS) for (const id of list(join(base, kind))) {
     const dir = join(base, kind, id);
     if (existsSync(join(dir, 'part.json')) && base !== LIB && out[kind]?.[id]) throw Error(`${relative(ROOT, dir)}: деталь ${kind}/${id} уже есть в библиотеке, назовите свою иначе`);
@@ -69,7 +89,7 @@ export function checkParts(parts, only) {
 
 async function compileInk(dir, bad, draft) {
   const { Compiler, CompilerOptions } = await import('inkjs/full'), file = join(dir, 'main.ink'), errors = [], ink = f => { const text = readFileSync(f, 'utf8'); return draft ? text : text.replace(/#about:[^#\n]*/g, '') };
-  const options = new CompilerOptions(null, [], false, (text) => errors.push(text), { ResolveInkFilename: f => join(dir, f), LoadInkFileContents: ink });
+  const options = new CompilerOptions(null, [], false, (text) => errors.push(text), { ResolveInkFilename: f => { const path = join(dir, f); if (existsSync(path) && !inside(path, [dir])) throw Error(`INCLUDE ${f} ведёт за пределы истории`); return path }, LoadInkFileContents: ink });
   try { const story = new Compiler(ink(file), options).Compile(); if (!errors.some(e => /ERROR/.test(e))) return story.ToJson() } catch (e) { errors.push(String(e.message ?? e)) }
   bad.push(...errors.map(e => `${relative(ROOT, file)}: ${e}`));
   return null;
@@ -151,7 +171,8 @@ export async function read(dir, strict = true) {
   if (existsSync(join(dir, 'theme.css'))) theme.css = readFileSync(join(dir, 'theme.css'), 'utf8');
   const used = { transition: new Set(), fx: new Set(), touch: new Set(), form: new Set(), play: new Set(), panel: new Set() };
   const note = (use, kind, where) => { if (!use) return; checkUse(use, kind, parts, where, bad); used[kind].add(typeof use === 'string' ? use : use.id) };
-  const words = new Set(), pics = new Set(), cues = new Set();
+  const words = new Set(), pics = new Set(), cues = new Set(), foul = outsiders(dir, { story, art, heroes });
+  if (foul.length) return { voices: {}, bad: [...bad, ...foul], warn, parts, story, ink, scenes, strings, lines, heroes, theme, art, from, used, pics, walked: null };
   const walk = (look, where) => {
     note(look.enter, 'transition', where); note(look.touch, 'touch', where); note(look.form, 'form', where); note(look.act, 'play', where);
     for (const f of look.fx ?? []) note(f, 'fx', where);
@@ -247,7 +268,9 @@ export async function build(dir, out, mode = {}) {
   const entry = `import { mount } from ${JSON.stringify(join(ROOT, 'src/index.ts'))};
 ${uses.filter(([k]) => CODE.includes(k)).map(([k, id, d]) => `import ${k}_${id} from ${JSON.stringify(join(d, 'part.ts'))};`).join('\n')}
 mount(document.querySelector('#story'), ${JSON.stringify(bundle)}, { ${Object.keys(r.used).map(group).join(', ')} });`;
-  await esbuild({ stdin: { contents: entry, resolveDir: ROOT, loader: 'js' }, bundle: true, minify: !mode.dev, sourcemap: mode.dev ? 'inline' : false, format: 'iife', target: ['es2022', 'safari16.4'], outfile: join(out, 'app.js'), logLevel: 'warning' });
+  const code = [dir, join(ROOT, 'src'), LIB, join(ROOT, 'node_modules')];
+  const fence = { name: 'fence', setup(b) { b.onLoad({ filter: /.*/, namespace: 'file' }, ({ path }) => inside(path, code) ? undefined : { errors: [{ text: `${path}: деталь берёт файл за пределами истории` }] }) } };
+  await esbuild({ plugins: [fence], stdin: { contents: entry, resolveDir: ROOT, loader: 'js' }, bundle: true, minify: !mode.dev, sourcemap: mode.dev ? 'inline' : false, format: 'iife', target: ['es2022', 'safari16.4'], outfile: join(out, 'app.js'), logLevel: 'warning' });
   await esbuild({ entryPoints: [join(ROOT, 'src/style.css')], minify: !mode.dev, outfile: join(out, 'style.css'), logLevel: 'warning', target: ['safari17'] });
   writeFileSync(join(out, 'fonts/fonts.css'), css.join('\n'));
   const t = r.strings[story.language]['story.title'], esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -283,7 +306,7 @@ export function serve(dir, port = 0) {
   const server = createServer((q, s) => {
     const path = resolve(dir, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname)), file = existsSync(path) && statSync(path).isDirectory() ? join(path, 'index.html') : path;
     if (q.url === '/favicon.ico') { s.writeHead(204); return s.end() }
-    if (!file.startsWith(resolve(dir)) || !existsSync(file)) { s.writeHead(404); return s.end() }
+    if (!file.startsWith(resolve(dir) + sep) || !existsSync(file)) { s.writeHead(404); return s.end() }
     s.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }); s.end(readFileSync(file));
   });
   return new Promise(r => server.listen(port, '127.0.0.1', () => r({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
