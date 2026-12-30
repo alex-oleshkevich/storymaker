@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const R='/path/to/storymaker/reference/stories/';globalThis.location={hostname:'x'};globalThis.localStorage={};
+const R=new URL('./stories/',import.meta.url).href;globalThis.location={hostname:'x'};globalThis.localStorage={};
 const {GROUPS,MAP}=await import(R+'stories/index.js');const out=new Set();
 const L=['be','de'];const ids=GROUPS.flatMap(g=>g.items).filter(s=>!s.href).map(s=>s.id);
 for(const s of GROUPS.flatMap(g=>g.items)) out.add(`art/map/${s.id}.webp`);
