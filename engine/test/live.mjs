@@ -245,6 +245,18 @@ test('длинное имя не выталкивает меню с титула
   await close();
 });
 
+test('маршрут рисует линию, а не заливку', async () => {
+  const pts = [[.36, .5], [.42, .2], [.48, .7], [.54, .25], [.6, .65], [.64, .4]];
+  const dir = story('road', { ink: '#scene:s\nВ путь. #id:r1\n-> END\n', scenes: { s: { bg: 'bg/a', driver: 'swipe', form: { id: 'route', pts, to: [5] } } }, files: { 'bg/a': 'a.png' } });
+  const p = await page(dir, { tall: true });
+  await p.page.evaluate(() => window.__sm.open([], 0, 1));
+  await until(p.page, () => { const l = document.querySelector('.road path'); return l && parseFloat(l.style.strokeDasharray) >= l.getTotalLength() - 1 });
+  if (process.env.SHOT) await p.page.screenshot({ path: process.env.SHOT });
+  const css = await p.page.evaluate(() => { const c = getComputedStyle(document.querySelector('.road path')); return [c.fill, c.stroke, c.strokeWidth] });
+  assert.deepEqual(css, ['none', 'rgb(179, 38, 30)', '6px']);
+  await p.close();
+});
+
 test('звук не ломается, когда страница проспала', async () => {
   const dir = story('late', { ink: '#scene:a\nРаз. #id:r1\n#scene:b\nДва. #id:r2\n-> END\n', scenes: { a: { bg: 'bg/a' }, b: { bg: 'bg/a', sound: { fire: .5 } } }, files: { 'bg/a': 'a.png' } });
   mkdirSync(join(dir, 'snd')); cpSync(join(ROOT, '../reference/stories/snd/fire.mp3'), join(dir, 'snd/fire.mp3')); writeFileSync(join(dir, 'snd/index.json'), '{"fire":{"bed":3}}');
