@@ -5,3 +5,6 @@ reference/want*.txt
 node_modules/
 dist/
 engine/stories/showcase/
+.claude/skills/design-player-choice/
+.claude/skills/design-foldback-branching/
+.claude/skills/audit-choice-quality/
