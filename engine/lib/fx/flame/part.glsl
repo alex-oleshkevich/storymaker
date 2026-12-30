@@ -6,7 +6,7 @@ vec3 color(vec3 k, vec2 q, float z) {
   float x = width * cam.x / height, y = max(v.y, 0.);
   vec2 s = vec2(v.x * x * 1.7, v.y * 1.5 - T * 1.5);
   float bend = (fbm(s * .9 + 4.) - .48) * 1.5 * y, N = fbm(vec2((v.x + bend) * x * 2.6, v.y * 1.7 - T * 2.3)), fine = fbm(vec2((v.x + bend) * x * 6., v.y * 3.6 - T * 4.));
-  float body = 1. - pow(abs(v.x + bend * .8), 1.8) * (1. + y * 1.6), f = body * (.62 + .2 * power) + (N - .48) * 1.7 * (.45 + y) + (fine - .48) * .55 - y * .95;
+  float body = 1. - pow(abs(v.x + bend * .8), 1.8) * (1. + y * 1.6), f = body * (.62 + .2 * power) + (N - .48) * 1.7 * (.45 + y) + (fine - .48) * .55 - y * .95 - 1.4 * smoothstep(.5 + .7 * n(vec2(v.x * x * 3., T * 1.3)), 1.5, y);
   f *= smoothstep(-.12, .04, v.y);
   vec3 c = mix(vec3(.75, .08, .01), vec3(1., .42, .04), smoothstep(.06, .24, f));
   c = mix(c, vec3(1., .8, .22), smoothstep(.22, .46, f)); c = mix(c, vec3(1., .97, .78), smoothstep(.44, .78, f));
