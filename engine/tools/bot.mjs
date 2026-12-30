@@ -28,10 +28,11 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {}) {
   await page.evaluate(() => window.__sm.open([], 0, 7));
   const plan = [...gates], seen = [];
-  let down = false, stuck = Date.now(), since = 0, was = '', shotAt = -1, used = 0;
+  let down = false, stuck = Date.now(), since = 0, was = '', shotAt = -1, used = 0, astray = 0;
   for (;;) {
-    const { taken, ...s } = await page.evaluate(plan => { const s = window.__sm.state(), w = window.__sm.want(plan.find(g => g[0] === s.gate?.id)?.[1] ?? ''); return { ...s, w, open: window.__sm.screens.open, taken: window.__sm.game.tape?.decisions ?? [] } }, plan);
-    for (; used < taken.length; used++) { const i = plan.findIndex(g => g[0] === taken[used][0]); if (i >= 0) plan.splice(0, i + 1) }
+    const { taken, ...s } = await page.evaluate(plan => { const s = window.__sm.state(), w = window.__sm.want(plan.find(g => g[0] === s.gate?.id)?.[1] ?? s.gate?.outs?.[0]?.id ?? ''); return { ...s, w, open: window.__sm.screens.open, taken: window.__sm.game.tape?.decisions ?? [] } }, plan);
+    for (; used < taken.length; used++) { const i = plan.findIndex(g => g[0] === taken[used][0]); if (i >= 0) plan.splice(0, i + 1); astray = i < 0 ? astray + 1 : 0 }
+    if (astray > 30) throw Error(`ходит по кругу на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);
     const key = `${s.beat}/${s.run?.game}/${s.gate?.done}/${s.open}`;
     if (key !== was) { was = key; stuck = Date.now(); since = s.played }
     if (s.played - since > limit * (s.run ? 5 : 1) || Date.now() - stuck > 15e5) throw Error(`застрял на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);

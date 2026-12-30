@@ -54,6 +54,8 @@ test('сборник открывает сказку с карты и возвр
     await until(p.page, () => !document.querySelector('iframe') && window.__sm.state().beat === 'm' && !window.__sm.state().ride);
     assert.equal((await state(p.page)).scene, 'map');
   }
+  const plan = [['t1'], ['ga', 'done'], ['t2'], ['gb', 'done'], ['out']];
+  assert.deepEqual((await walk(p.page, plan)).taken, plan);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -66,6 +68,13 @@ test('бот идёт по случившимся решениям, даже е�
   const p = await page(dir), done = await walk(p.page, [['g1', 'lose'], ['g2', 'lose'], ['c2']]);
   assert.deepEqual(done.taken, [['g1', 'win'], ['x1'], ['g2', 'lose'], ['c2']]);
   assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('бот останавливается, если план кончился, а история ходит по кругу', async () => {
+  const dir = story('ring', { ink: '-> map\n=== map ===\n#scene:map\nКуда? #id:m\n+ [Снова #id:again] -> map\n+ [Хватит #id:out] Пока. #id:bye\n  -> END\n', scenes: { map: { bg: 'bg/a', driver: 'click' } }, files: { 'bg/a': 'a.png' } });
+  const p = await page(dir);
+  await assert.rejects(walk(p.page, [['again']]), /ходит по кругу на m/);
   await p.close();
 });
 
