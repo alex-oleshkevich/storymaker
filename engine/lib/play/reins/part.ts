@@ -18,7 +18,7 @@ export default (h: Host, o: { sec: number; force: number; color: string }): Play
       glow(c, ex, ey, H * .11, Math.abs(a) > .65 ? '#ff7a4a' : '#ffb45a', .8); c.fillStyle = '#fff2c8'; c.beginPath(); c.arc(ex, ey, 9, 0, 7); c.fill();
       c.strokeStyle = '#e9e3d366'; c.beginPath(); c.arc(lx, ly, L + 22, Math.PI / 2 - .85, Math.PI / 2 + .85); c.stroke();
       glow(c, x, y, 60, o.color, P.down ? .7 : .35);
-      if (Math.abs(a) > 1) h.fail(); else if (t > o.sec) h.done('win');
+      if (Math.abs(a) > 1) { if (h.outs.includes('lose')) h.done('lose'); else h.fail() } else if (t > o.sec) h.done('win');
     },
     want: goal => goal === 'lose' ? hold(h.W * .95, h.H * .8) : hold(h.W / 2 + clamp(-(a * 1.8 + w * 1.6 + dir * .2), -1, 1) * h.W * .3, h.H * .8),
   };

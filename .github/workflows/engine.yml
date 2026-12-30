@@ -1,0 +1,59 @@
+name: engine
+
+on:
+  pull_request:
+    paths: ['engine/**', '.github/workflows/engine.yml']
+  push:
+    branches: [master]
+    paths: ['engine/**', '.github/workflows/engine.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --test 'test/*.test.ts'
+      - id: sounds
+        uses: actions/cache@v4
+        with:
+          path: |
+            reference/stories/snd
+            reference/stories/fonts
+          key: reference-sounds-fonts-1
+      # The live tests borrow these files; the repository does not carry them.
+      - name: Fetch reference sounds and fonts
+        if: steps.sounds.outputs.cache-hit != 'true'
+        working-directory: reference
+        shell: bash
+        run: |
+          get() { curl -fsS --retry 3 --create-dirs -o "stories/$1" "https://stories.aresa.me/$1"; }
+          safe() { if grep -vE "$1" "$2"; then echo "unexpected file name in $2" >&2; exit 1; fi; }
+          get snd/index.json
+          get fonts/fonts.css
+          jq -r 'keys[]' stories/snd/index.json > sounds.txt
+          grep -oE 'url\([^)]+\)' stories/fonts/fonts.css | sed -E 's/^url\((.*)\)$/\1/' | sort -u > fonts.txt
+          safe '^[A-Za-z0-9_-]+$' sounds.txt
+          safe '^[A-Za-z0-9_-][A-Za-z0-9_.-]*$' fonts.txt
+          while read -r name; do get "snd/$name.mp3"; done < sounds.txt
+          while read -r name; do get "fonts/$name"; done < fonts.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run live

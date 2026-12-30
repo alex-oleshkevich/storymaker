@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlin
 import { dirname, join, resolve } from 'node:path';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { open } from '../tools/bot.mjs';
+import { open, walk } from '../tools/bot.mjs';
 import { build, passports, read, serve } from '../tools/sm.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), BOX = join(ROOT, 'dist/.live'), MEDIA = join(BOX, 'media');
@@ -54,7 +54,27 @@ test('сборник открывает сказку с карты и возвр
     await until(p.page, () => !document.querySelector('iframe') && window.__sm.state().beat === 'm' && !window.__sm.state().ride);
     assert.equal((await state(p.page)).scene, 'map');
   }
+  const plan = [['t1'], ['ga', 'done'], ['t2'], ['gb', 'done'], ['out']];
+  assert.deepEqual((await walk(p.page, plan)).taken, plan);
   assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('бот идёт по случившимся решениям, даже если они разошлись с планом', async () => {
+  const dir = story('astray', {
+    ink: '#scene:a\nРаз. #id:r1\n>>> game find #id:g1\n+ [Нашла #out:win] -> extra\n+ [Нет #out:lose] -> roof\n=== extra ===\nЛишний выбор. #id:r2\n+ [Туда #id:x1] -> roof\n+ [Сюда #id:x2] -> roof\n=== roof ===\nКрыша. #id:r3\n>>> game reins #id:g2\n+ [Устояла #out:win] -> last\n+ [Упала #out:lose] -> last\n=== last ===\nКонец? #id:r4\n+ [Да #id:c1] Да. #id:r5\n  -> END\n+ [Нет #id:c2] Нет. #id:r6\n  -> END\n',
+    scenes: { a: { bg: 'bg/a', driver: 'click', play: { find: { spots: [[.5, .5, .1, 'spot']] }, reins: { sec: 20 } } } }, files: { 'bg/a': 'a.png' }, strings: { spot: 'Ключ' },
+  });
+  const p = await page(dir), done = await walk(p.page, [['g1', 'lose'], ['g2', 'lose'], ['c2']]);
+  assert.deepEqual(done.taken, [['g1', 'win'], ['x1'], ['g2', 'lose'], ['c2']]);
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('бот останавливается, если план кончился, а история ходит по кругу', async () => {
+  const dir = story('ring', { ink: '-> map\n=== map ===\n#scene:map\nКуда? #id:m\n+ [Снова #id:again] -> map\n+ [Хватит #id:out] Пока. #id:bye\n  -> END\n', scenes: { map: { bg: 'bg/a', driver: 'click' } }, files: { 'bg/a': 'a.png' } });
+  const p = await page(dir);
+  await assert.rejects(walk(p.page, [['again']]), /ходит по кругу на m/);
   await p.close();
 });
 

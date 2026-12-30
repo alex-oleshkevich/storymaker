@@ -28,36 +28,34 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 export async function walk(page, gates, { log = () => {}, shot, limit = 60 } = {}) {
   await page.evaluate(() => window.__sm.open([], 0, 7));
   const plan = [...gates], seen = [];
-  let down = false, stuck = Date.now(), since = 0, was = '', shotAt = -1;
+  let down = false, stuck = Date.now(), since = 0, was = '', shotAt = -1, used = 0, astray = 0;
   for (;;) {
-    const s = await page.evaluate(goal => { const s = window.__sm.state(), w = window.__sm.want(goal ?? ''); return { ...s, w, open: window.__sm.screens.open } }, plan[0]?.[1]);
+    const { taken, ...s } = await page.evaluate(plan => { const s = window.__sm.state(), w = window.__sm.want(plan.find(g => g[0] === s.gate?.id)?.[1] ?? s.gate?.outs?.[0]?.id ?? ''); return { ...s, w, open: window.__sm.screens.open, taken: window.__sm.game.tape?.decisions ?? [] } }, plan);
+    for (; used < taken.length; used++) { const i = plan.findIndex(g => g[0] === taken[used][0]); if (i >= 0) plan.splice(0, i + 1); astray = i < 0 ? astray + 1 : 0 }
+    if (astray > 30) throw Error(`ходит по кругу на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);
     const key = `${s.beat}/${s.run?.game}/${s.gate?.done}/${s.open}`;
     if (key !== was) { was = key; stuck = Date.now(); since = s.played }
     if (s.played - since > limit * (s.run ? 5 : 1) || Date.now() - stuck > 15e5) throw Error(`застрял на ${s.beat} (${s.scene}): ${JSON.stringify(s)}`);
     if (shot && s.settled && shotAt !== s.cur && s.picture && Date.now() - stuck > 900) { shotAt = s.cur; await shot(s) }
     if (s.beat && seen.at(-1) !== s.beat) { seen.push(s.beat); log(s.beat) }
-    if (s.open?.startsWith('ending')) return { ending: s.gate, seen }
+    if (s.open?.startsWith('ending')) return { ending: s.gate, seen, taken }
     if (s.w.kind === 'game' || s.w.kind === 'act') {
       const tale = page.frames().find(f => f !== page.mainFrame());
       if (tale) { await tale.waitForFunction(() => window.__sm); await tale.evaluate(() => parent.postMessage({ storymaker: 'back' }, '*')); await wait(page, 300); continue }
       if (down && !s.w.down) { down = false; await page.mouse.up() }
       if (s.w.x || s.w.y) await page.mouse.move(s.w.x, s.w.y);
       if (!down && s.w.down) { down = true; await page.mouse.down() }
-      if (s.run?.game && plan.length && s.gate?.done) plan.shift();
       await wait(page, 16);
       continue;
     }
     if (down) { down = false; await page.mouse.up() }
-    while (plan.length && s.gate && plan[0][1] && s.gate.kind !== 'game') break;
     if (s.w.kind === 'choice') {
-      const [id] = plan.shift() ?? [s.gate.options[0].id];
+      const id = plan.find(g => s.gate.options.some(o => o.id === g[0]))?.[0] ?? s.gate.options[0].id;
       if (shot && shotAt !== s.cur) { await wait(page, 900); shotAt = s.cur; await shot(s) }
       await page.click(`.sm-choice:not(.off) .opt[data-id="${id}"]`, { timeout: 60000 });
     } else if (s.w.kind === 'next' || s.w.kind === 'ending' || s.w.kind === 'end') { if (!shot || shotAt === s.cur || !s.picture) await page.keyboard.press('ArrowDown') }
     await wait(page, 60);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-    const g = await page.evaluate(() => window.__sm.game.tape.decisions.length);
-    while (plan.length > gates.length - g) plan.shift();
   }
 }
 
