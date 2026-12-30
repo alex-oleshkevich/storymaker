@@ -23,8 +23,8 @@ function noEscape(dir) {
     if (e.isSymbolicLink() && existsSync(path) && !inside(path, [root]) && !(shared && path === link && realpathSync(path) === shared)) throw Error(`${relative(ROOT, path)}: ссылка ведёт за пределы истории`);
   }
 }
-function outsiders(dir, { story, art, heroes }) {
-  const bad = [], from = resolve(dir, art.from ?? '.'), away = (path, where) => { const out = existsSync(path) && !inside(path, [dir, ART, media()]); if (out) bad.push(`${where}: путь ведёт за пределы истории`); return out };
+function outsiders(dir, { story, art, heroes }, home = dir) {
+  const bad = [], from = resolve(dir, art.from ?? '.'), away = (path, where) => { const out = existsSync(path) && !inside(path, [dir, home, ART, media()]); if (out) bad.push(`${where}: путь ведёт за пределы истории`); return out };
   for (const lang of [story.language, ...story.languages]) if (!NAME.test(lang)) bad.push(`story.json: язык ${lang}, можно латиницу, цифры, _ и -`);
   for (const [id, to] of Object.entries(story.tales ?? {})) {
     if (!NAME.test(id)) bad.push(`story.json: сказка ${id}, в имени можно латиницу, цифры, _ и -`);
@@ -176,7 +176,7 @@ export async function routes(ink, ids = [], limit = 400) {
 
 const KEY = /^[a-z][\w-]*\.[a-z][\w.-]*$/;
 const tale = (dir, from) => existsSync(resolve(dir, from)) ? resolve(dir, from) : join(STORIES, from);
-export async function read(dir, strict = true) {
+export async function read(dir, strict = true, home = dir) {
   const parts = passports(dir), bad = [], warn = [], story = json(join(dir, 'story.json'));
   if (existsSync(join(dir, 'main.ink'))) addIds(dir);
   bad.push(...checkParts(parts)); inkLines(dir, bad);
@@ -187,7 +187,7 @@ export async function read(dir, strict = true) {
   if (existsSync(join(dir, 'theme.css'))) theme.css = readFileSync(join(dir, 'theme.css'), 'utf8');
   const used = { transition: new Set(), fx: new Set(), touch: new Set(), form: new Set(), play: new Set(), panel: new Set() };
   const note = (use, kind, where) => { if (!use) return; checkUse(use, kind, parts, where, bad); const u = typeof use === 'string' ? { id: use } : use; used[kind].add(u.id); for (const [k, p] of Object.entries(parts[kind]?.[u.id]?.params ?? {})) { const v = u[k] ?? p.default; if (p.type === 'text' && KEY.test(v)) words.add(v); if (p.type === 'asset' && v) pics.add(v) } };
-  const words = new Set(), pics = new Set(), cues = new Set(), foul = outsiders(dir, { story, art, heroes });
+  const words = new Set(), pics = new Set(), cues = new Set(), foul = outsiders(dir, { story, art, heroes }, home);
   if (foul.length) return { voices: {}, bad: [...bad, ...foul], warn, parts, story, ink, scenes, strings, lines, heroes, theme, art, from, used, pics, walked: null };
   const walk = (look, where) => {
     note(look.enter, 'transition', where); note(look.touch, 'touch', where); note(look.form, 'form', where); note(look.act, 'play', where);
@@ -263,8 +263,8 @@ export async function read(dir, strict = true) {
   return { voices, bad, warn, parts, story, ink, scenes, strings, lines, heroes, theme, art, from, used, pics, walked };
 }
 
-export async function build(dir, out, mode = {}) {
-  const r = await read(dir, !mode.draft);
+export async function build(dir, out, mode = {}, home) {
+  const r = await read(dir, !mode.draft, home);
   if (r.bad.length) throw Error(r.bad.join('\n'));
   const { build: esbuild } = await import('esbuild');
   rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'a'), { recursive: true }); mkdirSync(join(out, 'snd')); mkdirSync(join(out, 'fonts'));
@@ -312,7 +312,7 @@ mount(document.querySelector('#story'), ${JSON.stringify(bundle)}, { ${Object.ke
 `);
   const size = d => list(d).reduce((a, f) => { const p = join(d, f), s = statSync(p); return a + (s.isDirectory() ? size(p) : s.size) }, 0);
   const count = d => list(d).reduce((a, f) => a + (statSync(join(d, f)).isDirectory() ? count(join(d, f)) : 1), 0);
-  for (const [id, from] of Object.entries(story.tales ?? {})) if (!mode.inner) await build(tale(dir, from), join(out, 'tales', id), { ...mode, inner: true }); else throw Error(`${relative(ROOT, dir)}: сборник внутри сборника`);
+  for (const [id, from] of Object.entries(story.tales ?? {})) if (!home) await build(tale(dir, from), join(out, 'tales', id), mode, dir); else throw Error(`${relative(ROOT, dir)}: сборник внутри сборника`);
   const app = statSync(join(out, 'app.js')).size, core = app - Buffer.byteLength(JSON.stringify(bundle)), cover = assets[r.scenes[story.title.scene.split('.')[0]]?.bg] ?? {}, first = app + size(join(out, 'fonts')) + statSync(join(out, 'style.css')).size + [cover.src, cover.depth].filter(Boolean).reduce((a, f) => a + statSync(join(out, f)).size, 0), heavy = [];
   if (core > 25e4 && !mode.draft) heavy.push(`движок ${(core / 1e3).toFixed(0)} КБ, цель до 250`);
   if (first > 15e5) heavy.push(`до обложки ${(first / 1e6).toFixed(1)} МБ, цель до 1,5`);
@@ -358,7 +358,9 @@ async function main([cmd, ...rest]) {
   else if (cmd === 'part' && args[0] === 'new') { const sample = { transition: 'soft', fx: 'dust', touch: 'light', form: 'pins', play: 'taps', panel: 'river', theme: 'dusk' }[args[1]]; if (!sample) throw Error(`виды: ${KINDS.join(', ')}`); return main(['part', 'copy', args[1], sample, args[2], ...args.slice(3)]) }
   else if (cmd === 'lint') {
     const bad = checkParts(passports());
-    for (const s of args.length ? args : list(STORIES)) { const r = await read(where(s)); bad.push(...r.bad.map(x => `${s}: ${x}`)); for (const w of r.warn) console.log(`${s}: ${w}`); if (r.walked) console.log(`${s}: ${r.walked.beats.length} реплик, ${r.walked.all.length} проходов`) }
+    for (const s of args.length ? args : list(STORIES)) { const dir = where(s), r = await read(dir); bad.push(...r.bad.map(x => `${s}: ${x}`)); for (const w of r.warn) console.log(`${s}: ${w}`); if (r.walked) console.log(`${s}: ${r.walked.beats.length} реплик, ${r.walked.all.length} проходов`);
+      if (!r.bad.length) for (const [id, from] of Object.entries(r.story.tales ?? {})) { const t = await read(tale(dir, from), true, dir); bad.push(...t.bad.map(x => `${s}, сказка ${id}: ${x}`)); if (Object.keys(t.story.tales ?? {}).length) bad.push(`${s}, сказка ${id}: сборник внутри сборника`) }
+    }
     if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1 } else console.log('Всё сходится');
   } else if (cmd === 'build') { const dir = where(args[0] ?? 'museum'), r = await build(dir, resolve(args[1] ?? join(ROOT, 'dist', args[0] ?? 'museum')), flags); console.log(`${relative(process.cwd(), r.out)}: ${r.files} файлов, ${(r.bytes / 1e6).toFixed(1)} МБ, движок ${(r.core / 1e3).toFixed(0)} КБ, до обложки ${(r.first / 1e6).toFixed(1)} МБ`); for (const h of [...r.read.warn, ...r.heavy]) console.log(h) }
   else if (cmd === 'showcase') { const { showcase } = await import('./showcase.mjs'); showcase(join(STORIES, 'showcase'), passports(), join(STORIES, 'museum')); await main(['lint', 'showcase']) }

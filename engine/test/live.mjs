@@ -281,6 +281,7 @@ test('история не читает и не трогает чужие фай�
   await fails('x-pic', { files: { 'bg/a': '../../../prey/secret.json' } }, /assets\.json bg\/a: путь ведёт/);
   await fails('x-hero', { heroes: { eva: { name: 'Ева', color: '#b3361f', mood: 'calm', moods: { calm: '../../../prey/secret.json' } } } }, /heroes\.json eva\.calm: путь ведёт/);
   await fails('x-tale', { more: { tales: { '../../../prey': '../x-pic' } } }, /story\.json: сказка \.\.\/\.\.\/\.\.\/prey, в имени/);
+  assert.throws(() => execFileSync(process.execPath, [join(ROOT, 'tools/sm.mjs'), 'lint', story('x-far', { ...base, more: { tales: { far: '../../prey' } } })], { stdio: 'pipe' }), /сказка far лежит не рядом/);
   await fails('x-lang', { more: { languages: ['ru', '../en'] } }, /язык \.\.\/en/);
   await fails('x-ink', { ink: `INCLUDE ../../prey/main.ink\n${base.ink}` }, /INCLUDE .* ведёт за пределы/);
   const point = (dir, more) => writeFileSync(join(dir, 'assets.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'assets.json'), 'utf8')), ...more }));
@@ -294,6 +295,19 @@ test('история не читает и не трогает чужие фай�
   });
   assert.equal(readFileSync(join(prey, 'main.ink'), 'utf8'), 'Чужая строка\n»: да\n«Нет»\n');
   assert.ok(existsSync(join(prey, 'secret.json')));
+});
+
+test('сказка внутри истории берёт картинки, звуки и шрифты у неё, но не дальше', async () => {
+  const base = { ink: '#scene:a\nСлово. #id:r1\n-> END\n', scenes: { a: { bg: 'bg/a' } }, files: { 'bg/a': 'a.png' } };
+  const dir = story('home', { ...base, more: { tales: { wind: 'tales/wind' } } }), wind = story('home/tales/wind', { ...base, more: { id: 'wind', tales: {} } }), out = join(BOX, 'home-out');
+  for (const path of ['snd', 'fonts']) cpSync(join(ROOT, '../reference/stories', path), join(dir, path), { recursive: true });
+  rmSync(join(wind, 'media'), { recursive: true });
+  const point = from => writeFileSync(join(wind, 'assets.json'), JSON.stringify({ from: '../../media', sounds: '../../snd', fonts: '../../fonts', files: { 'bg/a': 'a.png' }, ...from }));
+  const sm = (...a) => { try { return execFileSync(process.execPath, [join(ROOT, 'tools/sm.mjs'), ...a], { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { return `отказ ${e.stderr}` } };
+  point({}); await build(dir, out); assert.ok(existsSync(join(out, 'tales/wind/fonts/fonts.css'))); assert.match(sm('lint', dir), /Всё сходится/);
+  point({ from: '../../../media' }); cpSync(MEDIA, join(BOX, 'stories/media'), { recursive: true });
+  await assert.rejects(build(dir, `${out}-no`), /assets\.json bg\/a: путь ведёт/); assert.match(sm('lint', dir), /отказ .*сказка wind: assets\.json bg\/a: путь ведёт/);
+  assert.match(sm('build', wind, `${out}-flag`, '--inner', BOX), /отказ [\s\S]*путь ведёт/);
 });
 
 test('медиа черновика подключается ссылкой только через SM_MEDIA', async () => {
